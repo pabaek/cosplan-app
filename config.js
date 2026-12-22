@@ -1,0 +1,15 @@
+// 코스 플랜 설정 — 값을 채우기 전에는 로그인 없는 '둘러보기'로 열립니다.
+// Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)의 firebaseConfig 값을 그대로 넣으세요.
+// (공개돼도 되는 값입니다. 실제 접근은 firestore.rules가 막습니다.)
+window.COSPLAN = {
+  firebase: {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  },
+  // Google Cloud 콘솔 > 사용자 인증 정보 > "Web client (auto created by Google Service)"의 클라이언트 ID
+  googleClientId: ""
+};

@@ -1,0 +1,25 @@
+rules_version = '2';
+// 1단계(1인용): 본인 자료만. 공개 페이지·연결 규칙은 2·3단계에서 추가한다.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isMe(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // 시험 기간 허용 명단: 콘솔에서만 추가. 문서 ID = 이메일
+    match /beta/{email} {
+      allow get: if request.auth != null && request.auth.token.email_verified
+                 && request.auth.token.email == email;
+    }
+
+    match /users/{uid} {
+      allow get, update, delete: if isMe(uid);
+      allow create: if isMe(uid) && request.auth.token.email_verified
+                    && exists(/databases/$(db)/documents/beta/$(request.auth.token.email));
+
+      match /{col}/{id} {
+        allow read, delete: if isMe(uid) && col in ['plans', 'items', 'personal', 'myEvents'];
+        allow create, update: if isMe(uid) && col in ['plans', 'items', 'personal', 'myEvents']
+                              && exists(/databases/$(db)/documents/users/$(uid));
+      }
+    }
+  }
+}
