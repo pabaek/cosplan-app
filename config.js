@@ -3,13 +3,13 @@
 // (공개돼도 되는 값입니다. 실제 접근은 firestore.rules가 막습니다.)
 window.COSPLAN = {
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyBo3US8LCzczqCAqLnr907SDuagJA_vDJE",
+    authDomain: "cosplan-app-3cd59.firebaseapp.com",
+    projectId: "cosplan-app-3cd59",
+    storageBucket: "cosplan-app-3cd59.firebasestorage.app",
+    messagingSenderId: "60054631574",
+    appId: "1:60054631574:web:6befb26198d55d970afeb7"
   },
   // Google Cloud 콘솔 > 사용자 인증 정보 > "Web client (auto created by Google Service)"의 클라이언트 ID
-  googleClientId: ""
+  googleClientId: "60054631574-ouuuqfgq93ee10es6h4qrhd6odoe2ll4.apps.googleusercontent.com"
 };
