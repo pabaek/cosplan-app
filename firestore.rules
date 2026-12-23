@@ -1,5 +1,5 @@
 rules_version = '2';
-// 1단계(1인용): 본인 자료만. 공개 페이지·연결 규칙은 2·3단계에서 추가한다.
+// 1인용: 본인 자료만. 레퍼런스 공유(shares)만 링크를 아는 사람에게, 켜 둔 동안 보임.
 service cloud.firestore {
   match /databases/{db}/documents {
     function isMe(uid) { return request.auth != null && request.auth.uid == uid; }
@@ -19,6 +19,57 @@ service cloud.firestore {
         allow read, delete: if isMe(uid) && col in ['plans', 'items', 'personal', 'myEvents'];
         allow create, update: if isMe(uid) && col in ['plans', 'items', 'personal', 'myEvents']
                               && exists(/databases/$(db)/documents/users/$(uid));
+      }
+    }
+
+    // 레퍼런스 공유: 플랜과 분리된 사본. 링크(문서 id)를 아는 사람만, 켜 둔 동안만 읽음. 목록 조회는 막음
+    match /shares/{sid} {
+      function okShare() {
+        return request.resource.data.keys().hasOnly(['uid', 'on', 'add', 'j'])
+          && isMe(request.resource.data.uid)
+          && request.resource.data.on is bool && request.resource.data.add is bool
+          && request.resource.data.j is string && request.resource.data.j.size() <= 300000;
+      }
+      function sh() { return get(/databases/$(db)/documents/shares/$(sid)).data; }
+
+      allow get: if resource.data.on == true || isMe(resource.data.uid);
+      allow create: if okShare() && exists(/databases/$(db)/documents/users/$(request.auth.uid));
+      allow update: if isMe(resource.data.uid) && okShare();
+      allow delete: if isMe(resource.data.uid);
+
+      // 보여 줄 사진 사본 (원본은 주인 드라이브에 비공개)
+      match /pics/{pid} {
+        allow read: if sh().on == true || isMe(sh().uid);
+        allow create, update: if isMe(sh().uid)
+          && request.resource.data.keys().hasOnly(['d', 'q'])
+          && request.resource.data.d is string && request.resource.data.d.size() <= 400000;
+        allow delete: if isMe(sh().uid);
+      }
+
+      // 게스트가 더한 것: 추가만 가능하고 남의 것은 못 바꿈
+      match /adds/{aid} {
+        allow read: if sh().on == true || isMe(sh().uid);
+
+        allow create: if sh().on == true && sh().add == true
+          && request.resource.data.keys().hasOnly(['n', 'k', 'r', 't', 'd', 'h', 'at'])
+          && request.resource.data.keys().hasAll(['n', 'k', 'r', 't', 'd', 'h', 'at'])
+          && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 20
+          && request.resource.data.k in ['pick', 'cap', 'photo']
+          && request.resource.data.r is string && request.resource.data.r.size() <= 100
+          && request.resource.data.t is string && request.resource.data.t.size() <= 300
+          && request.resource.data.d is string && request.resource.data.d.size() <= 400000
+          && (request.resource.data.k == 'photo') == (request.resource.data.d.size() > 0)
+          && request.resource.data.h is string && request.resource.data.h.size() == 64
+          && request.resource.data.at is int;
+
+        // 게스트 본인 취소: 만들 때 정한 비밀값(s)을 아는 사람만, 취소 표시(x)만
+        allow update: if sh().on == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s', 'x'])
+          && request.resource.data.x == true
+          && request.resource.data.s is string && request.resource.data.s.size() <= 64
+          && hashing.sha256(request.resource.data.s).toHexString().lower() == resource.data.h;
+
+        allow delete: if isMe(sh().uid);
       }
     }
   }

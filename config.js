@@ -11,5 +11,11 @@ window.COSPLAN = {
     appId: "1:60054631574:web:6befb26198d55d970afeb7"
   },
   // Google Cloud 콘솔 > 사용자 인증 정보 > "Web client (auto created by Google Service)"의 클라이언트 ID
-  googleClientId: "60054631574-ouuuqfgq93ee10es6h4qrhd6odoe2ll4.apps.googleusercontent.com"
+  googleClientId: "60054631574-ouuuqfgq93ee10es6h4qrhd6odoe2ll4.apps.googleusercontent.com",
+  // 콘솔 설정이 끝난 기능만 true (README의 '기능 켜기' 참고). false면 버튼이 보이지 않습니다.
+  features: {
+    share: false,         // 레퍼런스 링크 공유: firestore.rules를 게시한 뒤
+    calendar: false,      // 내 구글 일정: Calendar API와 권한 범위를 등록한 뒤
+    redirectLogin: false  // 폰 로그인을 팝업 없이: 승인된 리디렉션 URI를 등록한 뒤
+  }
 };
