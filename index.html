@@ -911,7 +911,7 @@ function openDay(k){curDay=k;$('#dyT').textContent=md(k)+(HOL.get(k)?' · '+HOL.
  const E=allEv().filter(e=>inRange(k,e)&&evShown(e));$('#dyWhere').innerHTML=whereHTML(E,'dy_w','');$('#dyEvL').hidden=true;
  const P=[...plans.values()].filter(p=>p.date===k).sort(byStart),row=(attr,t,s)=>`<button type="button" class="dl" ${attr}><b>${t}</b><small>${s}</small></button>`;
  const X=dayRows(k);$('#dyList').innerHTML=(P.length?'<h3>플랜</h3>':'')+[...P.map(p=>row(`data-plan="${esc(p.id)}"`,esc(label(p))+tmTag(p),esc(whereOf(p))))].join('')+(X?'<h3>다른 일정</h3>'+X:'');$('#dyList').hidden=!$('#dyList').innerHTML;
- hidePop();$('#dayDlg').showModal();if(canHover)$('#dy_title').focus()}
+ hidePop();$('#dayDlg').showModal();if(canHover&&!byTouch)$('#dy_title').focus()}
 $('#dyWhere').onchange=e=>{wherePick($('#dyWhere'),e.target);const v=$('#dyWhere input:checked')?.value||'',ev=v.startsWith('ev:')&&findEv(v.slice(3));$('#dyEvL').hidden=!ev;if(ev)$('#dyEvL').innerHTML=`${esc(ev.name)}${ev.place?' · '+esc(ev.place):''} <button type="button" class="ghost mini" data-ev="${esc(ev.id)}">행사 정보</button>`};
 $('#dyAdd').onsubmit=async e=>{e.preventDefault();const title=$('#dy_title').value.trim();if(!title)return $('#dy_title').focus();if(!db)return toast('아직 연결되지 않았어요');
  const w=$('#dyWhere input:checked')?.value||'',ev=w.startsWith('ev:')&&findEv(w.slice(3));$('#dayDlg').close();toast(`${title} 추가됨 · ${md(curDay)}${ev?' '+(ev.short||ev.name):''}`);try{await db.collection('plans').doc().set(planDoc({title,work:$('#dy_genre').value.trim(),date:curDay,month:curDay.slice(0,7),...(ev?evFields(ev,curDay):planKind(w))}))}catch(er){fail(er)}};
@@ -952,7 +952,8 @@ function pinPop(el){hidePop();const id=el.dataset.pid;showPop(el);if(pop.hidden)
  const r=el.getBoundingClientRect(),h=pop.offsetHeight;let y=r.bottom+6;if(y+h>innerHeight-8)y=r.top-h-6>8?r.top-h-6:Math.max(8,innerHeight-h-8);pop.style.top=y+'px'}
 document.addEventListener('click',e=>{if(!popPin||noClick||pop.contains(e.target)||e.target.closest('.chip[data-pid],.apr[data-pid]'))return;hidePop();if(e.target.closest('.day')){e.preventDefault();e.stopPropagation()}},true);
 const canHover=matchMedia('(hover:hover)').matches;
-document.addEventListener('mouseover',e=>{if(!canHover||drag?.on)return;const c=e.target.closest?.(POPS);if(c){if(c!==popFor)showPop(c)}else if(popFor)hidePop()});
+/* 갤럭시 일부는 폰인데도 hover:hover로 답하고, 손가락으로 눌러도 mouseover가 먼저 옴 → 손가락일 때는 무시(안 그러면 요약창이 눌리기 전에 닫힘) */
+document.addEventListener('mouseover',e=>{if(!canHover||byTouch||drag?.on)return;const c=e.target.closest?.(POPS);if(c){if(c!==popFor)showPop(c)}else if(popFor)hidePop()});
 document.addEventListener('focusin',e=>{const c=e.target.closest?.(POPS);if(c&&e.target.matches(':focus-visible'))showPop(c);else if(popFor&&!popPin)hidePop()});
 addEventListener('scroll',()=>popFor&&hidePop(),{passive:true});
 
