@@ -242,6 +242,7 @@ td input[type=date]{max-width:11em}td input.pr{max-width:8em}
 dialog{border:0;border-radius:22px;padding:0;background:var(--bg);color:var(--ink);width:min(680px,calc(100vw - 16px));max-height:calc(100dvh - 24px)}
 dialog::backdrop{background:#20102a88}
 /* 창 열고 닫기: 닫힐 때도 잠깐 보이며 사라짐. 못 쓰는 브라우저에서는 그냥 바로 바뀜 */
+.stu{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.stu>button{flex:1;min-width:0;display:block;text-align:start;background:none;color:var(--ink);font-weight:400;padding:10px 4px;min-height:52px;line-height:1.45}.stu b{font-size:15px}.stu em{font-style:normal;font-size:12px;color:var(--lav);margin-inline-start:7px}.stu small{display:block;font-size:12.5px;color:var(--mute);word-break:keep-all}.stu a{flex:none;font-size:13px;color:var(--lav);font-weight:700;text-decoration:none;padding:12px 4px}
 dialog{--from:0 14px;opacity:0;translate:var(--from);overscroll-behavior:contain;transition:opacity .18s ease,translate .24s cubic-bezier(.2,.8,.2,1),scale .24s cubic-bezier(.2,.8,.2,1),display .24s allow-discrete,overlay .24s allow-discrete}
 dialog[open]{opacity:1;translate:none}dialog:not([open]){pointer-events:none}
 dialog::backdrop{opacity:0;transition:opacity .22s ease,display .24s allow-discrete,overlay .24s allow-discrete}dialog[open]::backdrop{opacity:1}
@@ -463,7 +464,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
    </div>
    <div class="frow" id="s_row">
     <button type="button" class="kpill" id="s_kindB" title="눌러서 종류 바꾸기"></button>
-    <input id="s_place" class="ir" list="places" aria-label="장소 이름">
+    <input id="s_place" class="ir" list="places" aria-label="장소 이름"><button type="button" class="ghost mini" id="s_stuB" hidden>목록</button>
     <span class="sep" id="s_sep2"></span>
     <div class="pay" id="s_pay" aria-label="비용"></div>
    </div><datalist id="places"></datalist><datalist id="mNames"></datalist>
@@ -501,6 +502,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
 </dialog>
 <dialog id="blDlg" aria-labelledby="blT" data-c="all"><div class="dh"><div><h2 id="blT">한꺼번에 수정</h2><span class="w">고치면 바로 저장돼요 · 이름을 누르면 플랜 카드가 열려요</span></div><div style="display:flex;align-items:center;gap:10px"><span class="saved" id="blSaved" role="status">저장됨</span><button type="button" class="ghost" data-close="blDlg">닫기</button></div></div>
 <div class="blt" id="blTabs"></div><div id="blB"></div><datalist id="blPlaces"></datalist></dialog>
+<dialog id="stuDlg" aria-labelledby="stT"><div class="dh"><h2 id="stT">스튜디오 목록</h2><button type="button" class="ghost" data-close="stuDlg">닫기</button></div><div class="db"><input id="stQ" type="search" placeholder="이름·지역으로 찾기" aria-label="이름·지역으로 찾기"><div id="stL"></div></div></dialog>
 <dialog id="wpDlg" aria-labelledby="wpT"><div class="db"><h2 id="wpT" style="font-size:22px;color:var(--warn)"></h2><div class="hint" id="wpB" style="font-size:14px;line-height:1.6"></div><div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="wpNo">취소</button><button type="button" class="danger" id="wpYes">완전 삭제</button></div></div></dialog>
 <dialog id="txtDlg" aria-labelledby="txT"><div class="dh"><div><h2 id="txT">예약 문자·안내사항</h2><span class="w" id="txW"></span></div><div class="row"><button type="button" class="ghost" id="t_copy">복사</button><button type="button" class="ghost" data-close="txtDlg">닫기</button></div></div><div id="txtBody"></div></dialog>
 
@@ -607,7 +609,7 @@ const WD='일월화수목금토';
 const md=s=>{if(!s)return '';const[y,m,d]=s.split('-');return `${+m}/${+d}(${WD[new Date(+y,m-1,+d).getDay()]})`};
 const ymLabel=ym=>{const[y,m]=ym.split('-');return `${y}년 ${+m}월`};
 const amt=s=>{s=String(s??'').replace(/[,원\s]/g,'');if(!s)return 0;const m=s.match(/^(\d+(?:\.\d+)?)만(\d*)$/);if(m)return Math.round(parseFloat(m[1])*10000)+(+m[2]||0);const c=s.match(/^(\d+(?:\.\d+)?)천$/);if(c)return Math.round(parseFloat(c[1])*1000);return Math.round(+s)||0};
-const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 /* 구매 링크: 공유 문구째 붙여 넣거나 https:// 없이 적어도 주소만 뽑음 */
 const buyUrl=t=>{t=(t||'').trim();const m=t.match(/https?:\/\/[^\s"'<>]+/i);return m?m[0]:/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t)?'https://'+t:''};
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return u}};
@@ -1113,8 +1115,8 @@ function syncShoot(){const d=$('#s_date').value,k=getKind();
  setKind(k);const ny=nextYr(d);$('#s_yrHint').hidden=!ny;$('#s_yrHint').innerHTML=ny?`<span class="late">${d.slice(0,4)}년 날짜라 지난 촬영으로 들어가요</span> <button type="button" class="ghost mini" data-ny="${ny}">${ny.slice(0,4)}년으로 바꾸기</button>`:'';
  $('#s_kindHint').innerHTML=!k?(d?'<span class="late">종류 칸을 눌러 스튜디오·행사·야외를 골라 주세요</span>':''):k==='스튜디오'&&!$('#s_place').value.trim()?'<span class="late">스튜디오 이름을 적으면 ?가 사라져요</span>':'';
  $('#s_kindHint').hidden=!$('#s_kindHint').innerHTML;
- $('#s_place').hidden=!k;$('#s_sep2').hidden=!k;$('#s_pay').hidden=!k;$('#s_place').placeholder=PLACE[k]||'이름';
- $('#places').innerHTML=[...new Set([...plans.values()].filter(x=>(x.kind||'')===k).map(x=>x.booking?.place).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+ $('#s_place').hidden=!k;$('#s_sep2').hidden=!k;$('#s_pay').hidden=!k;$('#s_place').placeholder=PLACE[k]||'이름';$('#s_stuB').hidden=!STU.some(s=>(s.kind||'스튜디오')===k);
+ $('#places').innerHTML=[...new Set([...plans.values()].filter(x=>(x.kind||'')===k).map(x=>x.booking?.place).filter(Boolean).concat(STU.filter(s=>(s.kind||'스튜디오')===k).map(s=>s.name)))].map(v=>`<option value="${esc(v)}">`).join('');
  syncEv();$('#s_bookBox').hidden=!k;syncLink();syncAddr();syncText();
  $('#s_addLink').hidden=!k||!!$('#s_link').value.trim()||lEdit;$('#s_addText').hidden=!k||!!$('#s_text').value.trim()||tEdit;$('#s_addAddr').hidden=!k||!!$('#s_addr').value.trim()||aEdit;$('#s_addW').hidden=$('#s_addLink').hidden&&$('#s_addText').hidden&&$('#s_addAddr').hidden}
 function syncAddr(){const v=$('#s_addr').value.trim(),k=!!getKind(),isUrl=!!safeUrl(v);
@@ -1123,8 +1125,18 @@ function syncAddr(){const v=$('#s_addr').value.trim(),k=!!getKind(),isUrl=!!safe
 $('#s_addAddr').onclick=()=>{aEdit=true;syncShoot();$('#s_addr').focus()};$('#s_addrEdit').onclick=()=>{aEdit=true;syncShoot();$('#s_addr').focus()};
 $('#s_addr').addEventListener('blur',()=>{aEdit=false;syncShoot()});
 $('#s_addrA').onclick=async()=>{const v=$('#s_addr').value.trim();try{await navigator.clipboard.writeText(v);toast('주소 복사됨 — 내비에 붙여넣기')}catch{toast('복사할 수 없어요 — 길게 눌러 선택해 주세요')}};
-function autoFillPlace(){const v=$('#s_place').value.trim(),k=getKind();if(!v)return;
- const src=[...plans.values()].filter(x=>x.id!==curPlan&&x.booking?.place===v&&(x.kind||'')===k&&(x.booking.link||x.booking.addr)).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];if(!src)return;let n=0;
+/* 스튜디오 목록: studios.json 하나를 원형과 -share가 같이 읽음. 이름을 고르거나 똑같이 적으면 주소·홈페이지를 채움 */
+let STU=[];const stN=v=>String(v||'').replace(/[\s_'’]/g,'').toLowerCase(),findStu=v=>v&&STU.find(s=>[s.name,...(s.alias||[])].some(n=>stN(n)===stN(v)));
+(async()=>{for(const u of['../cosplan/studios.json','studios.json'])try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){STU=(await r.json()).studios||[];return}}catch{}})();
+function drawStu(){const q=stN($('#stQ').value),k=getKind(),L=STU.filter(s=>(s.kind||'스튜디오')===k&&(!q||stN([s.name,s.area,s.addr,...(s.alias||[])].join(' ')).includes(q)));$('#stT').textContent=k+' 목록';
+ $('#stL').innerHTML=L.map(s=>`<div class="stu"><button type="button" data-stu="${esc(s.name)}"><b>${esc(s.name)}</b>${s.area?`<em>${esc(s.area)}</em>`:''}<small>${s.addr?esc(s.addr):'주소는 홈페이지에서 확인해 주세요'}</small></button>${safeUrl(s.link)?`<a href="${esc(s.link)}" target="_blank" rel="noopener">홈페이지 ↗</a>`:''}</div>`).join('')||'<p class="hint">목록에 없어요. 장소 칸에 직접 적어 주세요.</p>'}
+$('#s_stuB').onclick=()=>{$('#stQ').value='';drawStu();$('#stuDlg').showModal()};$('#stQ').addEventListener('input',drawStu);
+$('#stL').addEventListener('click',e=>{const b=e.target.closest('[data-stu]');if(!b)return;$('#s_place').value=b.dataset.stu;$('#stuDlg').close();autoFillPlace();syncShoot();soon(150)});
+/* 다른 스튜디오에서 채워 둔 주소·링크는 이름을 바꾸면 지우고 새로 채움(직접 적은 것은 그대로) */
+function stuDrop(v){const me=findStu(v);for(const[f,k]of[['#s_addr','addr'],['#s_link','link']]){const x=$(f).value.trim();if(x&&STU.some(s=>s[k]===x)&&me?.[k]!==x)$(f).value=''}}
+function autoFillPlace(){const v=$('#s_place').value.trim(),k=getKind();if(k==='스튜디오'||k==='야외')stuDrop(v);if(!v)return;
+ const src=[...plans.values()].filter(x=>x.id!==curPlan&&x.booking?.place===v&&(x.kind||'')===k&&(x.booking.link||x.booking.addr)).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];const st=(k==='스튜디오'||k==='야외')&&findStu(v);let n=0;if(!src&&!st)return;
+ if(st){if(!$('#s_link').value.trim()&&!src?.booking.link&&st.link){$('#s_link').value=st.link;n++}if(!$('#s_addr').value.trim()&&!src?.booking.addr&&st.addr){$('#s_addr').value=st.addr;n++}if(!src){syncShoot();if(n)toast(v+' 주소·홈페이지를 채웠어요');return}}
  if(!$('#s_link').value.trim()&&src.booking.link){$('#s_link').value=src.booking.link;n++}if(!$('#s_addr').value.trim()&&src.booking.addr){$('#s_addr').value=src.booking.addr;n++}if(n){syncShoot();toast('예전에 쓴 '+v+' 주소·링크를 채웠어요')}}
 function syncLink(){const v=$('#s_link').value.trim(),u=safeUrl(v),k=!!getKind();
  $('#s_linkW').hidden=!k||(!v&&!lEdit);const ed=lEdit||!u;$('#s_link').hidden=!ed;$('#s_linkA').hidden=ed;$('#s_linkEdit').hidden=ed;
@@ -1280,7 +1292,7 @@ const blEdit=ms=>e=>{if(e.target.matches('select.ir'))e.target.classList.toggle(
 $('#blB').addEventListener('input',blEdit(900));$('#blB').addEventListener('change',blEdit(400));
 $('#blB').addEventListener('focusout',()=>setTimeout(()=>{if($('#blDlg').open)blSync()},300));
 $('#blB').addEventListener('focusin',e=>{
- if(e.target.matches('.bp')){const k=e.target.closest('.bs').querySelector('.bk').dataset.k||'';$('#blPlaces').innerHTML=[...new Set([...plans.values()].filter(x=>(x.kind||'')===k).map(x=>x.booking?.place).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}});
+ if(e.target.matches('.bp')){const k=e.target.closest('.bs').querySelector('.bk').dataset.k||'';$('#blPlaces').innerHTML=[...new Set([...plans.values()].filter(x=>(x.kind||'')===k).map(x=>x.booking?.place).filter(Boolean).concat(STU.filter(s=>(s.kind||'스튜디오')===k).map(s=>s.name)))].map(v=>`<option value="${esc(v)}">`).join('')}});
 $('#blB').addEventListener('click',e=>{const t=e.target,w=t.closest('.bl');if(!w)return;const st=t.closest('[data-act=stage]');if(st){e.stopPropagation();cycleStage(st.closest('.bi'));return}const sb=t.closest('[data-act=sell]');if(sb){e.stopPropagation();toggleSell(sb.closest('.bi'));return}
  const k=t.closest('.bk');if(k){const v=KINDS[(KINDS.indexOf(k.dataset.k||'')+1)%KINDS.length];k.dataset.k=v;k.textContent=v||'종류 선택';w.querySelector('.c-shoot').dataset.n=v?0:1;w.querySelector('.bp').placeholder=PLACE[v]||'이름';w.querySelectorAll('.bs .pa').forEach(fitPa);blSoon(w,400);return}
  const ny=t.closest('[data-bny]');if(ny){w.querySelector('[data-b=date]').value=ny.dataset.bny;ny.remove();blSave(w);return}
@@ -1630,7 +1642,7 @@ if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register
 const gate=(msg,mode)=>{$('#gate').hidden=false;$('#gateMsg').textContent=msg;$('#loginBtn').hidden=mode!=='login';$('#gateRetry').hidden=mode!=='retry';$('#gateOut').hidden=!['beta','retry'].includes(mode)};
 /* 아직 켜지 않은 기능(config.js의 features)은 버튼을 숨김 */
 for(const k of ['share','calendar'])if(demo||!ON[k])document.body.classList.add('no-'+k);
-const DLGS=['psDlg','meDlg','planDlg','itemDlg','addDlg','dayDlg','evDlg','gcDlg','wpDlg','blDlg','txtDlg','refDlg','colDlg','shDlg','setDlg','lb'];
+const DLGS=['psDlg','meDlg','planDlg','itemDlg','addDlg','dayDlg','evDlg','gcDlg','wpDlg','stuDlg','blDlg','txtDlg','refDlg','colDlg','shDlg','setDlg','lb'];
 function stopData(){unsubs.forEach(u=>u());unsubs=[];clearTimeout(saveT);saveT=null;clearTimeout(shT);for(const t of iTimers.values())clearTimeout(t);iTimers.clear();gUn?.();gUn=null;gSid='';shPub.clear();for(const u of ORIG.values())URL.revokeObjectURL(u);ORIG.clear();db=null;userRef=null;gid=null;psGot=false;got={p:false,i:false};for(const m of Object.values(COLS))m.clear();trash.clear();DLGS.forEach(i=>{if($('#'+i).open)$('#'+i).close()})}
 /* 내 색: 레퍼런스 픽 표시에 씀 */
 const COL={rose:['분홍','#ec86aa'],coral:['산호','#f08f87'],peach:['살구','#f0a972'],lemon:['레몬','#e5c86e'],lime:['연두','#afcf76'],mint:['민트','#6acaa7'],aqua:['물빛','#6bc8d3'],sky:['하늘','#69b7e9'],blue:['파랑','#809be6'],lav:['라벤더','#ab94e7'],orchid:['연보라','#d692d9'],gray:['회보라','#aaa0b3']};
