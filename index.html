@@ -67,7 +67,7 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5
 .cdopt{display:flex;flex-wrap:wrap;gap:4px 12px}.cdopt label{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:32px;cursor:pointer}.cdopt input{width:18px;height:18px;min-height:0;padding:0;accent-color:var(--lav)}.cdopt small{color:var(--mute);font-size:12px}
 .cdprev{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13.5px/1.6 "IBM Plex Sans KR",sans-serif;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;max-height:40dvh;overflow:auto}
 .shopt{display:flex;flex-wrap:wrap;gap:2px 12px;padding-inline-start:12px;border-inline-start:2px solid var(--line)}.shopt label{font-size:13.5px}
-.shcard{display:grid;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}.shsec{display:grid;gap:4px}.shsec h4{margin:0;font-size:13px;color:var(--mute);font-weight:700}.shsec p{margin:0;font-size:14.5px}.shtxt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:var(--bg);border-radius:10px;padding:8px 10px}.shbk{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.shcard{display:grid;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}.shhost,.shmeta{margin:0;font-size:13px;color:var(--mute)}.shhost b,.shmeta b{color:var(--ink)}.shsec{display:grid;gap:4px}.shsec h4{margin:0;font-size:13px;color:var(--mute);font-weight:700}.shsec p{margin:0;font-size:14.5px}.shtxt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:var(--bg);border-radius:10px;padding:8px 10px}.shbk{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.shtr{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:4px}.shtr li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;background:var(--bg);border-radius:10px;padding:5px 10px;font-size:13.5px}.shtr li>span{flex:1 1 8em}.shtr li small{color:var(--mute);font-size:12px}.shtr li.ok{opacity:.6}.shtr li.ok small{color:var(--mint);font-weight:700}
 button.up{background:none;font-weight:400;border-radius:12px;min-height:0;width:100%}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1270,7 +1270,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
  return{date:d,month:d?d.slice(0,7):$('#s_month').value,kind:k,eventId:k==='행사'?sEv:'',booking:empty?null:bk,
   title:$('#p_title').value.trim()||'이름 없는 플랜',work:$('#p_work').value.trim(),short:$('#p_short').value.trim(),memo:$('#p_memo').value.trim(),refLink:$('#p_reflink').value.trim(),refNote:$('#p_refnote').value.trim()}}
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
- try{await db.doc('plans/'+id).update(data);flash();render()}catch(e){fail(e)}}
+ try{await db.doc('plans/'+id).update(data);flash();render();shareSync()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
 /* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v1.1.0';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
@@ -1766,6 +1766,7 @@ if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register
 const myBank=()=>{try{return(localStorage.getItem('cosapp_bank')||'').trim()}catch{return''}};
 const setMyBank=v=>{v=String(v||'').trim().slice(0,60);try{if(v)localStorage.setItem('cosapp_bank',v);else localStorage.removeItem('cosapp_bank')}catch{}return v};
 const copyTxt=async(t,msg='복사됨')=>{try{await navigator.clipboard.writeText(t);toast(msg)}catch{prompt('아래 내용을 복사해 주세요',t)}};
+const myNick=()=>U.nickname||'나';
 
 let curSplit=null,splitOpen=false;
 function normSplit(sp){if(!sp||!sp.on)return null;
@@ -1778,35 +1779,59 @@ function normSplit(sp){if(!sp||!sp.on)return null;
 const readSplit=()=>normSplit(curSplit);
 function initSplit(p){curSplit=normSplit(p?.booking?.split);splitOpen=false;renderSplit()}
 
-function splitSummaryText(p,incBank=true){const b=p?.booking||{},sp=normSplit(b.split),bk=myBank();
- if(sp){const each=Math.round(sp.tot/sp.n),L=[];
-  L.push(`총 ${won(sp.tot)} ÷ ${sp.n}명 = 1인 ${won(each)}${sp.mine!==each?` (내 몫 ${won(sp.mine)})`:''}`);
-  if(sp.payer==='me'){if(incBank&&bk)L.push('입금 계좌: '+bk)}
-  else{L.push('입금할 곳: '+(sp.payerName||'낸 사람')+(incBank&&sp.otherBank?' · '+sp.otherBank:''))}
-  return L.join('\n')}
- const v=sumP(paysOf(b));if(!v)return'';
- return`비용: ${won(v)}`+(incBank&&bk?`\n입금 계좌: ${bk}`:'')}
+/* 참여자·결제자·누가 누구에게 얼마 송금하는지 구조화 */
+function buildSettlement(p,incBank=true,nick=myNick()){
+ const b=p?.booking||{},sp=normSplit(b.split),bk=myBank(),me=nick||'나';
+ if(sp){
+  const each=Math.round(sp.tot/sp.n);
+  const restAmt=sp.n>1?Math.max(0,Math.round((sp.tot-sp.mine)/(sp.n-1))):0;
+  if(sp.payer==='me'){
+   const people=[`${me}(나)`,...sp.list.map(x=>x.name||'상대')];
+   const transfers=sp.list.map(x=>({from:x.name||'상대',to:me,amt:restAmt,paid:!!x.paid}));
+   return{tot:sp.tot,n:sp.n,each,mine:sp.mine,payer:me,people,transfers,bank:incBank?bk:''}
+  }else{
+   const payNm=sp.payerName||'결제자';
+   const others=sp.list.slice(1).map(x=>x.name||'상대');
+   const people=[`${me}(나)`,payNm,...others];
+   const transfers=[{from:`${me}(나)`,to:payNm,amt:sp.mine,paid:!!sp.myPaid},...others.map((nm,i)=>({from:nm,to:payNm,amt:restAmt,paid:!!sp.list[i+1]?.paid}))];
+   return{tot:sp.tot,n:sp.n,each,mine:sp.mine,payer:payNm,people,transfers,bank:incBank?sp.otherBank:''}
+  }
+ }
+ const v=sumP(paysOf(b));if(!v)return null;
+ return{tot:v,n:0,each:v,mine:v,payer:me,people:[me],transfers:[],bank:incBank?bk:''}}
+
+function splitSummaryText(p,incBank=true){const st=buildSettlement(p,incBank);if(!st)return'';
+ if(!st.n)return`비용: ${won(st.tot)}`+(st.bank?`\n입금 계좌: ${st.bank}`:'');
+ const L=[`총 ${won(st.tot)} ÷ ${st.n}명 = 1인 ${won(st.each)}${st.mine!==st.each?` (내 몫 ${won(st.mine)})`:''}`];
+ L.push(`참여(${st.n}명): ${st.people.join(', ')}`);
+ L.push(`결제: ${st.payer}`);
+ for(const t of st.transfers)L.push(`· ${t.from} → ${t.to} : ${won(t.amt)} (${t.paid?'입금 완료':'미입금'})`);
+ if(st.bank)L.push('입금 계좌: '+st.bank);
+ return L.join('\n')}
 
 function syncSplitUI(){const k=!!getKind(),b=$('#s_splitB'),w=$('#s_splitW'),pa=$('#s_pay .pa');if(!b||!w)return;
  b.hidden=!k;const sp=normSplit(curSplit);
- if(sp){const done=sp.payer==='me'?sp.list.filter(x=>x.paid).length:0;
-  b.textContent=`N빵 ${sp.n}명 · 내 몫 ${won(sp.mine)}`+(sp.payer==='me'&&sp.list.length?` (${done}/${sp.list.length})`:sp.myPaid?' ✓':'');
+ if(sp){const done=sp.payer==='me'?sp.list.filter(x=>x.paid).length:(sp.myPaid?1:0)+sp.list.slice(1).filter(x=>x.paid).length;
+  const totCnt=sp.n-1;
+  b.textContent=`N빵 ${sp.n}명 · 내 몫 ${won(sp.mine)}`+(totCnt?` (${done}/${totCnt})`:'');
   b.classList.add('on');if(pa){pa.readOnly=true;pa.value=sp.mine?won(sp.mine):'';fitPa(pa)}}
  else{b.textContent='N빵';b.classList.remove('on');if(pa)pa.readOnly=false}
  w.hidden=!(k&&sp&&splitOpen)}
 
 function renderSplit(force){syncSplitUI();const w=$('#s_splitW'),sp=normSplit(curSplit);if(!w||!sp||!splitOpen)return;
  if(!force&&w.contains(document.activeElement)&&document.activeElement.matches('input:not([type=checkbox])'))return;
- const each=Math.round(sp.tot/sp.n),bk=myBank(),done=sp.list.filter(x=>x.paid).length;
+ const restAmt=sp.n>1?Math.max(0,Math.round((sp.tot-sp.mine)/(sp.n-1))):0,bk=myBank(),done=sp.list.filter(x=>x.paid).length,me=myNick();
  w.innerHTML=`<div class="sph"><b>나눠 내기 (N빵)</b><small>총비용에는 내 몫만 합산돼요</small><button type="button" class="ghost mini" data-sphide style="margin-inline-start:auto">접기</button></div>
   <div class="row"><label class="spfl">총액<input id="sp_tot" inputmode="numeric" placeholder="예: 120000" value="${sp.tot?esc(won(sp.tot)):''}"></label>
    <label class="spfl spn">인원<select id="sp_n">${Array.from({length:11},(_,i)=>i+2).map(v=>`<option value="${v}"${sp.n===v?' selected':''}>${v}명</option>`).join('')}</select></label>
    <label class="spfl">내 몫<input id="sp_mine" inputmode="numeric" value="${sp.mine?esc(won(sp.mine)):''}"></label></div>
-  <div class="row spwho"><span>낸 사람</span><button type="button" class="ghost mini" data-sppay="me" aria-pressed="${sp.payer==='me'}">내가 냄</button><button type="button" class="ghost mini" data-sppay="other" aria-pressed="${sp.payer==='other'}">상대가 냄</button></div>
+  <div class="row spwho"><span>낸 사람</span><button type="button" class="ghost mini" data-sppay="me" aria-pressed="${sp.payer==='me'}">내가 냄 (${esc(me)})</button><button type="button" class="ghost mini" data-sppay="other" aria-pressed="${sp.payer==='other'}">상대가 냄</button></div>
   ${sp.payer==='me'?`<div class="spbk">${bk?`<span>내 계좌 <b>${esc(bk)}</b></span>`:`<button type="button" class="ghost mini" data-spbank>설정에서 내 계좌 등록</button>`}<button type="button" class="go mini" data-spcopy>정산 문구 복사</button></div>
-   <div class="spls"><div class="sph"><small>입금 체크 (${done}/${sp.list.length})</small></div>${sp.list.map((x,i)=>`<div class="spr${x.paid?' ok':''}"><input type="checkbox" data-spck="${i}" aria-label="${esc(x.name)} 입금 완료"${x.paid?' checked':''}><input type="text" data-spnm="${i}" maxlength="16" aria-label="상대 이름" value="${esc(x.name)}"><span>${won(each)}</span></div>`).join('')}</div>`
-  :`<div class="row"><input id="sp_pn" maxlength="20" placeholder="입금할 사람 (예: 사진사)" aria-label="입금할 사람" value="${esc(sp.payerName)}" style="flex:1 1 8em"><input id="sp_ob" maxlength="60" placeholder="상대 계좌 (선택)" aria-label="상대 계좌" value="${esc(sp.otherBank)}" style="flex:1 1 12em">${sp.otherBank?`<button type="button" class="ghost mini" data-spobcopy>복사</button>`:''}</div>
-   <label class="spck"><input type="checkbox" id="sp_mp"${sp.myPaid?' checked':''}><span>내 몫(${won(sp.mine)}) 입금 완료</span></label>`}
+   <div class="spls"><div class="sph"><small>보낼 사람 체크 (${done}/${sp.list.length}) · → ${esc(me)}</small></div>${sp.list.map((x,i)=>`<div class="spr${x.paid?' ok':''}"><input type="checkbox" data-spck="${i}" aria-label="${esc(x.name)} 입금 완료"${x.paid?' checked':''}><input type="text" data-spnm="${i}" maxlength="16" aria-label="상대 이름" value="${esc(x.name)}"><span>${won(restAmt)}</span></div>`).join('')}</div>`
+  :`<div class="row"><input id="sp_pn" maxlength="20" placeholder="낸 사람 이름 (예: 사진사)" aria-label="입금할 사람" value="${esc(sp.payerName)}" style="flex:1 1 8em"><input id="sp_ob" maxlength="60" placeholder="상대 계좌 (선택)" aria-label="상대 계좌" value="${esc(sp.otherBank)}" style="flex:1 1 12em">${sp.otherBank?`<button type="button" class="ghost mini" data-spobcopy>복사</button>`:''}</div>
+   <label class="spck"><input type="checkbox" id="sp_mp"${sp.myPaid?' checked':''}><span>${esc(me)}(나) → ${esc(sp.payerName||'낸 사람')} : ${won(sp.mine)} 입금 완료</span></label>
+   ${sp.n>2?`<div class="spls"><div class="sph"><small>같이 참여하는 다른 사람</small></div>${sp.list.slice(1).map((x,j)=>`<div class="spr${x.paid?' ok':''}"><input type="checkbox" data-spck="${j+1}" aria-label="${esc(x.name)} 입금 완료"${x.paid?' checked':''}><input type="text" data-spnm="${j+1}" maxlength="16" aria-label="상대 이름" value="${esc(x.name)}"><span>${won(restAmt)}</span></div>`).join('')}</div>`:''}
+   <div class="row"><button type="button" class="go mini" data-spcopy>정산 문구 복사</button></div>`}
   <div class="row" style="justify-content:flex-end"><button type="button" class="ghost mini" data-spoff>나눠 내기 끄기</button></div>`}
 
 $('#s_splitB').onclick=()=>{if(!getKind())return;
@@ -1830,14 +1855,14 @@ $('#s_splitW').addEventListener('click',e=>{const b=e.target.closest('button');i
  if('spbank'in D){$('#setBtn').click();setTimeout(()=>$('#st_bank')?.focus(),60);return}
  if('spobcopy'in D&&curSplit?.otherBank){copyTxt(curSplit.otherBank,'계좌번호 복사됨');return}
  if('spcopy'in D){const p=plans.get(curPlan);if(!p)return;const tmp={...p,...shootData()};const inf=refInfo(tmp).map(([k,v])=>`${k}: ${v}`).join(' · ');
-  copyTxt(`[${refTitle(tmp)}]${inf?'\n'+inf:''}\n${splitSummaryText(tmp,true)}`,'정산 문구 복사됨')}});
+  copyTxt(`[${refTitle(tmp)}]${U.nickname?` (작성: ${U.nickname})`:''}${inf?'\n'+inf:''}\n${splitSummaryText(tmp,true)}`,'정산 문구 복사됨')}});
 
 /* ---------- 촬영 안내 카드 공유 (텍스트 복사 + 링크 공유) ---------- */
 const cardOpt0=()=>({addr:true,text:true,cost:true,bank:!!myBank(),ref:true,memo:false});
 let cardPid='';
 function curPlanSnap(id){const p=plans.get(id);if(!p)return null;return id===curPlan&&$('#planDlg').open?{...p,...shootData()}:p}
 function readCardOpts(){return{addr:$('#cd_addr').checked,text:$('#cd_text').checked,cost:$('#cd_cost').checked,bank:$('#cd_bank').checked,ref:$('#cd_ref').checked,memo:$('#cd_memo').checked}}
-function cardText(p,opt){const b=p.booking||{},L=[`【${refTitle(p)}】`];
+function cardText(p,opt){const b=p.booking||{},L=[`【${refTitle(p)}】`+(U.nickname?` · ${U.nickname}`:'')];
  for(const[k,v,u]of refInfo(p)){if(k==='주소'&&!opt.addr)continue;L.push(`${k}: ${u&&v==='지도 열기'?u:v}`)}
  if(safeUrl(b.link))L.push(`홈페이지: ${b.link}`);
  if(opt.text&&b.text?.trim())L.push('',`[예약·안내]`,b.text.trim());
@@ -1848,31 +1873,36 @@ function cardText(p,opt){const b=p.booking||{},L=[`【${refTitle(p)}】`];
 function drawCardDlg(){const p=curPlanSnap(cardPid);if(!p)return;const opt=readCardOpts();
  const hasBk=!!myBank()||!!p.booking?.split?.otherBank;$('#cd_bankW').hidden=!opt.cost||!hasBk;
  $('#cd_link').hidden=demo||!ON.share;$('#cd_prev').textContent=cardText(p,opt)}
-function openCardDlg(id){const p=curPlanSnap(id);if(!p)return;cardPid=id;const o=cardOpt0();
+function openCardDlg(id){const p=curPlanSnap(id);if(!p)return;cardPid=id;const o=p.share?.card?{...cardOpt0(),...p.share.card}:cardOpt0();
  $('#cd_addr').checked=o.addr;$('#cd_text').checked=o.text;$('#cd_cost').checked=o.cost;$('#cd_bank').checked=o.bank;$('#cd_ref').checked=o.ref;$('#cd_memo').checked=o.memo;
  drawCardDlg();$('#cardDlg').showModal()}
-$('#p_cardBtn').onclick=()=>{if(!curPlan)return;if(saveT)savePlan();openCardDlg(curPlan)};
+$('#p_cardBtn').onclick=async()=>{if(!curPlan)return;if(saveT)await savePlan();openCardDlg(curPlan)};
 $('#cdOpts').onchange=drawCardDlg;
 $('#cd_copy').onclick=()=>{const p=curPlanSnap(cardPid);if(p)copyTxt(cardText(p,readCardOpts()),'촬영 안내 복사됨')};
 $('#cd_link').onclick=async()=>{const p=plans.get(cardPid);if(!db||!p)return;const o=readCardOpts();
- const h={id:p.share?.id||rnd(24),on:!!p.share?.on,add:!!p.share?.add,mode:'card',card:{addr:o.addr,text:o.text,cost:o.cost,bank:o.bank,memo:o.memo}};
- p.share=h;if(h.on){try{shPub.delete(h.id);shareOne.force=true;await shareOne(p);await db.doc('plans/'+p.id).update({share:h,updated:Date.now()})}catch(er){fail(er)}finally{shareOne.force=false}}
+ if(saveT)await savePlan();
+ const cur=plans.get(cardPid)||p;
+ const h={id:cur.share?.id||rnd(24),on:!!cur.share?.on,add:!!cur.share?.add,mode:'card',card:{addr:o.addr,text:o.text,cost:o.cost,bank:o.bank,memo:o.memo}};
+ cur.share=h;
+ try{await db.doc('plans/'+cur.id).update({share:h,updated:Date.now()});if(h.on){shPub.delete(h.id);shareOne.force=true;await shareOne(cur)}}catch(er){fail(er)}finally{shareOne.force=false}
  $('#cardDlg').close();openShareDlg(cardPid)};
 
 /* 게스트 공유 사본에 촬영 안내 카드(선택 시에만) 반영 */
 function pubCard(p,o){if(p.share?.mode!=='card')return o;
  const b=p.booking||{},c={addr:true,text:true,cost:true,bank:true,memo:false,...(p.share.card||{})};
  if(!c.addr)o.booking={...o.booking,addr:''};
- const card={link:safeUrl(b.link)||'',text:c.text?(b.text||'').trim():'',memo:c.memo?(p.memo||'').trim():''};
- if(c.cost){const sp=normSplit(b.split);
-  if(sp){const bk=c.bank?(sp.payer==='me'?myBank():sp.otherBank):'';card.cost={tot:sp.tot,n:sp.n,each:Math.round(sp.tot/sp.n),payer:sp.payer,payerName:sp.payerName,bank:bk}}
-  else{const v=sumP(paysOf(b));if(v)card.cost={tot:v,bank:c.bank?myBank():''}}}
+ const card={host:U.nickname||'',link:safeUrl(b.link)||'',text:c.text?(b.text||'').trim():'',memo:c.memo?(p.memo||'').trim():''};
+ if(c.cost){const st=buildSettlement(p,c.bank,U.nickname||'주인');if(st)card.cost=st}
  o.card=card;return o}
 
 function cardView(p){const c=p?.card;if(!c)return'';const L=[];
+ if(c.host)L.push(`<p class="shhost">작성: <b>${esc(c.host)}</b></p>`);
  if(safeUrl(c.link))L.push(`<p><a href="${esc(c.link)}" target="_blank" rel="noopener">스튜디오·장소 홈페이지 ↗</a></p>`);
- if(c.cost){const k=c.cost;const s=k.n?`총 <b>${won(k.tot)}</b> ÷ ${k.n}명 = 1인 <b>${won(k.each)}</b>`:`비용 <b>${won(k.tot)}</b>`;
-  L.push(`<div class="shsec"><h4>비용 · 정산</h4><p>${s}</p>${k.bank?`<p class="shbk"><span>입금 계좌: <b>${esc(k.bank)}</b></span><button type="button" class="go mini" data-copybank="${esc(k.bank)}">계좌 복사</button></p>`:''}</div>`)}
+ if(c.cost){const k=c.cost;
+  const s=k.n?`총 <b>${won(k.tot)}</b> ÷ ${k.n}명 = 1인 <b>${won(k.each)}</b>`:`비용 <b>${won(k.tot)}</b>`;
+  const who=k.n?`<p class="shmeta">참여(${k.n}명): ${esc((k.people||[]).join(', '))} · 결제: <b>${esc(k.payer||'')}</b></p>`:'';
+  const tr=(k.transfers||[]).length?`<ul class="shtr">${k.transfers.map(t=>`<li class="${t.paid?'ok':''}"><span>${esc(t.from)} → <b>${esc(t.to)}</b></span><b>${won(t.amt)}</b><small>${t.paid?'입금 완료':'미입금'}</small></li>`).join('')}</ul>`:'';
+  L.push(`<div class="shsec"><h4>비용 · 정산</h4><p>${s}</p>${who}${tr}${k.bank?`<p class="shbk"><span>입금 계좌: <b>${esc(k.bank)}</b></span><button type="button" class="go mini" data-copybank="${esc(k.bank)}">계좌 복사</button></p>`:''}</div>`)}
  if(c.text)L.push(`<div class="shsec"><h4>예약 · 안내사항</h4><div class="shtxt">${linkify(c.text)}</div></div>`);
  if(c.memo)L.push(`<div class="shsec"><h4>메모</h4><div class="shtxt">${linkify(c.memo)}</div></div>`);
  return L.length?`<div class="shcard">${L.join('')}</div>`:''}
@@ -1947,8 +1977,8 @@ else{
 $('#outBtn').dataset.t='로그아웃';
 $('#setBtn').onclick=()=>{if(!db)return;$('#st_nick').value=U.nickname;$('#st_bank').value=myBank();$('#stBankDel').hidden=!myBank();$('#st_bye').value='';$('#byeBtn').disabled=true;$('#impAsk').hidden=true;
  $('#st_ev').innerHTML=[...REG,...EKIND].map(k=>`<label><input type="checkbox" value="${k}"${U.hide.includes(k)?'':' checked'}>${k}</label>`).join('');$('#setDlg').showModal()};
-$('#stBankSave').onclick=()=>{const v=setMyBank($('#st_bank').value);$('#st_bank').value=v;$('#stBankDel').hidden=!v;if($('#planDlg').open)renderSplit();if($('#cardDlg').open)drawCardDlg();toast(v?'이 기기에 계좌를 저장했어요':'계좌를 지웠어요')};
-$('#stBankDel').onclick=()=>{setMyBank('');$('#st_bank').value='';$('#stBankDel').hidden=true;if($('#planDlg').open)renderSplit();if($('#cardDlg').open)drawCardDlg();toast('계좌를 지웠어요')};
+$('#stBankSave').onclick=()=>{const v=setMyBank($('#st_bank').value);$('#st_bank').value=v;$('#stBankDel').hidden=!v;if($('#planDlg').open)renderSplit();if($('#cardDlg').open)drawCardDlg();shareSync();toast(v?'이 기기에 계좌를 저장했어요':'계좌를 지웠어요')};
+$('#stBankDel').onclick=()=>{setMyBank('');$('#st_bank').value='';$('#stBankDel').hidden=true;if($('#planDlg').open)renderSplit();if($('#cardDlg').open)drawCardDlg();shareSync();toast('계좌를 지웠어요')};
 $('#stName').onsubmit=async e=>{e.preventDefault();try{await saveMe({nickname:$('#st_nick').value.trim()});toast('저장됨')}catch(er){fail(er)}};
 $('#st_ev').onchange=()=>saveMe({hideEvents:$$('#st_ev input').filter(i=>!i.checked).map(i=>i.value)}).catch(fail);
 $('#st_bye').oninput=e=>{$('#byeBtn').disabled=e.target.value.trim()!=='탈퇴'};
