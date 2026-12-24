@@ -1,6 +1,6 @@
 /* 코스 플랜 — 인터넷이 있으면 항상 새 파일을 받고, 없을 때만 저장해 둔 화면을 엶.
    플랜 데이터는 Firestore가 따로 보관하므로 여기서는 다루지 않음 */
-const C='cosshare-1',SHELL=['./','config.js?v=4','calendar-data.json','icon-192.png?v=1','favicon.svg?v=1'];
+const C='cosshare-2',SHELL=['./','config.js?v=4','calendar-data.json','studios.json','icon-192.png?v=1','favicon.svg?v=1'];
 const LIB=/^https:\/\/(www\.gstatic\.com\/firebasejs|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(SHELL.map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k.startsWith('cosshare-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
