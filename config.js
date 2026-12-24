@@ -14,8 +14,8 @@ window.COSPLAN = {
   googleClientId: "60054631574-ouuuqfgq93ee10es6h4qrhd6odoe2ll4.apps.googleusercontent.com",
   // 콘솔 설정이 끝난 기능만 true (README의 '기능 켜기' 참고). false면 버튼이 보이지 않습니다.
   features: {
-    share: false,         // 레퍼런스 링크 공유: firestore.rules를 게시한 뒤
+    share: true,          // 레퍼런스·촬영 안내 카드 링크 공유: firestore.rules 게시 완료
     calendar: false,      // 내 구글 일정: Calendar API와 권한 범위를 등록한 뒤
-    redirectLogin: false  // 폰 로그인을 팝업 없이: 승인된 리디렉션 URI를 등록한 뒤
+    redirectLogin: true   // 폰 로그인을 팝업 없이: 승인된 리디렉션 URI 등록 완료
   }
 };
