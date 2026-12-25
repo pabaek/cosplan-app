@@ -1384,7 +1384,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.0.0';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.0.1';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -2310,36 +2310,68 @@ $('#byeBtn').onclick=async()=>{const u=auth?.currentUser;if(!u||!db)return;const
   await ref.delete();await u.delete();setMyBank('');await wipeLocal()}
  catch(er){console.error(er);gate('다 지우지 못했어요. 다시 시도를 누르고 설정에서 한 번 더 탈퇴해 주세요.','retry')}};
 
-/* ---------- 백업 (개인 공간: cosplan-solo · 공용 공간: cosplan 호환) ---------- */
+/* ---------- 백업 (개인 공간: cosplan-solo · 공용 공간: cosplan v2 완전 복원·이관 지원) ---------- */
 const BK='cosplan-solo';let impJ=null;
-$('#expBtn').onclick=()=>{
+$('#expBtn').onclick=async()=>{if(!db)return;
+ let stuMetaDocs={};if(isGrp())try{const s=await db.collection('stuMeta').get();s.docs.forEach(d=>stuMetaDocs[d.id]=d.data())}catch(e){}
  const data=isGrp()
-  ?{app:'cosplan',version:2,exported:new Date().toISOString(),group:{name:grp.name,poolMode:grp.poolMode!==false,payers:grp.payers,colors:grp.colors},plans:[...plans.values(),...trash.values()].map(({share,...v})=>v),items:[...items.values()],myEvents:[...myEvents.values()],studios:stuData()}
+  ?{app:'cosplan',version:2,exported:new Date().toISOString(),group:{name:grp.name||'',owner:grp.owner||'',members:grp.members||[],poolMode:grp.poolMode!==false,payers:grp.payers||{},colors:grp.colors||{},refRelay:grp.refRelay||null,created:grp.created||Date.now()},plans:[...plans.values(),...trash.values()].map(({share,...v})=>v),items:[...items.values()],myEvents:[...myEvents.values()],personal:[...personal.values()],studios:stuData(),studiosDocs:Object.fromEntries(STX),stuMetaDocs}
   :{app:BK,version:1,exported:new Date().toISOString(),me:{nickname:U.nickname,hideEvents:U.hide,color:U.color},studios:stuData(),plans:[...plans.values(),...trash.values()].map(({share,...v})=>v),items:[...items.values()],personal:[...personal.values()],myEvents:[...myEvents.values()]};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download=`코스플랜${isGrp()?' '+grp.name:''} 백업 ${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 $('#impBtn').onclick=()=>$('#impFile').click();
 $('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!db)return;let J;try{J=JSON.parse(await f.text())}catch{return toast('백업 파일을 읽을 수 없어요')}
  if(J?.app!==BK&&J?.app!=='cosplan')return toast('이 페이지에서 받은 백업 파일이 아니에요');impJ=J;
  const list=x=>Array.isArray(x)?x:Object.entries(x||{}).map(([id,v])=>({...v,id}));
- const n=c=>list(J[c]).length;
- $('#impMsg').textContent=`${isGrp()?`공용 공간 '${grp.name}'`:'내 공간'}에 플랜 ${n('plans')}개 · 준비물 ${n('items')}개${!isGrp()?` · 개인 일정 ${n('personal')}개`:''} · 내 행사 ${n('myEvents')}개를 불러올게요. 지금 있는 것 중 백업에도 있는 항목은 백업 내용으로 바뀌어요.`;$('#impAsk').hidden=false};
+ const n=c=>list(J[c]).length,nS=Object.keys(J.studiosDocs||{}).length,nM=Object.keys(J.stuMetaDocs||{}).length;
+ const mkNew=!isGrp()&&J.app==='cosplan'&&!!J.group&&!demo;
+ const where=mkNew?`새 공용 공간 '${J.group.name||'공용 공간'}'을 만들어`:isGrp()?`공용 공간 '${grp.name}'에`:'내 공간에';
+ $('#impMsg').textContent=`${where} 플랜 ${n('plans')}개 · 준비물 ${n('items')}개 · 내 행사 ${n('myEvents')}개${n('personal')?` · 개인 일정 ${n('personal')}개`:''}${nS?` · 스튜디오 ${nS}개`:''}${nM?` · 즐겨찾기/분류 ${nM}건`:''}을 불러올게요. 같은 항목은 백업 내용으로 바뀌어요.`;$('#impAsk').hidden=false};
 $('#impNo').onclick=()=>{impJ=null;$('#impAsk').hidden=true};
-async function stuBack(o){if(!o||typeof o!=='object')return;
+async function stuBack(o,targetDb,isG){if(!o||typeof o!=='object')return;
  const A=v=>Array.isArray(v)?v:[],T=A(o.stuTags?.list).filter(t=>t&&/^[\w-]{1,40}$/.test(t.id)&&t.n).map(t=>({id:t.id,n:String(t.n).slice(0,12),k:A(t.k).map(String)}));
- if(isGrp()){
-  if(A(o.stuFav).length){FAV=new Set([...FAV,...A(o.stuFav).map(String)]);await saveFav()}
-  if(T.length){const keep=TAGS.filter(t=>!T.some(x=>x.id===t.id));TAGS=[...T,...keep];ETC=keep.length?T.length+keep.length:Math.min(o.stuTags.etc??T.length,T.length);await saveTags()}
-  for(const[k,v]of Object.entries(o.stuX||{}))if(v?.name)await db.doc('studios/'+k).set(v);
+ if(isG){
+  if(A(o.stuFav).length){FAV=new Set([...FAV,...A(o.stuFav).map(String)]);await targetDb.doc('stuMeta/fav-'+myPk()).set({k:[...FAV],at:Date.now()})}
+  if(T.length){const keep=TAGS.filter(t=>!T.some(x=>x.id===t.id));TAGS=[...T,...keep];ETC=keep.length?T.length+keep.length:Math.min(o.stuTags.etc??T.length,T.length);await targetDb.doc('stuMeta/tags').set({list:TAGS,etc:ETC,at:Date.now()})}
+  for(const[k,v]of Object.entries(o.stuX||{}))if(v?.name)await targetDb.doc('studios/'+k).set(v);
   return}
  const up={stuFav:[...new Set([...FAV,...A(o.stuFav).map(String)])]};
  if(T.length){const keep=TAGS.filter(t=>!T.some(x=>x.id===t.id));up.stuTags={list:[...T,...keep],etc:keep.length?T.length+keep.length:Math.min(o.stuTags.etc??T.length,T.length)}}
  for(const[k,v]of Object.entries(o.stuX||{}))if(/^u\w{1,40}$/.test(k)&&v?.name)up['stuX.'+k]=v;await userRef.update(up)}
 $('#impYes').onclick=async()=>{const J=impJ;impJ=null;$('#impAsk').hidden=true;if(!J||!db)return;
  const list=x=>Array.isArray(x)?x:Object.entries(x||{}).map(([id,v])=>({...v,id}));
- const cols=isGrp()?['plans','items','myEvents']:Object.keys(COLS);
- const ops=cols.flatMap(c=>list(J[c]).filter(v=>v&&/^[\w-]{1,128}$/.test(v.id)).map(v=>[c,v]));
- try{for(let k=0;k<ops.length;k+=400){const b=db.batch();for(const[c,{id,share,...d}]of ops.slice(k,k+400)){const h=c==='plans'&&getP(id)?.share;b.set(db.doc(c+'/'+id),h?{...d,share:h}:d)}await b.commit()}
-  await stuBack(J.studios);toast(`불러왔어요 · ${ops.length}개`)}catch(er){fail(er)}};
+ const mkNew=!isGrp()&&J.app==='cosplan'&&!!J.group&&!demo;
+ let targetDb=db,targetGid=gid,targetGrp=isGrp();
+ try{
+  if(mkNew){
+   const g=J.group,ref=fs.collection('groups').doc();targetGid=ref.id;
+   const gdoc={name:g.name||'공용 공간',owner:me.email,members:[me.email],poolMode:g.poolMode!==false,payers:g.payers&&Object.keys(g.payers).length?g.payers:{pool:'공동',m1:U.nickname||'멤버 1',m2:'멤버 2'},colors:g.colors||{},...(g.refRelay?{refRelay:g.refRelay}:{}),created:g.created||Date.now()};
+   await ref.set(gdoc);
+   const mems=[...new Set([me.email,...(Array.isArray(g.members)?g.members:[])])];
+   if(mems.length>1)await ref.update({members:mems});
+   groups.set(targetGid,{...gdoc,members:mems,id:targetGid});
+   targetDb=scopedGrp(targetGid);targetGrp=true;
+  }else if(isGrp()&&J.group&&!demo){
+   const g=J.group,up={poolMode:g.poolMode!==false};
+   if(g.name)up.name=g.name;if(g.payers&&Object.keys(g.payers).length)up.payers=g.payers;
+   if(g.colors&&Object.keys(g.colors).length)up.colors=g.colors;
+   if(g.refRelay)up.refRelay=g.refRelay;
+   if(Array.isArray(g.members)&&g.members.length)up.members=[...new Set([...(grp.members||[]),...g.members])];
+   await fs.doc('groups/'+gid).update(up);
+  }
+  const cols=targetGrp?['plans','items','myEvents']:Object.keys(COLS);
+  const ops=cols.flatMap(c=>list(J[c]).filter(v=>v&&/^[\w-]{1,128}$/.test(v.id)).map(v=>[c,v]));
+  for(let k=0;k<ops.length;k+=350){const b=targetDb.batch();for(const[c,{id,share,...d}]of ops.slice(k,k+350)){const h=!mkNew&&c==='plans'&&getP(id)?.share;b.set(targetDb.doc(c+'/'+id),h?{...d,share:h}:d)}await b.commit()}
+  if(targetGrp&&!demo){
+   const stOps=Object.entries(J.studiosDocs||{}).filter(([k,v])=>k&&v&&typeof v==='object');
+   for(let k=0;k<stOps.length;k+=350){const b=targetDb.batch();for(const[id,v]of stOps.slice(k,k+350))b.set(targetDb.doc('studios/'+id),v);await b.commit()}
+   const smOps=Object.entries(J.stuMetaDocs||{}).filter(([k,v])=>k&&v&&typeof v==='object');
+   for(const[id,v]of smOps)await targetDb.doc('stuMeta/'+id).set(v);
+   const psOps=list(J.personal).filter(v=>v&&/^[\w-]{1,128}$/.test(v.id));
+   for(let k=0;k<psOps.length;k+=350){const b=fs.batch();for(const{id,...d}of psOps.slice(k,k+350))b.set(psCol().doc(id),d);await b.commit()}
+  }
+  if(!J.studiosDocs&&!J.stuMetaDocs)await stuBack(J.studios,targetDb,targetGrp);
+  if(mkNew){$('#setDlg').close();openGroup(targetGid)}
+  toast(`불러왔어요 · ${ops.length}개`)}catch(er){fail(er)}};
 }
 </script>
 </body>
