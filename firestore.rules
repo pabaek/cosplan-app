@@ -1,54 +1,116 @@
 rules_version = '2';
-// 1인용: 본인 자료만. 레퍼런스 공유(shares)만 링크를 아는 사람에게, 켜 둔 동안 보임.
+// 통합 앱 v2.0.0: 개인 공간(users/{uid}) 기본 + 공용 공간(groups/{gid}) 선택, 공유 사본(shares/{sid})은 둘 다 지원.
 service cloud.firestore {
   match /databases/{db}/documents {
-    function isMe(uid) { return request.auth != null && request.auth.uid == uid; }
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isMe(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function meEmail() {
+      return request.auth.token.email;
+    }
+    function isJoined() {
+      return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid));
+    }
+    function isMember(gid) {
+      return signedIn()
+        && exists(/databases/$(db)/documents/groups/$(gid))
+        && meEmail() in get(/databases/$(db)/documents/groups/$(gid)).data.members;
+    }
 
     // 시험 기간 허용 명단: 콘솔에서만 추가. 문서 ID = 이메일
     match /beta/{email} {
-      allow get: if request.auth != null && request.auth.token.email_verified
-                 && request.auth.token.email == email;
+      allow get: if signedIn() && meEmail() == email;
     }
 
+    // 개인 공간: 본인만 읽고 쓰기
     match /users/{uid} {
       allow get, update, delete: if isMe(uid);
-      allow create: if isMe(uid) && request.auth.token.email_verified
-                    && exists(/databases/$(db)/documents/beta/$(request.auth.token.email));
+      allow create: if isMe(uid) && signedIn()
+        && exists(/databases/$(db)/documents/beta/$(meEmail()));
 
       match /{col}/{id} {
         allow read, delete: if isMe(uid) && col in ['plans', 'items', 'personal', 'myEvents'];
         allow create, update: if isMe(uid) && col in ['plans', 'items', 'personal', 'myEvents']
-                              && exists(/databases/$(db)/documents/users/$(uid));
+          && exists(/databases/$(db)/documents/users/$(uid));
       }
     }
 
-    // 레퍼런스 공유: 플랜과 분리된 사본. 링크(문서 id)를 아는 사람만, 켜 둔 동안만 읽음. 목록 조회는 막음
-    match /shares/{sid} {
-      function okShare() {
-        return request.resource.data.keys().hasOnly(['uid', 'on', 'add', 'j'])
-          && isMe(request.resource.data.uid)
-          && request.resource.data.on is bool && request.resource.data.add is bool
-          && request.resource.data.j is string && request.resource.data.j.size() <= 300000;
-      }
-      function sh() { return get(/databases/$(db)/documents/shares/$(sid)).data; }
+    // 공용 공간(그룹): 멤버만 보기 · 만든 사람은 바뀌지 않음
+    match /groups/{gid} {
+      allow read: if signedIn() && meEmail() in resource.data.members;
 
-      allow get: if resource.data.on == true || isMe(resource.data.uid);
-      allow create: if okShare() && exists(/databases/$(db)/documents/users/$(request.auth.uid));
-      allow update: if isMe(resource.data.uid) && okShare();
-      allow delete: if isMe(resource.data.uid);
+      allow create: if isJoined()
+        && request.resource.data.owner == meEmail()
+        && request.resource.data.members == [meEmail()];
+
+      allow update: if signedIn()
+        && meEmail() in resource.data.members
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.members.size() <= 20
+        && (
+          // 이름·결제자·설정만 바꾸거나, 멤버를 초대(추가)
+          request.resource.data.members.toSet().hasAll(resource.data.members.toSet())
+          // 만든 사람은 다른 멤버를 내보낼 수 있음 (자기 자신은 남아야 함)
+          || (meEmail() == resource.data.owner
+              && resource.data.owner in request.resource.data.members)
+          // 일반 멤버는 자기만 나갈 수 있음
+          || (meEmail() != resource.data.owner
+              && resource.data.members.toSet().difference(request.resource.data.members.toSet()) == [meEmail()].toSet()
+              && request.resource.data.members.toSet().difference(resource.data.members.toSet()).size() == 0)
+        );
+
+      allow delete: if signedIn() && meEmail() == resource.data.owner;
+
+      // 그룹 안의 플랜·준비물·행사·일정 맞추기·스튜디오·메타: 멤버만 읽고 쓰기
+      match /{col}/{id} {
+        allow read, write: if isMember(gid)
+          && col in ['plans', 'items', 'myEvents', 'busy', 'studios', 'stuMeta', 'meta'];
+      }
+    }
+
+    // 레퍼런스·촬영 안내 공유: 플랜과 분리된 사본. 링크(문서 id)를 아는 사람만, 켜 둔 동안만 읽음. 목록 조회는 막음
+    match /shares/{sid} {
+      function shareOwner(data) {
+        return ('uid' in data && isMe(data.uid))
+          || ('gid' in data && isMember(data.gid));
+      }
+      function okShare(data) {
+        return data.on is bool && data.add is bool
+          && data.j is string && data.j.size() <= 300000
+          && (
+            (data.keys().hasOnly(['uid', 'on', 'add', 'j']) && isMe(data.uid))
+            || (data.keys().hasOnly(['gid', 'on', 'add', 'j']) && isMember(data.gid))
+          );
+      }
+      function sh() {
+        return get(/databases/$(db)/documents/shares/$(sid)).data;
+      }
+
+      allow get: if resource.data.on == true || shareOwner(resource.data);
+      allow create: if okShare(request.resource.data) && isJoined();
+      allow update: if shareOwner(resource.data)
+        && okShare(request.resource.data)
+        && (
+          ('uid' in resource.data && 'uid' in request.resource.data && request.resource.data.uid == resource.data.uid)
+          || ('gid' in resource.data && 'gid' in request.resource.data && request.resource.data.gid == resource.data.gid)
+        );
+      allow delete: if shareOwner(resource.data);
 
       // 보여 줄 사진 사본 (원본은 주인 드라이브에 비공개)
       match /pics/{pid} {
-        allow read: if sh().on == true || isMe(sh().uid);
-        allow create, update: if isMe(sh().uid)
+        allow read: if sh().on == true || shareOwner(sh());
+        allow create, update: if shareOwner(sh())
           && request.resource.data.keys().hasOnly(['d', 'q'])
           && request.resource.data.d is string && request.resource.data.d.size() <= 400000;
-        allow delete: if isMe(sh().uid);
+        allow delete: if shareOwner(sh());
       }
 
       // 게스트가 더한 것: 추가만 가능하고 남의 것은 못 바꿈
       match /adds/{aid} {
-        allow read: if sh().on == true || isMe(sh().uid);
+        allow read: if sh().on == true || shareOwner(sh());
 
         allow create: if sh().on == true && sh().add == true
           && request.resource.data.keys().hasOnly(['n', 'k', 'r', 't', 'd', 'h', 'at'])
@@ -69,7 +131,7 @@ service cloud.firestore {
           && request.resource.data.s is string && request.resource.data.s.size() <= 64
           && hashing.sha256(request.resource.data.s).toHexString().lower() == resource.data.h;
 
-        allow delete: if isMe(sh().uid);
+        allow delete: if shareOwner(sh());
       }
     }
   }
