@@ -57,7 +57,23 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5
 #gate h1{font-size:40px;color:var(--pink);margin-bottom:12px}#gate p{color:var(--mute);margin:8px 0 18px;line-height:1.7}
 #gate .go{min-height:52px;padding:0 28px;font-size:17px}
 #grpDlg,#setDlg,#cardDlg,#verDlg,#helpDlg{width:min(580px,calc(100vw - 16px))}.mlist{display:grid;gap:6px}.mlist .tl b{font-weight:500}
-.hlp-top{display:flex;gap:8px;align-items:center}.hlp-top input{flex:1;min-height:40px}.hlp{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px}.hlp>summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;font-size:15px;list-style:none}.hlp>summary::-webkit-details-marker{display:none}.hlp>summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);rotate:45deg;transition:rotate .15s}.hlp[open]>summary::after{rotate:-135deg}.hlp>div{padding:2px 0 12px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:14px;line-height:1.65;color:var(--ink)}.hlp ul{margin:0;padding-inline-start:18px;display:grid;gap:5px}.hlp b{color:var(--pink)}.hlp .hb{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.hlp-top{display:flex;gap:8px;align-items:center}.hlp-top input{flex:1;min-height:40px}
+.qbtn{display:inline-grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;background:var(--card);border:1.5px solid var(--line);color:var(--mute);font:700 13px/1 "IBM Plex Sans KR",sans-serif;flex:none;vertical-align:middle}
+.qbtn:hover,.qbtn:focus-visible{border-color:var(--lav);color:var(--lav);background:var(--lavbg)}
+.sec-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.sec-h h2{margin:0}
+.dh-t{display:flex;align-items:center;gap:7px;min-width:0}.bhl{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.cal-leg{display:flex;align-items:center;gap:8px;max-width:100%}.cal-leg .legend{flex:1;min-width:0}
+@media(max-width:700px){.cal-leg{width:100%}}
+.hlp-tut{background:var(--pinkbg);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.hlp-tut-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px}.hlp-tut-h b{font-size:15px;color:var(--pink)}.hlp-tut-h span{font-size:12.5px;color:var(--mute)}
+.hlp-steps{margin:0;padding-inline-start:18px;display:grid;gap:5px;font-size:13.5px;line-height:1.6}.hlp-steps b{color:var(--ink)}
+.hlp-cat{font-size:12.5px;font-weight:700;color:var(--mute);margin:8px 0 -2px 2px;letter-spacing:.02em}
+.hlp{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px}.hlp>summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-weight:700;font-size:15px;list-style:none}.hlp>summary::-webkit-details-marker{display:none}.hlp>summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);rotate:45deg;transition:rotate .15s;flex:none}.hlp[open]>summary::after{rotate:-135deg}.hlp>div{padding:10px 0 14px;border-top:1px solid var(--line);display:grid;gap:10px;font-size:14px;line-height:1.65;color:var(--ink)}
+.hlp-card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px;font-size:14px;line-height:1.65;color:var(--ink)}
+.hlp-what{background:var(--lavbg);border-radius:12px;padding:9px 12px;display:grid;gap:3px}.hlp-what small{font-size:12px;font-weight:700;color:var(--lav)}.hlp-what p{margin:0;color:var(--ink)}
+.hlp-sec{display:grid;gap:5px}.hlp-sh{font-size:12.5px;font-weight:700;color:var(--pink)}
+.hlp-sec ul,.hlp-sec ol{margin:0;padding-inline-start:18px;display:grid;gap:5px}.hlp-sec b{color:var(--ink)}
+.hlp-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
 .no-share [data-refv=link],.no-share #cd_link,.no-calendar #gcBtn{display:none!important}
 .clash{margin-inline-start:auto;flex:none;font-size:11px;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:6px;padding:0 5px}@media(max-width:700px){.clash{font-size:10px;padding:0 2px}}
 #s_splitB{flex:none;white-space:nowrap}#s_splitB.on{background:var(--lavbg);color:var(--lav);border-color:transparent;font-weight:700}
@@ -479,7 +495,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
  <div class="dh"><div id="hView" class="hview" role="button" tabindex="0" aria-label="이름·장르 수정"><h2 id="pdT">플랜</h2><span class="w" id="pdW"></span></div><div id="hEdit" class="hedit" hidden><input id="p_title" aria-label="캐릭터·플랜 이름" placeholder="캐릭터 · 플랜 이름"><div class="hrow"><input id="p_work" aria-label="장르" placeholder="장르"><input id="p_short" aria-label="달력 표시용 축약" placeholder="달력 축약 (선택)"><button type="button" class="go mini" id="hDone">완료</button></div></div><div class="row" style="flex:none"><span class="saved" id="pSaved">저장됨 ✓</span><button type="button" class="ghost" data-close="planDlg">닫기</button></div></div>
  <div class="db">
   <section class="box" aria-labelledby="hA" data-sec="shoot">
-   <h3 class="bt" id="hA">촬영</h3>
+   <div class="bh"><span class="bhl"><h3 class="bt" id="hA">촬영</h3><button type="button" class="qbtn" data-hlp="shoot" aria-label="촬영 칸 도움말" title="촬영 칸 도움말">?</button></span></div>
    <div class="frow">
     <span class="fd"><input id="s_date" type="date" class="fl" aria-label="촬영 날짜"><b id="s_wd"></b></span>
     <span class="sep" id="s_sep1"></span>
@@ -497,7 +513,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
    <p class="hint" id="s_yrHint" hidden></p><p class="hint" id="s_kindHint"></p>
   </section>
   <section class="box" aria-labelledby="hB" id="s_bookBox" data-sec="book">
-   <h3 class="bt" id="hB">예약 · 안내</h3>
+   <div class="bh"><span class="bhl"><h3 class="bt" id="hB">예약 · 안내</h3><button type="button" class="qbtn" data-hlp="book" aria-label="예약·안내 도움말" title="예약·안내 도움말">?</button></span></div>
    <div class="srow" id="s_linkW"><a class="lnk" id="s_linkA" target="_blank" rel="noopener"></a><button type="button" class="ghost mini" id="s_linkEdit">✎ 수정</button><input id="s_link" type="url" placeholder="https:// 홈페이지 주소" aria-label="홈페이지 링크" style="flex:1 1 14em"></div>
    <div class="srow" id="s_addrW"><button type="button" class="lnk addr" id="s_addrA" title="눌러서 주소 복사"></button><a class="lnk" id="s_mapA" target="_blank" rel="noopener">지도 ↗</a><button type="button" class="ghost mini" id="s_addrEdit">✎ 수정</button><input id="s_addr" placeholder="주소 또는 네이버 지도 링크" aria-label="주소" style="flex:1 1 14em"></div>
    <div id="s_textW" style="display:grid;gap:4px">
@@ -508,12 +524,12 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
    <div class="row" id="s_addW"><button type="button" class="ghost mini" id="s_addAddr">+ 주소</button><button type="button" class="ghost mini" id="s_addLink">+ 홈페이지 링크</button><button type="button" class="ghost mini" id="s_addText">+ 예약 문자·안내</button></div>
   </section>
   <section class="box" aria-label="준비물" data-sec="items">
-   <div class="bh"><h3 class="bt">준비물</h3><span class="sum" id="p_sum"></span></div>
+   <div class="bh"><span class="bhl"><h3 class="bt">준비물</h3><button type="button" class="qbtn" data-hlp="items" aria-label="준비물 도움말" title="준비물 도움말">?</button></span><span class="sum" id="p_sum"></span></div>
    <div id="p_items" class="ilist"></div>
    <div class="addrow"><button type="button" class="ghost mini" data-add="prop">+ 소품</button><button type="button" class="ghost mini" data-add="etc">+ 기타</button><div class="legend2"><div class="flowst" id="flowst"></div><span><b>⋯</b> 메모 · 구매링크 · 삭제</span></div></div>
   </section>
   <section class="box" aria-labelledby="hM" data-sec="memo"><h3 class="bt" id="hM">메모</h3><textarea id="p_memo" rows="2" aria-label="메모" placeholder="자유 메모 — 달력의 요약창에도 보여요"></textarea></section>
-  <details class="more" id="p_refBox"><summary><span id="p_refSum">레퍼런스</span><span class="rbtn"><button type="button" class="go" data-refv="open" aria-label="촬영용으로 보기"><i>촬영용으로 </i>보기</button><button type="button" class="ghost" data-refv="link" aria-label="링크 공유">링크<i> 공유</i></button><button type="button" class="ghost" data-refv="file" aria-label="PDF로 저장">PDF<i>로 저장</i></button></span></summary><div>
+  <details class="more" id="p_refBox"><summary><span class="bhl" style="flex:1"><span id="p_refSum" style="flex:0 1 auto">레퍼런스</span><button type="button" class="qbtn" data-hlp="ref" aria-label="레퍼런스 도움말" title="레퍼런스 도움말">?</button></span><span class="rbtn"><button type="button" class="go" data-refv="open" aria-label="촬영용으로 보기"><i>촬영용으로 </i>보기</button><button type="button" class="ghost" data-refv="link" aria-label="링크 공유">링크<i> 공유</i></button><button type="button" class="ghost" data-refv="file" aria-label="PDF로 저장">PDF<i>로 저장</i></button></span></summary><div>
    <label>글<textarea id="p_refnote" placeholder="포즈, 구도, 조명처럼 촬영할 때 볼 내용. 링크도 여러 개 적을 수 있어요"></textarea></label>
    <button type="button" class="ghost mini" id="p_gst" data-refv="open" hidden></button>
    <div class="refs" id="p_refs"></div>
@@ -524,9 +540,9 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
   <div class="row" style="justify-content:space-between"><button type="button" class="ghost mini" id="p_cardBtn">촬영 안내 공유</button><button type="button" class="ghost mini" id="p_del">플랜 폐기</button></div>
  </div>
 </dialog>
-<dialog id="blDlg" aria-labelledby="blT" data-c="all"><div class="dh"><div><h2 id="blT">한꺼번에 수정</h2><span class="w">고치면 바로 저장돼요 · 이름을 누르면 플랜 카드가 열려요</span></div><div style="display:flex;align-items:center;gap:10px"><span class="saved" id="blSaved" role="status">저장됨</span><button type="button" class="ghost" data-close="blDlg">닫기</button></div></div>
+<dialog id="blDlg" aria-labelledby="blT" data-c="all"><div class="dh"><div><div class="dh-t"><h2 id="blT">한꺼번에 수정</h2><button type="button" class="qbtn" data-hlp="bulk" aria-label="한꺼번에 수정 도움말" title="한꺼번에 수정 도움말">?</button></div><span class="w">고치면 바로 저장돼요 · 이름을 누르면 플랜 카드가 열려요</span></div><div style="display:flex;align-items:center;gap:10px"><span class="saved" id="blSaved" role="status">저장됨</span><button type="button" class="ghost" data-close="blDlg">닫기</button></div></div>
 <div class="blt" id="blTabs"></div><div id="blB"></div><datalist id="blPlaces"></datalist></dialog>
-<dialog id="stuDlg" aria-labelledby="stT"><div class="dh"><h2 id="stT">스튜디오 목록</h2><div class="row"><button type="button" data-ste="" id="stAdd">+ 추가</button><button type="button" class="ghost" data-close="stuDlg">닫기</button></div></div><div class="db"><input id="stQ" type="search" placeholder="이름·지역으로 찾기" aria-label="이름·지역으로 찾기"><div class="stV" id="stV"></div><div class="tgs" id="stTg" role="group" aria-label="분류"></div><div id="stL"></div></div></dialog>
+<dialog id="stuDlg" aria-labelledby="stT"><div class="dh"><div class="dh-t"><h2 id="stT">스튜디오 목록</h2><button type="button" class="qbtn" data-hlp="studio" aria-label="스튜디오 목록 도움말" title="스튜디오 목록 도움말">?</button></div><div class="row"><button type="button" data-ste="" id="stAdd">+ 추가</button><button type="button" class="ghost" data-close="stuDlg">닫기</button></div></div><div class="db"><input id="stQ" type="search" placeholder="이름·지역으로 찾기" aria-label="이름·지역으로 찾기"><div class="stV" id="stV"></div><div class="tgs" id="stTg" role="group" aria-label="분류"></div><div id="stL"></div></div></dialog>
 <dialog id="seDlg" aria-labelledby="seT"><form id="seF" autocomplete="off"><div class="dh"><h2 id="seT">고치기</h2><button type="button" class="ghost" data-close="seDlg">닫기</button></div><div class="db"><p class="hint" id="seC" style="margin:0 0 8px"></p>
  <label>이름<input id="se_name" required maxlength="40"></label><label>지역<input id="se_area" maxlength="20" placeholder="예: 장한평"></label><label>주소<input id="se_addr" maxlength="120"></label><label>홈페이지<input id="se_link" inputmode="url" maxlength="400" placeholder="https://"></label>
  <label>종류<select id="se_kind"><option>스튜디오</option><option>야외</option></select></label><div class="setg"><span>분위기</span><div class="tgs" id="seTg"></div><div class="row"><input id="se_nt" maxlength="12" placeholder="새 분류 (예: 동양풍)" aria-label="새 분류"><button type="button" class="ghost mini" id="se_nb">+ 만들기</button></div></div><label class="ck"><input type="checkbox" id="se_off"><span>목록에서 빼기 <small>고를 때만 안 보임, 다시 넣을 수 있음</small></span></label>
@@ -540,7 +556,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
   <div class="opts" id="adWhere" role="group" aria-label="어디서 (선택)"></div></div>
  <div class="foot end"><button class="go" type="submit">플랜 추가</button></div></form></dialog>
 <dialog id="dayDlg" aria-labelledby="dyT">
- <div class="dh"><h2 id="dyT"></h2><button type="button" class="ghost" data-close="dayDlg">닫기</button></div>
+ <div class="dh"><div class="dh-t"><h2 id="dyT"></h2><button type="button" class="qbtn" data-hlp="day" aria-label="날짜 창 도움말" title="날짜 창 도움말">?</button></div><button type="button" class="ghost" data-close="dayDlg">닫기</button></div>
  <div class="db">
   <div id="dyMeets" class="mts"></div>
   <form class="box" id="dyAdd" autocomplete="off"><h3 class="bt plain">플랜 추가</h3><div class="nr"><input class="nm" id="dy_title" aria-label="캐릭터·플랜 이름" placeholder="캐릭터 · 플랜 이름"><input class="gen" id="dy_genre" aria-label="장르 (선택)" placeholder="장르"></div>
@@ -595,7 +611,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
  <div class="foot end"><button type="button" class="danger" id="me_del">삭제</button><button type="submit" class="go">저장</button></div></form>
 </dialog>
 <dialog id="gcDlg" aria-labelledby="gcT">
- <div class="dh"><h2 id="gcT">내 구글 일정</h2><button type="button" class="ghost" data-close="gcDlg">닫기</button></div>
+ <div class="dh"><div class="dh-t"><h2 id="gcT">내 구글 일정</h2><button type="button" class="qbtn" data-hlp="gcal" aria-label="내 구글 일정 도움말" title="내 구글 일정 도움말">?</button></div><button type="button" class="ghost" data-close="gcDlg">닫기</button></div>
  <div class="db"><p><b>나한테만 보여요.</b> 이 기기 화면에만 띄워요.</p>
   <p class="hint">구글 캘린더 연결 시 '확인되지 않은 앱' 화면이 나오면 <b>고급 → 이동</b>을 눌러 진행해 주세요.</p>
   <p id="gcState" style="color:var(--mute)"></p>
@@ -608,10 +624,10 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
    <button type="button" class="go" id="gwGo">한꺼번에 넣기</button></div>
   <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="gcOff" hidden>연결 끊기</button><button type="button" class="go" id="gcGo">구글 캘린더 연결</button></div></div>
 </dialog>
-<dialog id="shDlg" aria-labelledby="shT"><div class="dh"><h2 id="shT">링크 공유</h2><button type="button" class="ghost" data-close="shDlg">닫기</button></div><div class="db" id="shB"></div></dialog>
+<dialog id="shDlg" aria-labelledby="shT"><div class="dh"><div class="dh-t"><h2 id="shT">링크 공유</h2><button type="button" class="qbtn" data-hlp="share" aria-label="링크 공유 도움말" title="링크 공유 도움말">?</button></div><button type="button" class="ghost" data-close="shDlg">닫기</button></div><div class="db" id="shB"></div></dialog>
 <dialog id="colDlg" aria-labelledby="coT"><div class="dh"><h2 id="coT">색 바꾸기</h2><button type="button" class="ghost" data-close="colDlg">닫기</button></div><div class="db" id="colB"></div></dialog>
 <dialog id="grpDlg" aria-labelledby="gdT">
- <div class="dh"><h2 id="gdT">그룹 설정</h2><button type="button" class="ghost" data-close="grpDlg">닫기</button></div>
+ <div class="dh"><div class="dh-t"><h2 id="gdT">그룹 설정</h2><button type="button" class="qbtn" data-hlp="space" aria-label="그룹 설정 도움말" title="그룹 설정 도움말">?</button></div><button type="button" class="ghost" data-close="grpDlg">닫기</button></div>
  <div class="db">
   <label>그룹 이름 (페이지 제목)<input id="g_name" maxlength="30" placeholder="예: 트윈 · 팀코 그룹"></label>
   <fieldset><legend>비용 · 결제 주체</legend>
@@ -632,13 +648,13 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
  </div>
 </dialog>
 <dialog id="setDlg" aria-labelledby="stT">
- <div class="dh"><h2 id="stT">설정 · 백업</h2><button type="button" class="ghost" data-close="setDlg">닫기</button></div>
+ <div class="dh"><div class="dh-t"><h2 id="stT">설정 · 백업</h2><button type="button" class="qbtn" data-hlp="backup" aria-label="설정·백업 도움말" title="설정·백업 도움말">?</button></div><button type="button" class="ghost" data-close="setDlg">닫기</button></div>
  <div class="db">
   <form id="stName" class="row" autocomplete="off"><label style="flex:1 1 12em">닉네임 (페이지 제목·공유에 표시)<input id="st_nick" maxlength="20" placeholder="예: 모찌"></label><button class="go" type="submit" style="align-self:end">저장</button></form>
   <fieldset><legend>정산용 내 계좌 (이 기기에만 저장)</legend>
    <div class="row"><input id="st_bank" maxlength="60" placeholder="예: 카카오뱅크 3333-00-0000000 홍길동" aria-label="정산용 내 계좌" style="flex:1 1 14em"><button type="button" class="go" id="stBankSave">저장</button><button type="button" class="ghost" id="stBankDel" hidden>지우기</button></div>
    <p class="hint">서버에는 저장되지 않아요. 나눠 내기 정산 문구나 촬영 안내 공유에만 필요할 때 들어가요.</p></fieldset>
-  <fieldset id="st_grpW"><legend>함께 쓰는 플랜 (그룹)</legend>
+  <fieldset id="st_grpW"><legend><span class="bhl">함께 쓰는 플랜 (그룹)<button type="button" class="qbtn" data-hlp="space" aria-label="그룹 도움말" title="그룹 도움말">?</button></span></legend>
    <p class="hint">기본은 나 혼자 쓰는 <b>내 플랜</b>이에요. 연인·트윈·팀코와 일정·비용을 같이 관리할 때만 그룹을 만들거나 초대받아 전환해 쓰세요.</p>
    <div class="mlist" id="st_spaces"></div>
    <form id="stNewGrp" class="row" autocomplete="off"><input id="st_gname" maxlength="30" placeholder="새 그룹 이름 (예: 트윈 · 팀코)" aria-label="새 그룹 이름" style="flex:1 1 12em"><button type="submit" class="ghost">+ 만들기</button></form>
@@ -652,7 +668,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
  </div>
 </dialog>
 <dialog id="cardDlg" aria-labelledby="cdT">
- <div class="dh"><h2 id="cdT">촬영 안내 공유</h2><button type="button" class="ghost" data-close="cardDlg">닫기</button></div>
+ <div class="dh"><div class="dh-t"><h2 id="cdT">촬영 안내 공유</h2><button type="button" class="qbtn" data-hlp="share" aria-label="촬영 안내 공유 도움말" title="촬영 안내 공유 도움말">?</button></div><button type="button" class="ghost" data-close="cardDlg">닫기</button></div>
  <div class="db">
   <p class="hint">앱을 안 쓰는 사진사나 트윈에게 필요한 내용만 골라 보낼 수 있어요.</p>
   <div class="cdopt" id="cdOpts">
@@ -675,62 +691,22 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
  <div class="db"><p id="vdMsg"></p><p class="hint">안 바뀌면 폰은 앱을 완전히 닫고 다시 열기 / PC는 새로고침해 주세요.</p><div class="row" style="justify-content:flex-end"><button type="button" class="go" id="vdGo">지금 업데이트</button></div></div>
 </dialog>
 <dialog id="helpDlg" aria-labelledby="hlpT">
- <div class="dh"><div><h2 id="hlpT">코스 플랜 도움말</h2><span class="w">모르는 기능을 검색하거나 항목을 눌러 펼쳐 보세요</span></div><button type="button" class="ghost" data-close="helpDlg">닫기</button></div>
+ <div class="dh"><div><h2 id="hlpT">코스 플랜 사용 가이드</h2><span class="w" id="hlpSub">처음이라면 3단계 시작부터, 궁금한 기능은 검색해 보세요</span></div><button type="button" class="ghost" data-close="helpDlg">닫기</button></div>
  <div class="db">
-  <div class="hlp-top"><input id="hlpQ" type="search" placeholder="기능 검색 (예: N빵, 계좌, 그룹, 픽, 캘린더, 백업)" aria-label="도움말 검색"><button type="button" class="ghost mini" id="hlpAll">모두 펼치기</button></div>
-  <div id="hlpList" style="display:grid;gap:8px">
-   <details class="hlp" open><summary>1. 처음 시작 · 혼자 쓰기 vs 함께 쓰기 (그룹)</summary><div>
-    <ul>
-     <li><b>내 플랜 (혼자)</b>: 로그인하면 기본으로 열리는 나만의 플랜·비용 공간이에요. 다른 사람에게 보이지 않아요.</li>
-     <li><b>함께 쓰는 플랜 (그룹)</b>: 연인·트윈·팀코와 일정·비용·공동 통장(모임통장)·스튜디오 목록을 같이 관리하고 싶을 때 써요.</li>
-     <li><b>그룹 만들기·전환</b>: 상단 <b>설정·백업</b> → <b>함께 쓰는 플랜 (그룹)</b>에서 새 그룹을 만들거나, 상대에게 내 구글 이메일을 알려 초대받으면 상단에 전환 메뉴가 생겨요.</li>
-     <li><b>앱처럼 설치</b>: 폰에서는 ⋯ 메뉴의 <b>앱으로 설치</b>(아이폰은 공유 → 홈 화면에 추가)로 홈 화면에 두고 앱처럼 열 수 있어요.</li>
-    </ul>
-   </div></details>
-   <details class="hlp"><summary>2. 달력 · 플랜 추가 · 한꺼번에 수정</summary><div>
-    <ul>
-     <li><b>플랜 추가</b>: 달력 날짜 빈 곳, 각 달의 <b>날짜 미정 + 추가</b>, 맨 위 <b>언제 할지 미정</b>, 행사 이름을 눌러 바로 추가해요.</li>
-     <li><b>드래그 이동</b>: 플랜 카드를 끌어 다른 날짜·날짜 미정·언제 할지 미정으로 옮겨요. (폰은 길게 누른 뒤 끌기, ◀ ▶ 버튼 위에 잠깐 올리면 달이 넘어가요)</li>
-     <li><b>카드 색 의미</b>: 보라(위시 · 아직 구매 없음) · 분홍(준비 중) · 민트(준비 완료) · 회색(촬영 끝) · 주황 <b>?</b>(날짜는 있는데 종류나 스튜디오 미정).</li>
-     <li><b>전체 플랜 · 한꺼번에 수정</b>: 달력 위 <b>전체 플랜</b>을 펼치면 일정별 목록이 나오고, <b>한꺼번에 수정</b>에서 여러 플랜의 날짜·금액·상태를 표로 빠르게 입력할 수 있어요.</li>
-     <li><b>폐기함</b>: 플랜을 폐기해도 비용 기록은 남아요. 비용에서도 빼려면 달력 맨 아래 <b>폐기함</b>에서 완전 삭제하세요.</li>
-    </ul>
-   </div></details>
-   <details class="hlp"><summary>3. 준비물 · 중고 판매 · 비용 · N빵 · 내 계좌</summary><div>
-    <ul>
-     <li><b>상태 버튼 순환</b>: <b>미주문 → 배송 중 → 도착</b> 순으로 눌려요. 금액을 적으면 자동으로 배송 중으로 바뀌고, 도착 예정일이 촬영보다 늦으면 경고가 떠요.</li>
-     <li><b>₩ 판매</b>: 도착 전에도 미리 판매 표시를 켤 수 있어요. <b>판매·회수</b> 탭에서 판매가·예약·돈 받음·보냄을 관리해요.</li>
-     <li><b>스튜비 N빵 (나눠 내기)</b>: 플랜 카드 비용 옆 <b>N빵</b> 버튼을 켜면 총액·인원·낸 사람·입금 체크를 관리할 수 있고, 내 총비용에는 <b>내 몫만 합산</b>돼요.</li>
-     <li><b>정산용 내 계좌</b>: <b>설정·백업</b>에 넣어 두면 서버에는 저장되지 않고 <b>이 기기에만</b> 보관돼요. 정산 문구 복사나 촬영 안내 공유에만 필요할 때 넣을 수 있어요.</li>
-     <li><b>그룹 공동 통장</b>: 그룹에서는 <b>그룹 설정</b>에서 결제 주체·공동 통장(모임통장) 모드를 켜고 끌 수 있어요. 켜면 누가 얼마 냈는지와 공동 통장 환원 건수까지 자동 계산돼요.</li>
-    </ul>
-   </div></details>
-   <details class="hlp"><summary>4. 레퍼런스 · 사진사 약속 · 촬영 안내 공유</summary><div>
-    <ul>
-     <li><b>레퍼런스 사진</b>: 내 Google Drive의 <b>코스 플랜 레퍼런스</b> 폴더에 <b>비공개</b>로 저장돼요. 끌어서 순서·분류를 바꾸고 <b>★ 픽</b>, 챙겨갈 포인트, <b>촬영용으로 보기</b>, <b>PDF로 저장</b>을 쓸 수 있어요.</li>
-     <li><b>사진사 약속</b>: 플랜 카드에서 시간·이름·연락처(X 아이디·오픈카톡)·만날 곳을 적어 두면 날짜 창과 촬영용 화면에 시간순으로 모여요. (PDF에는 연락처를 넣지 않아요)</li>
-     <li><b>촬영 안내 공유</b>: 플랜 카드 맨 아래 <b>촬영 안내 공유</b>로 카톡·DM용 안내 문구를 복사하거나 공유 링크를 만들어요. 주소·예약 안내·N빵 정산·계좌·내 메모 포함 여부를 각각 고를 수 있어요(메모는 기본 꺼짐).</li>
-     <li><b>게스트 링크 공유</b>: 로그인 없는 사진사·트윈도 링크로 볼 수 있어요. <b>더할 수 있게</b>를 켜면 게스트가 회색 픽·한마디·사진을 추가할 수 있고, 다 쓰면 끄면 즉시 막혀요.</li>
-    </ul>
-   </div></details>
-   <details class="hlp"><summary>5. 스튜디오 목록 · 내 구글 일정</summary><div>
-    <ul>
-     <li><b>스튜디오 선택창</b>: 플랜에서 스튜디오를 고르면 주소·홈페이지가 자동으로 채워져요. 지역·묶기·보기 방식(카드/이름만/자세히), <b>★ 자주 가는 곳</b>, 분위기 분류를 자유롭게 설정할 수 있어요.</li>
-     <li><b>내 구글 일정</b>: 내 구글 캘린더를 <b>내 화면에만</b> 겹쳐 보거나(서버 저장 X), 플랜·개인 일정을 내 구글 캘린더로 한꺼번에 넣을 수 있어요.</li>
-     <li><b>일정 맞추기 (그룹 전용)</b>: 그룹에서는 <b>내 구글 일정</b> 안에서 제목·장소 없이 <b>'일정 있음' 날짜만</b> 1·3·7일 동안 상대에게 한시 공개할 수 있어요.</li>
-    </ul>
-    <div class="hb">구글 캘린더 최초 연결 시 '확인되지 않은 앱' 경고 화면이 나오면 <b>고급 → 안전하지 않음으로 이동</b>을 눌러 진행해 주세요.</div>
-   </div></details>
-   <details class="hlp"><summary>6. 백업 · 보안 · 자주 묻는 질문</summary><div>
-    <ul>
-     <li><b>백업과 복원</b>: <b>설정·백업</b>에서 현재 열려 있는 플랜(혼자 또는 그룹)의 JSON 백업을 받고 복원할 수 있어요.</li>
-     <li><b>개인정보 보호</b>: 내 플랜·비용·개인 일정·계좌번호는 다른 사람에게 보이지 않아요. 내가 공유를 켠 플랜의 선택한 항목만 링크로 보여요.</li>
-     <li><b>개인 일정</b>: 달력 날짜 창에서 넣는 개인 일정은 그룹을 보고 있을 때도 <b>항상 나한테만</b> 보여요. 촬영과 겹치면 <b>겹침</b> 표시가 떠요.</li>
-     <li><b>업데이트가 안 보일 때</b>: 화면 아래 <b>[지금 업데이트]</b>를 누르거나, 폰은 앱을 완전히 닫고 다시 열기 / PC는 새로고침해 주세요.</li>
-    </ul>
-   </div></details>
+  <div id="hlpFocus" hidden></div>
+  <div id="hlpFull" style="display:grid;gap:12px">
+   <div class="hlp-top"><input id="hlpQ" type="search" placeholder="기능 검색 (예: N빵, 계좌, 그룹, 픽, 캘린더, 백업)" aria-label="도움말 검색"><button type="button" class="ghost mini" id="hlpAll">모두 펼치기</button></div>
+   <div id="hlpTut" class="hlp-tut">
+    <div class="hlp-tut-h"><b>처음 오셨나요? 3단계 시작 가이드</b><span>가장 많이 쓰는 흐름만 모았어요</span></div>
+    <ol class="hlp-steps">
+     <li><b>플랜 만들기</b> — 달력 빈 날짜나 <b>+ 플랜 추가</b>를 눌러 캐릭터 이름을 적어요.</li>
+     <li><b>준비물·비용 기록</b> — 플랜 카드를 열어 의상·가발 가격과 배송 상태를 체크해요.</li>
+     <li><b>촬영·정산·판매</b> — <b>촬영 안내 공유</b>로 전달하고, 끝난 의상은 <b>판매·회수</b>에서 정리해요.</li>
+    </ol>
+   </div>
+   <div id="hlpList" style="display:grid;gap:8px"></div>
+   <p class="hint" id="hlpEmpty" hidden style="text-align:center;padding:12px 0">일치하는 도움말이 없어요. 다른 단어로 찾아보세요.</p>
   </div>
-  <p class="hint" id="hlpEmpty" hidden style="text-align:center;padding:12px 0">일치하는 도움말이 없어요. 다른 단어로 찾아보세요.</p>
  </div>
 </dialog>
 <div id="exitAsk" role="alertdialog" aria-labelledby="exT" hidden><div><div><h2 id="exT">앱을 종료할까요?</h2><p id="exMsg"></p></div><div class="row"><button type="button" class="ghost" id="exNo">계속 쓰기</button><button type="button" class="go" id="exGo">종료</button></div></div></div>
@@ -888,7 +864,7 @@ $('#ad_cal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 $('#adWhere').onchange=e=>{wherePick($('#adWhere'),e.target);const v=e.target.value,ev=e.target.checked&&v.startsWith('ev:')&&findEv(v.slice(3));if(ev&&!$('#ad_date').value){$('#ad_date').value=ev.start;adMonth(ev.start.slice(0,7));adHead();if(!$('#ad_cal').hidden)adOpen(true)}};
 /* 창 바깥을 누르면 닫기. 바로 저장되지 않는 창에 적던 내용이 있으면 닫지 않음 */
 const outOf=(d,e)=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
-$$('dialog').forEach(d=>{let dn=false,dirty=false;const auto=d.id==='planDlg'||d.id==='gcDlg'||d.id==='blDlg'||d.id==='stuDlg';
+$$('dialog').forEach(d=>{let dn=false,dirty=false;const auto=d.id==='planDlg'||d.id==='gcDlg'||d.id==='blDlg'||d.id==='stuDlg'||d.id==='helpDlg';
  d.addEventListener('pointerdown',e=>{dn=outOf(d,e)});
  d.addEventListener('input',()=>{dirty=true;d._w=0});d.addEventListener('close',()=>{dirty=false;d._w=0});d.hold=()=>{if(!dirty||auto||d._w)return false;d._w=1;toast('적던 내용이 있어요 — 한 번 더 뒤로 가면 닫혀요');return true};
  d.addEventListener('cancel',e=>{if(e.target===d&&isPhone&&d.hold())e.preventDefault()});
@@ -1086,7 +1062,7 @@ function vCal(){const base=addM(thisYM(),off);const ms=[0,1,2].map(k=>addM(base,
  const before=all.filter(p=>w(p)&&w(p)<ms[0]&&!isDone(p)).length,after=all.filter(p=>w(p)&&w(p)>ms[2]).length;
  const nodate=all.filter(p=>!p.date&&!p.month).sort(byWhen);
  return `<div class="calbar"><div class="row"><button type="button" class="ghost" data-act="mprev">◀ 이전 달</button><button type="button" class="ghost" data-act="mnow">이번 달</button><button type="button" class="ghost" data-act="mnext">다음 달 ▶</button></div>
- <div class="legend"><span><i style="background:var(--lav)"></i>위시</span><span><i style="background:var(--pink)"></i>준비 중</span><span><i style="background:var(--mint)"></i>준비 완료</span><span><i style="background:var(--line)"></i>촬영 끝</span><span><i style="background:var(--warnbg);box-shadow:inset 0 0 0 1.5px var(--warn)"></i>? <span class="lw">종류·스튜디오 </span>미정</span></div></div>
+ <div class="cal-leg"><div class="legend"><span><i style="background:var(--lav)"></i>위시</span><span><i style="background:var(--pink)"></i>준비 중</span><span><i style="background:var(--mint)"></i>준비 완료</span><span><i style="background:var(--line)"></i>촬영 끝</span><span><i style="background:var(--warnbg);box-shadow:inset 0 0 0 1.5px var(--warn)"></i>? <span class="lw">종류·스튜디오 </span>미정</span></div><button type="button" class="qbtn" data-hlp="cal" aria-label="달력 도움말" title="달력 도움말">?</button></div></div>
  <p class="hidden-note">날짜 빈 곳을 누르면 그날 플랜을 추가해요. 날짜 옆 작은 글씨는 행사예요 (보라색은 플랜을 넣은 행사). 카드를 끌어서 다른 날짜나 '날짜 미정' 칸에 놓으면 옮겨져요${matchMedia('(hover:none)').matches?' (휴대폰은 카드를 길게 누른 뒤 끌기, 한 번 누르면 요약, 한 번 더 누르면 열기)':''}. 끄는 중에 ◀ ▶ 버튼 위에 잠깐 올리면 달이 넘어가요.${before?` · 앞쪽 달에 안 끝난 플랜 ${before}개`:''}${after?` · 뒤쪽 달에 플랜 ${after}개`:''}</p>
  ${allPlans()}
  <div class="undated"><h2>언제 할지 미정 <small style="font:500 14px 'IBM Plex Sans KR',sans-serif;color:var(--mute)">${nodate.length}개</small></h2><div class="tbd" style="margin:0" data-drop="none"><button type="button" class="addp" data-addp="none">+ 플랜 추가</button>${nodate.map(chip).join('')}</div></div>
@@ -1204,7 +1180,7 @@ function vPrep(){const T=today(),F={all:['전체',()=>true],none:['안 산 것',
  const row=x=>{const st=stageOf(x),u=st!=='done'&&buyUrl(x.link),w=st==='ship'?etaWarn(x):'';return `<div class="it">${`<div class="arn">${iName(x)}${x.route?` <small>${esc(x.route)}</small>`:''}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">구매 페이지 ↗</a>`:''}${st==='ship'?`<label class="eta2${w?' late':''}">${w||'도착 예정'}<input type="date" aria-label="도착 예정일" data-eta="${esc(x.id)}" value="${esc(x.eta||'')}"></label>`:''}</div>`}<button type="button" class="stg st-${st}" data-act="prep" data-id="${esc(x.id)}" data-pid="${esc(x.planId||'')}" data-cat="${x.cat}" aria-label="${CAT[x.cat]} 상태: ${STW[st]}, 눌러서 다음 단계">${SICON[st]}${STW[st]}</button></div>`};
  const card=({p,L})=>{const X=pf==='all'?L:L.filter(x=>F[pf][1](x)||x.id&&stay.has(x.id));if(!X.length)return '';const d=L.filter(x=>stageOf(x)==='done').length,ok=d===L.length;return `<section class="pg"><h3>${p?`<a href="#" data-plan="${esc(p.id)}">${esc(label(p))}</a><small>${pWhen(p)}</small>${dday(p)}`:'<a>공통</a>'}</h3>${p?`<div class="pr0${ok?' ok':''}"><i style="width:${d/L.length*100}%"></i><span>${ok?'준비 끝':`${L.length}개 중 ${d}개 도착`}</span></div>`:''}${X.map(row).join('')}</section>`};
  const A=P,H=(n,G)=>{const h=G.map(card).join('');return h?`${n?`<h3 class="ghh">${n}</h3>`:''}<div class="pgs">${h}</div>`:''};
- return `<div class="sec"><h2>촬영 전 준비</h2>${P.length?`<div class="sf" role="group" aria-label="골라 보기">${Object.keys(F).filter(k=>k==='all'||k===pf||cnt(k)).map(k=>`<button type="button" data-pf="${k}" aria-pressed="${k===pf}">${F[k][0]}${k==='all'?'':' '+cnt(k)}</button>`).join('')}</div>${H('',A.filter(g=>g.p?.date))}${H('날짜 미정',A.filter(g=>g.p&&!g.p.date))}${H('플랜 없음',A.filter(g=>!g.p))}`:'<p>날짜가 정해진 플랜이 없어요.</p>'}</div>`}
+ return `<div class="sec"><div class="sec-h"><h2>촬영 전 준비</h2><button type="button" class="qbtn" data-hlp="prep" aria-label="준비 탭 도움말" title="준비 탭 도움말">?</button></div>${P.length?`<div class="sf" role="group" aria-label="골라 보기">${Object.keys(F).filter(k=>k==='all'||k===pf||cnt(k)).map(k=>`<button type="button" data-pf="${k}" aria-pressed="${k===pf}">${F[k][0]}${k==='all'?'':' '+cnt(k)}</button>`).join('')}</div>${H('',A.filter(g=>g.p?.date))}${H('날짜 미정',A.filter(g=>g.p&&!g.p.date))}${H('플랜 없음',A.filter(g=>!g.p))}`:'<p>날짜가 정해진 플랜이 없어요.</p>'}</div>`}
 /* 보낼 것: 예약·판매됐거나 돈을 받았는데 아직 안 보낸 것 */
 const toSend=x=>{const v=x.sale||{};return sellOf(x)==='on'&&!v.ship&&(!!v.paid||v.state==='reserved'||v.state==='sold')};
 const saleSel=x=>`<select aria-label="판매 상태" data-sstate="${esc(x.id)}">${Object.keys(SALE).map(k=>`<option value="${k}" ${saleSt(x)===k?'selected':''}>${SALE[k]}</option>`).join('')}</select>`;
@@ -1231,7 +1207,7 @@ function poolFlow(){if(!hasPoolKey())return '';const L=[...items.values()].filte
  return `<div class="sec"><h2>${PAY.pool}으로 산 것</h2><div class="pf"><div><span>산 것</span><b>${L.length}건</b></div><i>›</i><div><span>판 것</span><b>${S.length}건</b></div><i>›</i><div><span>돌려놓은 것</span><b style="color:var(--tpool)">${B.length}건</b></div></div><p class="pfn">${[o?`<b class="late">팔고 아직 안 돌려놓은 것 ${o}건</b>`:S.length?'판 것은 모두 돌려놨어요':'',n?`안 판 것 ${n}건`:'',K?`소장 ${K}건`:''].filter(Boolean).join(' · ')}</p></div>`}
 function vSales(){const A=[...items.values()].filter(x=>sellOf(x)==='on'),F={all:['전체',x=>!saleDone(x)],plan:['판매 전',x=>saleSt(x)==='plan'],send:['보낼 것',toSend],...(hasPoolKey()?{owe:['안 돌려놓은 것',isOwe]}:{})};if(sf!=='all'&&!A.some(x=>F[sf][1](x)||stay.has(x.id)))sf='all';
  const L=A.filter(x=>F[sf][1](x)||stay.has(x.id)).sort((a,b)=>shot(b)-shot(a)||byShoot(a,b)),D=A.filter(x=>saleDone(x)&&!stay.has(x.id)).sort((a,b)=>byShoot(b,a)),t=totals(),KP=[...items.values()].filter(x=>sellOf(x)==='keep'&&!pickStay.has(x.id)).sort((a,b)=>byShoot(b,a));
- return pickHTML(toPick())+poolFlow()+`<div class="sec"><h2>판매 목록</h2>${A.length?`<div class="sf" role="group" aria-label="골라 보기">${Object.entries(F).map(([k,[n,f]])=>[k,n,A.filter(f).length]).filter(([k,,c])=>k==='all'||c).map(([k,n,c])=>`<button type="button" data-sf="${k}" aria-pressed="${k===sf}">${n} ${c}</button>`).join('')}</div>${L.length?byPlan(L,saleRow,undefined,1):'<p>지금 팔고 있는 것이 없어요.</p>'}<p class="pfn">${hasPoolKey()?`받은 돈 ${won(t.back)} · 그중 ${esc(PAY.pool)}에 넣은 돈 ${won(t.backPool)}`:`받은 돈 ${won(t.back)} · 앞으로 받을 돈 ${won(t.backPlan)}`}</p>`:'<div class="empty">아직 없어요. 플랜 카드의 준비물에서 태그 모양을 누르면 여기 나와요.</div>'}</div>${D.length?`<details class="sec pick" id="doneBox"${doneOpen?' open':''}><summary><h2>다 끝난 것 <small>${D.length}</small></h2></summary>${byPlan(D,saleRow,undefined,1)}</details>`:''}${KP.length?`<details class="sec pick" id="keepBox"${keepOpen?' open':''}><summary><h2>소장한 것 <small>${KP.length}</small></h2></summary>${byPlan(KP,x=>`<div class="it"><div class="arn">${iName(x)}${iPay(x)}</div><button type="button" class="ghost mini" data-act="pickSell" data-id="${esc(x.id)}">팔기</button><button type="button" class="ghost mini" data-act="unkeep" data-id="${esc(x.id)}">소장 취소</button></div>`,undefined,1)}</details>`:''}`}
+ return pickHTML(toPick())+poolFlow()+`<div class="sec"><div class="sec-h"><h2>판매 목록</h2><button type="button" class="qbtn" data-hlp="sales" aria-label="판매·회수 도움말" title="판매·회수 도움말">?</button></div>${A.length?`<div class="sf" role="group" aria-label="골라 보기">${Object.entries(F).map(([k,[n,f]])=>[k,n,A.filter(f).length]).filter(([k,,c])=>k==='all'||c).map(([k,n,c])=>`<button type="button" data-sf="${k}" aria-pressed="${k===sf}">${n} ${c}</button>`).join('')}</div>${L.length?byPlan(L,saleRow,undefined,1):'<p>지금 팔고 있는 것이 없어요.</p>'}<p class="pfn">${hasPoolKey()?`받은 돈 ${won(t.back)} · 그중 ${esc(PAY.pool)}에 넣은 돈 ${won(t.backPool)}`:`받은 돈 ${won(t.back)} · 앞으로 받을 돈 ${won(t.backPlan)}`}</p>`:'<div class="empty">아직 없어요. 플랜 카드의 준비물에서 태그 모양을 누르면 여기 나와요.</div>'}</div>${D.length?`<details class="sec pick" id="doneBox"${doneOpen?' open':''}><summary><h2>다 끝난 것 <small>${D.length}</small></h2></summary>${byPlan(D,saleRow,undefined,1)}</details>`:''}${KP.length?`<details class="sec pick" id="keepBox"${keepOpen?' open':''}><summary><h2>소장한 것 <small>${KP.length}</small></h2></summary>${byPlan(KP,x=>`<div class="it"><div class="arn">${iName(x)}${iPay(x)}</div><button type="button" class="ghost mini" data-act="pickSell" data-id="${esc(x.id)}">팔기</button><button type="button" class="ghost mini" data-act="unkeep" data-id="${esc(x.id)}">소장 취소</button></div>`,undefined,1)}</details>`:''}`}
 /* 플랜별 비용: 예정(가까운 순) → 날짜 미정 → 촬영 끝(최근 순) → 폐기. 준비물은 색 하나로 상태 표시 */
 const CST={none:'미주문',ship:'배송 중',done:'도착',sell:'판매 중',sold:'팔림',keep:'소장'};
 const cState=x=>{const g=stageOf(x),v=sellOf(x);return g!=='done'?g:v==='keep'?'keep':v==='on'?isSold(x)?'sold':'sell':'done'};
@@ -1254,7 +1230,7 @@ function vCost(){
   for(const p of [...plans.values(),...trash.values()]){const b=p.booking;if(b)add(p.date||p.month,'place',studioCost(b)+(b.travel||[]).reduce((a,q)=>a+(+q.cost||0),0))}
   const mx=Math.max(1,...Object.values(cats)),ks=Object.keys(M).sort().reverse();
   const mrow=(lab,r,cls='')=>`<tr class="${cls}"><td><b>${lab}</b></td><td class="n">${won(r.goods)}</td><td class="n">${won(r.place)}</td><td class="n"><b>${won(r.goods+r.place)}</b></td></tr>`;
-  return `<div class="sec"><h2>얼마 썼나</h2><div class="flow"><div><span>총 지출</span><b>${won(t.cost)}</b></div><div><span>받은 판매 대금</span><b style="color:var(--mint)">${won(t.back)}</b></div><div><span>순지출</span><b>${won(t.cost-t.back)}</b></div><div><span>앞으로 받을 판매 대금</span><b>${won(t.backPlan)}</b></div></div>
+  return `<div class="sec"><div class="sec-h"><h2>얼마 썼나</h2><button type="button" class="qbtn" data-hlp="cost" aria-label="비용 정리 도움말" title="비용 정리 도움말">?</button></div><div class="flow"><div><span>총 지출</span><b>${won(t.cost)}</b></div><div><span>받은 판매 대금</span><b style="color:var(--mint)">${won(t.back)}</b></div><div><span>순지출</span><b>${won(t.cost-t.back)}</b></div><div><span>앞으로 받을 판매 대금</span><b>${won(t.backPlan)}</b></div></div>
   <h3 style="font-size:18px;margin:18px 0 6px">월별 지출</h3><p>준비물은 결제한 달, 스튜디오·행사 비용은 촬영하는 달로 모았어요.</p>
   ${ks.length?`<div class="scroll"><table class="stack"><thead><tr><th>월</th><th class="n">준비물</th><th class="n">스튜디오·행사</th><th class="n">합계</th></tr></thead><tbody>${mrow('지금까지 총계',{goods:t.goods,place:t.studio+t.travel},'totrow')}${ks.map(k=>mrow(k?ymLabel(k):'날짜 없음',M[k])).join('')}</tbody></table></div>`:'<div class="empty">아직 기록이 없어요</div>'}</div>
   <div class="sec"><h2>플랜별 비용</h2>${rows.length?costList(rows):'<div class="empty">아직 기록이 없어요</div>'}
@@ -1268,7 +1244,7 @@ function vCost(){
  const mx=Math.max(1,...Object.values(cats)),ks=Object.keys(M).sort().reverse(),tot=blankRow();
  for(const k of ks)for(const pk of PK)tot[pk]+=M[k][pk]||0;
  const mrow=(lab,r,cls='')=>{const sum=PK.reduce((a,pk)=>a+(r[pk]||0),0);return `<tr class="${cls}"><td><b>${lab}</b></td>${PK.map(pk=>`<td class="n" style="color:var(--t${esc(pk)})">${won(r[pk]||0)}</td>`).join('')}<td class="n"><b>${won(sum)}</b></td></tr>`};
- return `<div class="sec"><h2>누가 얼마 냈나</h2><p>준비물·스튜디오 비용을 결제 주체별로, 결제한 달 기준으로 모았어요. 나눠서 낸 건 각자 낸 만큼 들어가요.</p>
+ return `<div class="sec"><div class="sec-h"><h2>누가 얼마 냈나</h2><button type="button" class="qbtn" data-hlp="cost" aria-label="비용 정리 도움말" title="비용 정리 도움말">?</button></div><p>준비물·스튜디오 비용을 결제 주체별로, 결제한 달 기준으로 모았어요. 나눠서 낸 건 각자 낸 만큼 들어가요.</p>
  ${ks.length?`<div class="scroll"><table class="stack"><thead><tr><th>월</th>${PK.map(pk=>`<th class="n">${esc(PAY[pk])}</th>`).join('')}<th class="n">합계</th></tr></thead><tbody>${mrow('지금까지 총계',tot,'totrow')}${ks.map(k=>mrow(k==='날짜 없음'?k:ymLabel(k),M[k])).join('')}</tbody></table></div>`:'<div class="empty">아직 기록이 없어요</div>'}
  <div class="flow" style="margin-top:14px">${hasPoolKey()?`<div><span>판매 대금 → ${esc(PAY.pool)}</span><b style="color:var(--tpool)">+${won(t.backPool)}</b></div><div><span>${esc(PAY.pool)} 순지출</span><b>${won(t.pool-t.backPool)}</b></div>${t.owe?`<div><span>${esc(PAY.pool)}에 안 돌려놓은 것</span><b style="color:var(--warn)">${t.owe}건</b></div>`:''}`:`<div><span>총 지출</span><b>${won(t.cost)}</b></div><div><span>받은 판매 대금</span><b style="color:var(--mint)">${won(t.back)}</b></div>`}<div><span>앞으로 받을 판매 대금</span><b>${won(t.backPlan)}</b></div></div></div>
  <div class="sec"><h2>플랜별 비용</h2>${rows.length?costList(rows):'<div class="empty">아직 기록이 없어요</div>'}
@@ -1446,7 +1422,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.1.0';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.2.0';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -2352,11 +2328,219 @@ $('#g_members').addEventListener('click',async e=>{const b=e.target.closest('[da
 $('#g_leave').onclick=async e=>{if(!armed(e.currentTarget,'정말 나가기 — 한 번 더'))return;try{const id=gid;$('#grpDlg').close();await fs.doc('groups/'+id).update({members:FV().arrayRemove(me.email)});openPersonal();toast('그룹에서 나왔어요')}catch(er){fail(er)}};
 $('#g_new').onclick=async()=>{const n=prompt('새 그룹 이름');if(!n||!n.trim())return;try{$('#grpDlg').close();await createGroup(n.trim())}catch(er){fail(er)}};
 
-/* ---------- 도움말 (#helpDlg) ---------- */
-function filterHelp(){const q=$('#hlpQ').value.trim().toLowerCase(),L=$$('#hlpList .hlp');let n=0;
- for(const d of L){const hit=!q||d.textContent.toLowerCase().includes(q);d.hidden=!hit;if(hit){n++;if(q)d.open=true}}
- $('#hlpEmpty').hidden=n>0}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-helpopen]'))return;e.preventDefault();acctOff();$('#hlpQ').value='';filterHelp();$('#helpDlg').showModal();$('#helpDlg .db').scrollTop=0});
+/* ---------- 도움말 (#helpDlg: 전체 가이드 + 칸별 ? 포커스 도움말) ---------- */
+const HLP_CATS=[
+ ['start','시작하기 · 공간'],
+ ['tabs','메인 화면 4개 탭'],
+ ['detail','플랜 카드 · 편의 기능']
+];
+const HLP_DATA=[
+ {id:'space',cat:'start',title:'혼자 쓰기 vs 함께 쓰기 (그룹)',
+  what:'기본은 나 혼자만 보는 <b>내 플랜 (혼자)</b>이에요. 연인·트윈·팀코와 일정·비용을 같이 관리하고 싶을 때만 <b>함께 쓰는 플랜 (그룹)</b>을 만들어 오가며 쓸 수 있어요.',
+  feat:[
+   ['내 플랜 (혼자)','로그인하면 기본으로 열리는 나만의 공간이에요. 내 일정·비용·메모는 다른 사람에게 보이지 않아요.'],
+   ['함께 쓰는 플랜 (그룹)','팀원을 초대하면 달력·준비물·비용·스튜디오 목록을 실시간으로 같이 보고 고칠 수 있어요.'],
+   ['공동 통장 모드 (그룹 설정)','모임통장을 쓰는 팀이라면 켜 두세요. 누가 얼마를 냈는지, 공동 통장으로 산 의상을 판 뒤 통장에 돌려놓았는지까지 자동으로 세어 줘요.'],
+   ['공용 사진 폴더 연결 (선택)','그룹 설정에서 연결해 두면, 누가 레퍼런스 사진을 올려도 대표 한 사람의 구글 드라이브 폴더에 모여서 관리하기 편해요.']
+  ],
+  how:[
+   '<b>새 그룹 만들기</b>: 상단 <b>설정·백업</b> → <b>함께 쓰는 플랜 (그룹)</b>에서 이름을 적고 <b>+ 만들기</b>를 누르세요.',
+   '<b>팀원 초대하기</b>: 그룹으로 전환한 뒤 상단 <b>그룹 설정</b>에서 상대의 구글 이메일을 적어 초대하세요.',
+   '<b>공간 오가기</b>: 그룹이 1개 이상 있으면 맨 위 선택 메뉴에서 <b>내 플랜 (혼자)</b> ↔ <b>함께 · 그룹이름</b>을 언제든 바꿀 수 있어요.'
+  ],keys:'개인 공용 그룹 모임통장 공동통장 초대 전환'},
+ {id:'cal',cat:'tabs',title:'달력 · 플랜 관리',
+  what:'앞으로 예정된 촬영과 아직 날짜를 못 정한 플랜을 한눈에 보고, 카드를 끌어 날짜를 쉽게 옮기는 메인 화면이에요.',
+  feat:[
+   ['카드 색의 의미','보라(<b>위시</b> · 아직 산 것 없음) / 분홍(<b>준비 중</b> · 주문·배송 중) / 민트(<b>준비 완료</b> · 다 도착) / 회색(<b>촬영 끝</b>) / 주황 <b>?</b>(날짜는 정했는데 촬영 종류나 스튜디오가 비어 있음).'],
+   ['언제 할지 미정 · 날짜 미정','언제 할지 모르면 <b>언제 할지 미정</b>에, 달만 정했다면 그 달 위의 <b>날짜 미정</b> 칸에 모아 둘 수 있어요.'],
+   ['전체 플랜 목록','달력 위의 <b>전체 플랜</b>을 누르면 달별로 정리된 목록과 <b>지난 촬영</b>까지 한꺼번에 펼쳐져요.'],
+   ['코스프레 행사 표시','날짜 옆 작은 글씨는 행사예요. 내가 플랜을 넣어 둔 행사는 보라색으로 강조돼요.'],
+   ['폐기함','플랜을 폐기해도 비용 기록은 남아요. 비용에서도 빼려면 달력 맨 아래 <b>폐기함</b>에서 완전 삭제하세요.']
+  ],
+  how:[
+   '<b>플랜 추가</b>: 달력 날짜의 빈 곳, <b>+ 플랜 추가</b> 버튼, 또는 행사 이름을 눌러 바로 추가하세요.',
+   '<b>날짜 옮기기</b>: 카드를 끌어 원하는 날짜 칸에 놓으세요. (휴대폰은 길게 누른 뒤 끌기 · 끄는 중에 ◀ ▶ 버튼 위에 잠깐 올리면 달이 넘어가요)',
+   '<b>휴대폰에서 열기</b>: 카드를 한 번 누르면 요약창이 뜨고, 한 번 더 누르면 플랜 카드가 열려요.'
+  ],keys:'드래그 이동 위시 폐기 행사 카드색'},
+ {id:'day',cat:'tabs',title:'날짜 창 · 개인 일정 · 직접 행사 추가',
+  what:'달력에서 특정 날짜를 눌렀을 때 열리는 창이에요. 그날 잡힌 플랜과 사진사 약속을 모아 보고, 새 플랜이나 나만의 개인 일정을 바로 넣을 수 있어요.',
+  feat:[
+   ['그날 플랜 바로 추가','캐릭터 이름과 장소(스튜디오·행사·야외)만 고르면 이 날짜로 바로 등록돼요.'],
+   ['사진사 약속 모아보기','그날 플랜에 적어 둔 사진사 약속이 시간순으로 맨 위에 모여요.'],
+   ['개인 일정 (나만 보임)','출근·여행·약속 같은 개인 일정을 넣어 두면, 그룹을 보고 있을 때도 <b>나한테만</b> 보여요. 촬영과 시간이 겹치면 달력에 <b>겹침</b> 표시가 떠요.'],
+   ['목록에 없는 행사 추가','기본 행사 목록에 없는 동인·지역 행사를 직접 추가할 수 있어요.']
+  ],
+  how:[
+   '아래쪽 <b>+ 개인 일정</b> 버튼으로 나만의 일정을, <b>목록에 없는 행사 추가</b>를 눌러 새 행사를 넣으세요.'
+  ],keys:'겹침 개인일정 행사추가 날짜'},
+ {id:'bulk',cat:'tabs',title:'한꺼번에 수정',
+  what:'여러 플랜의 날짜·장소·의상·가발·소품 가격과 배송 상태를 엑셀 표처럼 한 화면에서 빠르게 고치는 도구예요.',
+  feat:[
+   ['항목별 골라 보기','상단 탭에서 <b>모두 / 날짜·촬영 / 의상 / 가발 / 소품·기타</b> 중 필요한 칸만 골라 집중해서 적을 수 있어요.'],
+   ['자동 저장','값을 적거나 상태 버튼을 누르면 따로 저장 버튼을 누르지 않아도 바로 저장돼요.'],
+   ['플랜 카드 바로 열기','왼쪽의 캐릭터 이름을 누르면 그 플랜의 상세 카드가 바로 열려요.']
+  ],
+  how:[
+   '여러 벌을 한꺼번에 결제했거나, 여러 달 일정을 빠르게 정리할 때 달력 위 <b>전체 플랜 → 한꺼번에 수정</b>을 열어 써 보세요.'
+  ],keys:'표 일괄 수정 대량 입력'},
+ {id:'prep',cat:'tabs',title:'촬영 전 준비 (준비 탭)',
+  what:'아직 촬영하지 않은 플랜들의 의상·가발·소품이 어디까지 도착했는지 진행률과 배송 일정으로 체크하는 화면이에요.',
+  feat:[
+   ['플랜별 준비 진행률','전체 준비물 중 몇 개가 도착했는지 막대로 한눈에 보여 줘요.'],
+   ['골라 보기','상단 버튼으로 <b>안 산 것</b>이나 <b>배송 중</b>인 물건만 따로 모아 볼 수 있어요.'],
+   ['도착 예정일 경고','배송 중인 물건에 도착 예정일을 적어 두면, 촬영일보다 늦거나 3일 안쪽으로 빠듯할 때 주황색 경고로 알려 줘요.'],
+   ['구매 페이지 바로가기','플랜 카드에 구매 링크를 적어 두었다면 여기서 바로 열 수 있어요.']
+  ],
+  how:[
+   '오른쪽 상태 버튼을 누를 때마다 <b>미주문 → 배송 중 → 도착</b>으로 차례대로 바뀌어요.',
+   '택배가 도착하면 버튼만 한 번 눌러 <b>도착</b>으로 바꿔 주세요.'
+  ],keys:'배송 도착 예정일 미주문 준비물'},
+ {id:'sales',cat:'tabs',title:'중고 판매 · 회수 (판매·회수 탭)',
+  what:'촬영이 끝난 의상·가발·소품을 팔지 소장할지 고르고, 판매가·입금·배송·공동 통장 입금까지 한곳에서 관리하는 화면이에요.',
+  feat:[
+   ['정할 것','촬영일이 지난 준비물 중 아직 \'판매\'나 \'소장\'을 안 정한 것들이 자동으로 모여요.'],
+   ['판매 목록 관리','판매가를 적고 상태 버튼(<b>판매 전 → 예약됨 → 판매 완료</b>)과 <b>돈 받음 · 보냄</b> 체크로 진행 상황을 관리해요.'],
+   ['미리 판매 등록','촬영 전이라도 플랜 카드에서 <b>₩ 판매</b>를 켜 두면 여기에 미리 올라가요.'],
+   ['공동 통장 돌려놓기 (그룹)','공동 통장(모임통장)으로 산 물건을 팔았다면 <b>입금</b> 체크가 나타나요. 아직 안 돌려놓은 건수는 상단 <b>안 돌려놓은 것</b>에 떠요.'],
+   ['다 끝난 것 · 소장한 것','판매와 배송까지 끝난 항목과 소장하기로 한 항목은 아래에 깔끔하게 접혀 보관돼요.']
+  ],
+  how:[
+   '촬영이 끝나면 맨 위 <b>정할 것</b>에서 버튼 한 번으로 <b>판매</b> 또는 <b>소장</b>을 고르세요.',
+   '판매 목록에서 판매가를 적고, 돈이 들어오면 <b>돈 받음</b>, 택배를 보내면 <b>보냄</b>을 체크하면 완료예요.'
+  ],keys:'중고 판매 회수 소장 보낼것 모임통장 돌려놓기'},
+ {id:'cost',cat:'tabs',title:'비용 정리 · 공통 지출 (비용 정리 탭)',
+  what:'지금까지 코스프레에 총 얼마를 썼고 판매로 얼마를 돌려받았는지 월별·플랜별·분류별로 자동 계산해 주는 가계부 화면이에요.',
+  feat:[
+   ['총 지출 · 순지출 요약','총 지출에서 판매로 받은 돈을 뺀 실제 지출(순지출)과 앞으로 받을 판매 대금을 한눈에 보여 줘요.'],
+   ['월별 지출 표','준비물은 결제한 달, 스튜디오·행사비는 촬영하는 달 기준으로 모여요. (그룹 공동 통장 모드에서는 <b>누가 얼마 냈는지</b> 사람별로 나눠 보여 줘요)'],
+   ['플랜별 비용 카드','예정 / 날짜 미정 / 촬영 끝 / 폐기 순으로 플랜마다 든 금액과 준비물 상태를 색 칩으로 보여 줘요.'],
+   ['공통 지출','렌즈·실핀·테이프처럼 특정 캐릭터 하나에 묶이지 않는 비용을 따로 적을 수 있어요.'],
+   ['분류별 막대그래프','의상·가발·소품·기타·스튜디오 중 어디에 돈을 많이 썼는지 비교해요.']
+  ],
+  how:[
+   '<b>+ 공통 지출 추가</b> 버튼으로 공용 소모품 비용을 기록하세요.',
+   '플랜별 카드를 누르면 그 플랜 창이 바로 열려 비용을 고칠 수 있어요.'
+  ],keys:'가계부 지출 순지출 월별 공통지출 모임통장'},
+ {id:'shoot',cat:'detail',title:'촬영 일정 · 장소 · N빵 · 사진사 약속',
+  what:'플랜 카드 맨 위에서 촬영 날짜·시간·장소(스튜디오/행사/야외)·촬영비·사진사 약속을 한꺼번에 적는 칸이에요.',
+  feat:[
+   ['날짜와 시간','날짜를 아직 못 정했다면 <b>예정 월</b>만 골라 둘 수 있어요. 날짜를 정하면 시작·끝 시간도 고를 수 있어요.'],
+   ['스튜디오 자동 채우기','촬영 종류에서 <b>스튜디오</b>를 고르고 목록에서 선택하면 주소와 홈페이지가 자동으로 채워져요.'],
+   ['스튜비 N빵 (나눠 내기)','비용 옆 <b>N빵</b> 버튼을 켜면 총액·인원·낸 사람·참여자별 입금 여부를 관리할 수 있고, 내 비용 합계에는 <b>내 몫만</b> 들어가요.'],
+   ['사진사 약속','<b>+ 사진사</b> 버튼으로 시간·이름·연락처(X 아이디·오픈카톡 링크)·만날 곳을 적어 두면 날짜 창과 촬영용 화면에 시간순으로 모여요.']
+  ],
+  how:[
+   '사진사 약속 시간은 <code>1430</code>이나 <code>2시 반</code>처럼 편하게 적어도 <code>14:30</code>으로 자동 정리돼요.',
+   '같은 사진사 이름을 다른 플랜에서 또 적으면 예전에 쓴 연락처를 자동으로 채워 줘요.'
+  ],keys:'N빵 나눠내기 정산 사진사 약속 시간 스튜디오'},
+ {id:'book',cat:'detail',title:'예약 · 안내',
+  what:'스튜디오 홈페이지, 지도 주소, 예약 확정 문자나 주의사항을 한곳에 모아 두고 촬영 당일 바로 꺼내 보는 칸이에요.',
+  feat:[
+   ['원터치 주소 복사 · 지도 열기','저장된 주소를 누르면 바로 복사되고(내비에 붙여넣기), <b>지도 ↗</b>를 눌러 네이버 지도를 바로 열 수 있어요.'],
+   ['예약 문자·안내 크게 보기','출입 비밀번호·주차 안내·주의사항 문자를 붙여 넣어 두면, 미리보기 칸을 눌러 큰 글씨로 편하게 읽을 수 있어요.']
+  ],
+  how:[
+   '아래의 <b>+ 주소</b>, <b>+ 홈페이지 링크</b>, <b>+ 예약 문자·안내</b> 버튼으로 필요한 칸만 추가해 두세요.',
+   '고치고 싶을 때는 오른쪽의 <b>✎ 수정</b> 버튼을 누르세요.'
+  ],keys:'주소 지도 복사 예약문자 안내사항 홈페이지'},
+ {id:'items',cat:'detail',title:'준비물 · 금액 · 판매 표시',
+  what:'이 플랜에 필요한 의상·가발·소품·기타 준비물의 구매처, 가격, 배송 상태, 판매 여부를 한 줄씩 관리하는 칸이에요.',
+  feat:[
+   ['자동 배송 중 전환','금액을 적으면 상태가 자동으로 <b>배송 중</b>으로 바뀌어요. (<code>80000</code> 또는 <code>8만</code>처럼 적어도 돼요)'],
+   ['상태 버튼','누를 때마다 <b>미주문 → 배송 중 → 도착</b>으로 차례대로 바뀌어요.'],
+   ['₩ 판매 버튼','도착 전이라도 팔 예정이면 미리 켜 둘 수 있어요. 켜면 판매가·입금·배송 줄이 열리고 <b>판매·회수</b> 탭과 연동돼요.'],
+   ['⋯ 더보기','결제일, 부연 설명(메모), 구매 링크를 적거나 그 줄을 삭제할 때 눌러요.'],
+   ['나눠서 부담 (그룹 공동 통장)','결제자 색깔 점을 눌러 누가 냈는지 바꾸거나, <b>+</b> 버튼으로 두 사람이 나눠 낸 금액을 적을 수 있어요.']
+  ],
+  how:[
+   '의상·가발 줄은 기본으로 나와 있고, 소품이나 기타 물품은 아래 <b>+ 소품</b>, <b>+ 기타</b> 버튼으로 필요한 만큼 추가하세요.'
+  ],keys:'의상 가발 소품 구매처 링크 삭제 결제자'},
+ {id:'ref',cat:'detail',title:'레퍼런스 사진 · 픽 · PDF 저장',
+  what:'촬영할 때 참고할 포즈·구도·조명 사진과 메모를 모아 두고, 현장에서는 큰 화면이나 PDF로 꺼내 보는 칸이에요.',
+  feat:[
+   ['구글 드라이브 비공개 저장','올린 원본 사진은 내 구글 드라이브의 <b>코스 플랜 레퍼런스</b> 폴더에 비공개로 저장돼요.'],
+   ['순서·분류 정리','사진 아래 포인트를 적고, 묶음을 나눠 사진을 끌어다 놓으면 순서와 분류를 쉽게 바꿀 수 있어요.'],
+   ['★ 픽 (꼭 찍고 싶은 컷)','마음에 드는 사진에 픽을 눌러 두면 <b>촬영용으로 보기</b>에서 픽한 사진만 모아 볼 수 있어요.'],
+   ['촬영용으로 보기 · PDF 저장','현장에서는 <b>촬영용으로 보기</b>로 편하게 보거나, 데이터가 안 터지는 곳을 대비해 <b>PDF로 저장</b>해 두세요. (PDF에는 사진사 연락처가 빠집니다)']
+  ],
+  how:[
+   '<b>+ 사진 추가</b>로 여러 장을 한 번에 올리고, <b>+ 묶음 추가</b>로 \'단독 / 투샷 / 소품\'처럼 장면을 나눠 정리해 보세요.'
+  ],keys:'레퍼런스 사진 드라이브 픽 PDF 촬영용 포즈'},
+ {id:'share',cat:'detail',title:'촬영 안내 공유 · 게스트 링크',
+  what:'앱을 쓰지 않는 사진사나 트윈에게 촬영 장소·예약 안내·정산·레퍼런스 사진만 안전하게 골라 전달하는 기능이에요.',
+  feat:[
+   ['촬영 안내 공유 (문구 복사 / 링크)','주소, 예약 안내, 스튜비 N빵 정산, 내 계좌번호, 레퍼런스 글, 내 메모 중 <b>보낼 항목만 체크</b>해서 카톡·DM용 문구를 복사하거나 웹 링크로 보낼 수 있어요. (내 메모는 기본 꺼짐)'],
+   ['게스트 레퍼런스 링크','로그인 없는 사진사·트윈도 링크만 열면 레퍼런스 사진을 볼 수 있어요.'],
+   ['게스트 참여 허용 (더할 수 있게)','이 옵션을 켜면 링크를 받은 사람도 회색 픽·한마디 메모·참고 사진을 추가할 수 있어요.'],
+   ['언제든 공유 끄기','촬영이 끝나고 공유를 끄면 링크는 즉시 닫혀서 더 이상 볼 수 없어요.']
+  ],
+  how:[
+   '카톡·DM에 바로 붙일 안내문은 플랜 카드 맨 아래 <b>촬영 안내 공유</b> → <b>안내 문구 복사</b>를 누르세요.',
+   '사진까지 같이 보려면 <b>링크 공유</b>를 켜고 주소를 복사해 보내면 돼요.'
+  ],keys:'공유 게스트 링크 카톡 안내문 계좌 정산'},
+ {id:'studio',cat:'detail',title:'스튜디오 목록 · 즐겨찾기 · 분류',
+  what:'자주 쓰는 코스프레 스튜디오와 야외 촬영지 정보를 모아 두고, 지역·분위기별로 빠르게 골라 플랜에 채워 넣는 사전이에요.',
+  feat:[
+   ['원클릭 자동 입력','플랜에서 스튜디오를 고르면 주소와 홈페이지가 자동으로 채워져요.'],
+   ['지역·묶기·보기 방식','수도권/전국 지역 필터, 분류별·지역별 묶기, 카드/이름만/자세히 보기 방식을 내 취향대로 바꿀 수 있어요.'],
+   ['★ 자주 가는 곳 & 분위기 분류','별표(☆)로 즐겨찾기를 등록하고, <b>+ 분류</b>로 \'자연광·동양풍·호리존\' 같은 나만의 태그와 순서를 만들 수 있어요.'],
+   ['새 스튜디오 추가','목록에 없는 곳은 <b>+ 추가</b> 버튼으로 직접 넣어 둘 수 있어요.']
+  ],
+  how:[
+   '자주 가는 곳은 이름 왼쪽 <b>☆</b>를 눌러 두면 맨 위에 모여 금방 찾을 수 있어요.'
+  ],keys:'스튜디오 즐겨찾기 분류 지역 야외'},
+ {id:'gcal',cat:'detail',title:'내 구글 일정 · 일정 맞추기',
+  what:'내 구글 캘린더 일정을 이 달력에 겹쳐 보거나, 반대로 여기 적은 코스 플랜을 내 구글 캘린더로 한꺼번에 보내는 기능이에요.',
+  feat:[
+   ['내 구글 일정 겹쳐 보기','내 구글 캘린더를 연결하면 <b>이 기기 화면에만</b> 일정이 겹쳐 보여요. 서버에 저장되지 않아 다른 사람에게 보이지 않아요.'],
+   ['구글 캘린더에 넣기','여기 적은 플랜과 개인 일정을 내 구글 캘린더에 전용 캘린더(\'코스 플랜\'·\'개인 일정\')로 한꺼번에 넣어 줘요. 다시 누르면 바뀐 것만 업데이트돼요.'],
+   ['일정 맞추기 (그룹 전용)','그룹에서는 내 일정 제목·장소는 숨기고 <b>\'이날 일정 있음\'</b> 표시만 1·3·7일 동안 팀원에게 잠깐 보여 줄 수 있어요.']
+  ],
+  how:[
+   '처음 연결할 때 구글에서 <b>\'확인되지 않은 앱\'</b> 화면이 나오면 왼쪽 아래 <b>고급 → 안전하지 않음으로 이동</b>을 눌러 진행해 주세요.'
+  ],keys:'구글 캘린더 일정 맞추기 동기화'},
+ {id:'backup',cat:'detail',title:'설정 · 정산 계좌 · 백업 · 탈퇴',
+  what:'닉네임, 정산용 내 계좌, 달력 행사 필터, 그룹 만들기, 데이터 백업·복원, 탈퇴를 관리하는 설정 창이에요.',
+  feat:[
+   ['닉네임','내 플랜 화면 제목과 촬영 안내 공유 화면에 표시되는 이름이에요.'],
+   ['정산용 내 계좌 (기기 전용)','서버에 저장되지 않고 <b>지금 쓰는 기기에만</b> 보관돼요. N빵 정산 문구 복사나 촬영 안내 공유에 필요할 때만 넣을 수 있어요.'],
+   ['달력에 보일 행사','수도권/지방/해외·동인/게임 중 보고 싶은 행사 종류만 골라 켤 수 있어요. (플랜을 넣은 행사는 꺼도 계속 보여요)'],
+   ['백업 받기 · 불러오기','지금 열려 있는 플랜(혼자 또는 그룹)의 전체 데이터를 JSON 파일로 저장하고 복원할 수 있어요.'],
+   ['앱으로 설치 (홈 화면)','휴대폰 브라우저에서 상단 ⋯ 메뉴의 <b>앱으로 설치</b>(아이폰은 공유 → 홈 화면에 추가)를 하면 앱처럼 바로 열 수 있어요.']
+  ],
+  how:[
+   '큰 정리를 하거나 기기를 옮길 때 <b>백업 받기</b>로 파일을 하나 저장해 두면 안심이에요.',
+   '화면 아래 새 버전 안내가 뜨면 <b>지금 업데이트</b>를 눌러 최신 기능을 바로 받으세요.'
+  ],keys:'설정 닉네임 계좌 백업 복원 탈퇴 설치 업데이트'}
+];
+const hlpBody=t=>`<div class="hlp-what"><small>이 칸은 어떤 곳인가요?</small><p>${t.what}</p></div>`+
+ `<div class="hlp-sec"><span class="hlp-sh">할 수 있는 기능</span><ul>${t.feat.map(([k,v])=>`<li><b>${k}</b> — ${v}</li>`).join('')}</ul></div>`+
+ (t.how?.length?`<div class="hlp-sec"><span class="hlp-sh">이렇게 써 보세요</span><ol>${t.how.map(s=>`<li>${s}</li>`).join('')}</ol></div>`:'');
+function buildHelpList(){
+ $('#hlpList').innerHTML=HLP_CATS.map(([cid,cname])=>`<div class="hlp-cat" data-hcat="${cid}">${cname}</div>`+
+  HLP_DATA.filter(t=>t.cat===cid).map(t=>`<details class="hlp" data-hid="${t.id}" data-hcat="${cid}" data-hkeys="${esc(t.keys||'')}"${t.id==='space'?' open':''}><summary>${esc(t.title)}</summary><div>${hlpBody(t)}</div></details>`).join('')).join('')}
+buildHelpList();
+function filterHelp(){const q=$('#hlpQ').value.trim().toLowerCase(),L=$$('#hlpList .hlp');let n=0;const cats=new Set();
+ $('#hlpTut').hidden=!!q;
+ for(const d of L){const hit=!q||(d.textContent+' '+(d.dataset.hkeys||'')).toLowerCase().includes(q);d.hidden=!hit;if(hit){n++;cats.add(d.dataset.hcat);d.open=q?true:d.dataset.hid==='space'}}
+ $$('#hlpList .hlp-cat').forEach(c=>{c.hidden=!!q&&!cats.has(c.dataset.hcat)});
+ $('#hlpAll').textContent='모두 펼치기';$('#hlpEmpty').hidden=n>0}
+function openHelp(id){
+ const t=id&&HLP_DATA.find(x=>x.id===id);
+ if(t){
+  $('#hlpT').textContent=t.title;$('#hlpSub').textContent='이 칸 도움말';
+  $('#hlpFocus').innerHTML=`<div class="hlp-card">${hlpBody(t)}</div><div class="hlp-foot"><button type="button" class="ghost mini" id="hlpGoFull">전체 사용 가이드 보기</button><button type="button" class="go mini" data-close="helpDlg">이해했어요</button></div>`;
+  $('#hlpFocus').hidden=false;$('#hlpFull').hidden=true;
+ }else{
+  $('#hlpT').textContent='코스 플랜 사용 가이드';$('#hlpSub').textContent='처음이라면 3단계 시작부터, 궁금한 기능은 검색해 보세요';
+  $('#hlpFocus').hidden=true;$('#hlpFull').hidden=false;$('#hlpQ').value='';filterHelp();
+ }
+ if(!$('#helpDlg').open)$('#helpDlg').showModal();
+ $('#helpDlg .db').scrollTop=0}
+document.addEventListener('click',e=>{const q=e.target.closest('[data-hlp]');if(q){e.preventDefault();e.stopPropagation();openHelp(q.dataset.hlp)}},true);
+document.addEventListener('click',e=>{
+ if(e.target.closest('#hlpGoFull')){e.preventDefault();openHelp();return}
+ if(e.target.closest('[data-helpopen]')){e.preventDefault();acctOff();openHelp()}});
 $('#hlpQ').addEventListener('input',filterHelp);
 $('#hlpAll').onclick=()=>{const L=$$('#hlpList .hlp').filter(d=>!d.hidden),open=L.some(d=>!d.open);L.forEach(d=>d.open=open);$('#hlpAll').textContent=open?'모두 접기':'모두 펼치기'};
 
