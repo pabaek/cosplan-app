@@ -56,7 +56,9 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5
 #gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}
 #gate h1{font-size:40px;color:var(--pink);margin-bottom:12px}#gate p{color:var(--mute);margin:8px 0 18px;line-height:1.7}
 #gate .go{min-height:52px;padding:0 28px;font-size:17px}
-#grpDlg,#setDlg,#cardDlg,#verDlg,#helpDlg{width:min(580px,calc(100vw - 16px))}.mlist{display:grid;gap:6px}.mlist .tl b{font-weight:500}
+#grpDlg,#setDlg,#cardDlg,#verDlg,#helpDlg{width:min(580px,calc(100vw - 16px))}#onbDlg{width:min(460px,calc(100vw - 16px))}.mlist{display:grid;gap:6px}.mlist .tl b{font-weight:500}
+.inapp{background:var(--warnbg);border:1.5px solid var(--warn);border-radius:16px;padding:12px 14px;margin:0 0 16px;text-align:start;display:grid;gap:8px;font-size:13.5px;line-height:1.55;color:var(--ink)}.inapp b{color:var(--warn);font-size:14.5px}.inapp p{margin:0!important;color:var(--ink)!important;line-height:1.55!important}.inapp .go{width:100%;min-height:44px!important;font-size:15px!important;padding:0 16px!important}
+.onb-box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
 .hlp-top{display:flex;gap:8px;align-items:center}.hlp-top input{flex:1;min-height:40px}
 .qbtn{display:inline-grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;background:var(--card);border:1.5px solid var(--line);color:var(--mute);font:700 13px/1 "IBM Plex Sans KR",sans-serif;flex:none;vertical-align:middle}
 .qbtn:hover,.qbtn:focus-visible{border-color:var(--lav);color:var(--lav);background:var(--lavbg)}
@@ -131,7 +133,7 @@ header h1{font-size:26px}
 nav button{padding:0 13px}
 }
 </style>
-<div id="gate"><div style="width:min(420px,100%)"><h1>코스 플랜</h1><p id="gateMsg">구글 계정으로 로그인해 주세요.</p><button type="button" class="go" id="loginBtn">Google로 로그인</button><button type="button" class="ghost" id="gateRetry" hidden>다시 시도</button><button type="button" class="ghost" id="gateOut" hidden>다른 계정으로 로그인</button><p class="hint" style="margin-top:14px"><button type="button" class="tlink" data-helpopen style="font-size:13px">사용법·도움말</button> · <a href="privacy.html">개인정보처리방침</a></p></div></div>
+<div id="gate"><div style="width:min(420px,100%)"><h1>코스 플랜</h1><p id="gateMsg">구글 계정으로 로그인해 주세요.</p><div id="inAppBox" class="inapp" hidden></div><button type="button" class="go" id="loginBtn">Google로 로그인</button><button type="button" class="ghost" id="gateRetry" hidden>다시 시도</button><button type="button" class="ghost" id="gateOut" hidden>다른 계정으로 로그인</button><p class="hint" style="margin-top:14px"><button type="button" class="tlink" data-helpopen style="font-size:13px">사용법·도움말</button> · <a href="privacy.html">개인정보처리방침</a></p></div></div>
 <header><div class="wrap">
  <div class="acct" id="acct"><select id="spaceSel" aria-label="플랜 전환" hidden style="width:auto;min-height:32px;padding:2px 8px;font-size:13px"></select><button type="button" id="grpBtn" hidden>그룹 설정</button><span id="meMail"></span><button type="button" id="helpBtn" data-helpopen>도움말</button><button type="button" id="setBtn">설정·백업</button><button type="button" id="appBtn" hidden>앱으로 설치</button><button type="button" data-colopen id="colBtn">내 색 바꾸기</button><button type="button" id="gcBtn">내 구글 일정</button><button type="button" id="stBtn">스튜디오 목록</button><button type="button" id="outBtn">로그아웃</button><span class="ver" id="ver"></span></div>
  <div class="top"><h1 id="gTitle">코스 플랜</h1><button type="button" id="moreBtn" aria-expanded="false" aria-controls="acct" aria-label="설정·백업·로그아웃">⋯</button></div>
@@ -695,6 +697,21 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
 <dialog id="verDlg" aria-labelledby="vdT">
  <div class="dh"><h2 id="vdT">새 버전 업데이트가 필요해요</h2></div>
  <div class="db"><p id="vdMsg"></p><p class="hint">안 바뀌면 폰은 앱을 완전히 닫고 다시 열기 / PC는 새로고침해 주세요.</p><div class="row" style="justify-content:flex-end"><button type="button" class="go" id="vdGo">지금 업데이트</button></div></div>
+</dialog>
+<dialog id="onbDlg" aria-labelledby="obT">
+ <div class="dh"><div><h2 id="obT">코스 플랜에 오신 걸 환영해요!</h2><span class="w">처음 한 번만 가볍게 정해 둘까요? 나중에 설정에서 언제든 바꿀 수 있어요</span></div></div>
+ <form id="obF" autocomplete="off"><div class="db">
+  <div class="onb-box">
+   <label>닉네임 (선택 · 화면 제목과 공유에 표시)<input id="ob_nick" maxlength="20" placeholder="예: 모찌"></label>
+   <label>정산용 내 계좌 (선택 · 이 기기에만 저장)<input id="ob_bank" maxlength="60" placeholder="예: 카카오뱅크 3333-00-0000000 홍길동"></label>
+   <p class="hint">계좌번호는 서버에 올라가지 않고 지금 쓰는 기기에만 보관돼요. N빵 정산할 때 편해요.</p>
+  </div>
+  <div class="onb-box" id="ob_gcW">
+   <label class="spck"><input type="checkbox" id="ob_gc"><span><b>내 구글 일정도 바로 연결할게요</b></span></label>
+   <p class="hint">구글 캘린더 일정을 내 화면에만 겹쳐 보거나, 코스 플랜을 캘린더로 한꺼번에 넣을 수 있어요.</p>
+  </div>
+ </div>
+ <div class="foot end"><button type="button" class="ghost" id="obSkip">건너뛰기</button><button type="submit" class="go" id="obGo">시작하기</button></div></form>
 </dialog>
 <dialog id="helpDlg" aria-labelledby="hlpT">
  <div class="dh"><div><h2 id="hlpT">코스 플랜 사용 가이드</h2><span class="w" id="hlpSub">처음이라면 3단계 시작부터, 궁금한 기능은 검색해 보세요</span></div><button type="button" class="ghost" data-close="helpDlg">닫기</button></div>
@@ -1428,7 +1445,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.3.0';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.4.0';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -1895,7 +1912,14 @@ const spaceKey=()=>isGrp()?'g:'+gid:'u:'+(me?.uid||'demo');
 const scopedUser=uid=>{const base='users/'+uid+'/';return{collection:c=>fs.collection(base+c),doc:p=>fs.doc(base+p),batch:()=>fs.batch()}};
 const scopedGrp=id=>{const base='groups/'+id+'/';return{collection:c=>fs.collection(base+c),doc:p=>fs.doc(base+p),batch:()=>fs.batch()}};
 /* 앱처럼 설치: 폰에서만 추천, '나중에'를 누르면 2주 동안 안 뜸 */
-let insEv=null,appAsk=false;const UA=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),isPhone=isIOS||/Android/.test(UA),inApp=/KAKAOTALK|NAVER\(|Instagram|FBA[NV]|Twitter|Line\//i.test(UA);
+let insEv=null,appAsk=false;const UA=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(UA),isPhone=isIOS||isAndroid,isKakao=/KAKAOTALK/i.test(UA),inApp=/KAKAOTALK|NAVER\(|Instagram|FBA[NV]|Twitter|Line\/|Threads|DaumApps|everytime/i.test(UA);
+const extBrowserUrl=()=>isKakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(location.href):isAndroid?'intent://'+location.host+location.pathname+location.search+location.hash+'#Intent;scheme=https;package=com.android.chrome;end':'';
+const openExtBrowser=()=>{const u=extBrowserUrl();if(u)location.href=u;else copyTxt(location.href,'주소를 복사했어요 · Safari 주소창에 붙여넣어 열어 주세요')};
+function renderInAppGate(){const box=$('#inAppBox');if(!box)return;if(!inApp||SHAREID){box.hidden=true;return}
+ const ext=extBrowserUrl();box.hidden=false;
+ box.innerHTML=`<b>잠깐! 지금은 앱 안의 브라우저예요</b><p>${ext?'카카오톡·X 같은 앱 안에서 열면 구글 로그인이 막히거나 홈 화면 앱 설치가 안 돼요. 아래 버튼으로 외부 브라우저에서 열어 주세요!':'구글 로그인과 홈 화면 앱 설치를 위해 화면 아래 또는 오른쪽 위 메뉴(⋯ · 나침반)에서 <b>Safari로 열기</b>를 눌러 주세요.'}</p><div class="row">${ext?`<button type="button" class="go" data-extopen>${isKakao?'외부 브라우저로 바로 열기':'Chrome으로 바로 열기'}</button>`:''}<button type="button" class="ghost mini" data-extcopy style="${ext?'width:100%':'flex:1'}">주소 복사하기</button></div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-extopen]'))openExtBrowser();else if(e.target.closest('[data-extcopy]'))copyTxt(location.href,'주소를 복사했어요 · Chrome이나 Safari에 붙여넣어 열어 주세요')});
+renderInAppGate();
 const isApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 /* ---------- 뒤로가기 버튼 ----------
    열린 창·메뉴·다른 탭을 한 겹으로 세고, 겹마다 방문 기록을 한 칸씩 쌓음(state.d = 겹 수).
@@ -1934,12 +1958,14 @@ async function verCheck(back){if(document.hidden||!navigator.onLine||Date.now()-
 verCheck();setInterval(verCheck,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck(true)});
 const appHide=d=>{$('#appBar').hidden=true;if(d)try{localStorage.setItem('cosapp_app',Date.now()+d*864e5)}catch{}};
 function appBar(force){const later=(()=>{try{return +localStorage.getItem('cosapp_app')||0}catch{return 0}})();$('#appBtn').hidden=isApp()||!(isPhone||insEv);
- if(isApp()||(!force&&(!isPhone||later>Date.now())))return;
- $('#appMsg').innerHTML='<b>앱처럼 설치할 수 있어요</b>'+(inApp?"지금은 다른 앱 안에서 열려 있어요. 메뉴에서 '다른 브라우저로 열기'를 누른 뒤 설치해 주세요":insEv?'홈 화면에서 바로 열려요':isIOS?"공유 버튼을 누르고 '홈 화면에 추가'를 골라 주세요":"브라우저 메뉴에서 '홈 화면에 추가'를 골라 주세요");
- $('#appGo').hidden=!insEv||inApp;$('#appNo').textContent=insEv&&!inApp?'나중에':'닫기';$('#appBar').hidden=false}
+ if(isApp()||(!force&&(!isPhone||later>Date.now()||$('#onbDlg')?.open)))return;
+ const ext=inApp&&extBrowserUrl();
+ $('#appMsg').innerHTML='<b>홈 화면에 앱으로 설치할 수 있어요</b>'+(inApp?(ext?'지금은 앱 안의 브라우저예요. 외부 브라우저로 열면 바로 설치할 수 있어요':"지금은 앱 안의 브라우저예요. 메뉴에서 'Safari / 다른 브라우저로 열기'를 누른 뒤 설치해 주세요"):insEv?'앱처럼 전체 화면으로 빠르게 열리고 뒤로가기도 편해요':isIOS?"아래 공유 버튼(□↑) → '홈 화면에 추가'를 누르면 앱처럼 바로 열려요":"브라우저 메뉴(⋮) → '홈 화면에 추가'를 누르면 앱처럼 바로 열려요");
+ $('#appGo').textContent=ext?'외부 브라우저로 열기':'지금 설치';
+ $('#appGo').hidden=!(ext||(insEv&&!inApp));$('#appNo').textContent=(ext||(insEv&&!inApp))?'나중에':'닫기';$('#appBar').hidden=false}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();insEv=e;$('#appBtn').hidden=isApp();if(appAsk)appBar()});
 addEventListener('appinstalled',()=>{insEv=null;appHide(0);$('#appBtn').hidden=true;toast('설치했어요 · 홈 화면에서 열어 주세요')});
-$('#appGo').onclick=async()=>{const e=insEv;if(!e)return;insEv=null;$('#appBar').hidden=true;e.prompt();const c=await e.userChoice.catch(()=>null);if(c?.outcome!=='accepted')appHide(14)};
+$('#appGo').onclick=async()=>{if(inApp&&extBrowserUrl()){openExtBrowser();return}const e=insEv;if(!e)return;insEv=null;$('#appBar').hidden=true;e.prompt();const c=await e.userChoice.catch(()=>null);if(c?.outcome!=='accepted')appHide(14)};
 $('#appNo').onclick=()=>appHide(14);$('#appBtn').onclick=()=>{$('#acct').classList.remove('open');$('#moreBtn').setAttribute('aria-expanded',false);appBar(true)};
 if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- 정산용 내 계좌(이 기기에만) · 나눠 내기(N빵) · 촬영 안내 카드 공유 ---------- */
@@ -2093,7 +2119,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copybank]'
 /* ---------- 통합 공간(개인·공용) · 색 · 로그인 · 설정 · 백업 · 탈퇴 ---------- */
 const gate=(msg,mode)=>{$('#gate').hidden=false;$('#gateMsg').textContent=msg;$('#loginBtn').hidden=mode!=='login';$('#gateRetry').hidden=mode!=='retry';$('#gateOut').hidden=!['beta','retry'].includes(mode)};
 for(const k of ['share','calendar'])if(demo||!ON[k])document.body.classList.add('no-'+k);
-const DLGS=['psDlg','meDlg','planDlg','itemDlg','addDlg','dayDlg','evDlg','gcDlg','wpDlg','stuDlg','seDlg','blDlg','txtDlg','refDlg','colDlg','shDlg','setDlg','grpDlg','cardDlg','helpDlg','lb'];
+const DLGS=['psDlg','meDlg','planDlg','itemDlg','addDlg','dayDlg','evDlg','gcDlg','wpDlg','stuDlg','seDlg','blDlg','txtDlg','refDlg','colDlg','shDlg','setDlg','grpDlg','cardDlg','helpDlg','onbDlg','lb'];
 function stopSpace(keepPersonal){
  clearTimeout(bzT);BZ.clear();unsubs.forEach(u=>u());unsubs=[];
  clearTimeout(saveT);saveT=null;clearTimeout(shT);for(const t of iTimers.values())clearTimeout(t);iTimers.clear();
@@ -2252,8 +2278,19 @@ function localDb(){const KEY='cosplan_demo2';let S;try{S=JSON.parse(localStorage
  return{collection:c=>({doc:(id=Math.random().toString(36).slice(2)+Date.now().toString(36))=>doc(c,id),onSnapshot(_,f){const l={c,f,on:true};L.push(l);setTimeout(()=>l.on&&f(snap(c)));return()=>{l.on=false}}}),doc:p=>doc(...p.split('/')),
   batch(){const ops=[];return{set:(r,v)=>ops.push(()=>r.set(v)),delete:r=>ops.push(()=>r.delete()),commit:async()=>{for(const f of ops)await f()}}},me:()=>copy(S.me?.me||{}),meRef:{update:async v=>{if(!S.me?.me)S.me={me:{}};set(S.me.me,v);put('me')},onSnapshot(f){const g=()=>f({exists:true,data:()=>copy(S.me?.me||{})}),l={c:'me',f:g,on:true};L.push(l);setTimeout(()=>l.on&&g());return()=>{l.on=false}}}}}
 
+function openOnb(){if(demo||SHAREID||$('#onbDlg').open)return;
+ $('#ob_nick').value=U.nickname||'';$('#ob_bank').value=myBank();$('#ob_gc').checked=false;$('#ob_gcW').hidden=!ON.calendar;
+ $('#onbDlg').showModal();$('#ob_nick').focus()}
+$('#obSkip').onclick=()=>{$('#onbDlg').close();setTimeout(()=>appBar(),400)};
+$('#obF').onsubmit=async e=>{e.preventDefault();const nick=$('#ob_nick').value.trim().slice(0,20),bk=$('#ob_bank').value.trim(),wantGc=$('#ob_gc').checked&&ON.calendar;
+ if(bk)setMyBank(bk);
+ $('#onbDlg').close();
+ try{if(nick)await saveMe({nickname:nick})}catch(er){fail(er)}
+ toast('환영해요! 준비가 끝났어요');
+ if(wantGc)$('#gcBtn')?.click();else setTimeout(()=>appBar(),400)};
+
 /* 로그인 → 내 문서 확인 (기본 개방 + maxUsers 100명 상한·closed 비상 스위치, beta 명단은 예외 허용) */
-async function enter(u){try{const ref=fs.doc('users/'+u.uid);let s=await ref.get();
+async function enter(u){try{const ref=fs.doc('users/'+u.uid);let s=await ref.get(),isNew=false;
   if(!s.exists){
    const cfgRef=fs.doc('appConfig/signup');
    const[cfg,b]=await Promise.all([cfgRef.get().catch(()=>null),fs.doc('beta/'+u.email).get().catch(()=>null)]);
@@ -2267,13 +2304,14 @@ async function enter(u){try{const ref=fs.doc('users/'+u.uid);let s=await ref.get
    }else{
     await ref.set({nickname:'',hideEvents:[],created:Date.now()});
    }
-   s=await ref.get()}
+   isNew=true;s=await ref.get()}
   if(auth.currentUser?.uid!==u.uid)return;
   userRef=ref;applyMe(s.data());psSub();
   let saved='';try{saved=localStorage.getItem('cosapp_space')||''}catch{}
   const wantGrp=rHash()?.g||(saved.startsWith('g:')?saved.slice(2):'');
   if(!wantGrp)openPersonal();
-  watchGroups()}
+  watchGroups();
+  if(isNew)setTimeout(openOnb,200)}
  catch(er){console.error(er);if(auth.currentUser?.uid===u.uid)gate(er?.code==='permission-denied'?'접근 권한이 없어요. Firestore 규칙이 게시됐는지 확인해 주세요.':'연결하지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.','retry')}}
 
 async function wipeLocal(){dTok=null;dExp=0;try{sessionStorage.removeItem('cosapp_dt');localStorage.removeItem('cosapp_space')}catch{}try{await fs.terminate();await fs.clearPersistence()}catch(e){console.warn(e)}nvOff=true;location.reload()}
