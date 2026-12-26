@@ -1384,7 +1384,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.0.1';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.0.2';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -2208,10 +2208,16 @@ function localDb(){const KEY='cosplan_demo2';let S;try{S=JSON.parse(localStorage
  return{collection:c=>({doc:(id=Math.random().toString(36).slice(2)+Date.now().toString(36))=>doc(c,id),onSnapshot(_,f){const l={c,f,on:true};L.push(l);setTimeout(()=>l.on&&f(snap(c)));return()=>{l.on=false}}}),doc:p=>doc(...p.split('/')),
   batch(){const ops=[];return{set:(r,v)=>ops.push(()=>r.set(v)),delete:r=>ops.push(()=>r.delete()),commit:async()=>{for(const f of ops)await f()}}},me:()=>copy(S.me?.me||{}),meRef:{update:async v=>{if(!S.me?.me)S.me={me:{}};set(S.me.me,v);put('me')},onSnapshot(f){const g=()=>f({exists:true,data:()=>copy(S.me?.me||{})}),l={c:'me',f:g,on:true};L.push(l);setTimeout(()=>l.on&&g());return()=>{l.on=false}}}}}
 
-/* 로그인 → 시험 명단 확인 → 내 문서 확인 → 개인 공간 기본 + 공용 공간 감시 */
+/* 로그인 → 내 문서 확인 (신규 가입은 기본 개방, 비상 스위치 appConfig/signup.closed===true 일 때만 beta 명단 확인) */
 async function enter(u){try{const ref=fs.doc('users/'+u.uid);let s=await ref.get();
-  if(!s.exists){const b=await fs.doc('beta/'+u.email).get();if(auth.currentUser?.uid!==u.uid)return;
-   if(!b.exists)return gate(`지금은 초대된 계정만 쓸 수 있어요. 운영자에게 이 이메일을 알려 주세요: ${u.email}`,'beta');
+  if(!s.exists){
+   const cfg=await fs.doc('appConfig/signup').get().catch(()=>null);
+   if(auth.currentUser?.uid!==u.uid)return;
+   if(cfg?.exists&&cfg.data()?.closed===true){
+    const b=await fs.doc('beta/'+u.email).get().catch(()=>null);
+    if(auth.currentUser?.uid!==u.uid)return;
+    if(!b?.exists)return gate(`지금은 신규 가입을 잠시 닫아 두었어요. 초대가 필요하면 운영자에게 이 이메일을 알려 주세요: ${u.email}`,'beta');
+   }
    await ref.set({nickname:'',hideEvents:[],created:Date.now()});s=await ref.get()}
   if(auth.currentUser?.uid!==u.uid)return;
   userRef=ref;applyMe(s.data());psSub();
