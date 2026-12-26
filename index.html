@@ -467,10 +467,10 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
 .c-when{display:grid;gap:3px}.c-when[data-d="1"] .bm{display:none}.c-when[data-d="0"]{grid-template-columns:1fr 32px}.c-when[data-d="0"] .bm{order:-1;padding-inline:6px 0;font-size:12px;appearance:none;-webkit-appearance:none}.c-when[data-d="0"] [type=date]{padding:0 6px;overflow:hidden}.c-when[data-d="0"] ::-webkit-datetime-edit{display:none}
 .c-shoot .bk{flex:none;min-height:30px;padding:0 8px;font-size:12px;border-radius:99px;background:var(--lavbg);color:var(--lav)}.c-shoot .bk[data-k=""]{background:var(--warnbg);color:var(--warn)}.c-shoot .bp{flex:1 1 40px;width:40px;background:var(--bg);border-color:transparent}.c-shoot[data-n="1"] :is(.bp,.pay){display:none}
 .bl .badd{min-height:32px;padding:0 10px;font-size:13px;background:none;color:var(--mute);border:1.5px dashed var(--line)}.c-prop{display:grid;gap:3px;justify-items:start}.c-prop .bi{width:100%}
-#blDlg[data-c=shoot] .bl{grid-template-columns:200px 150px minmax(320px,560px)}#blDlg:is([data-c=costume],[data-c=wig],[data-c=prop]) .bl{grid-template-columns:200px minmax(320px,620px)}
-#blDlg:not([data-c=all]) .bl>[class*=c-]{display:none}#blDlg[data-c=shoot] .bl>:is(.c-when,.c-shoot),#blDlg[data-c=costume] .bl>.c-costume,#blDlg[data-c=wig] .bl>.c-wig,#blDlg[data-c=prop] .bl>.c-prop{display:grid}
+#blDlg[data-c=shoot] .bl{grid-template-columns:200px 150px minmax(320px,560px)}#blDlg[data-c=items] .bl{grid-template-columns:minmax(120px,180px) minmax(190px,1fr) minmax(190px,1fr) minmax(150px,1fr)}#blDlg[data-c=items] #blB .blw{min-width:720px}
+#blDlg:not([data-c=all]) .bl>[class*=c-]{display:none}#blDlg[data-c=shoot] .bl>:is(.c-when,.c-shoot),#blDlg[data-c=items] .bl>:is(.c-costume,.c-wig,.c-prop){display:grid}
 @container(max-width:1180px){#blDlg[data-c=all] .bl .stg{font-size:0;gap:0;padding-inline:5px}}
-@media(max-width:900px){.blt [data-blc=all]{display:none}.blt button{padding:0 12px}#blB .blw{min-width:0}.bl .pay{max-width:none}.bl .bi select.ir{flex:0 0 auto;width:auto;font-size:14px;padding-inline:6px}.bl .stg{margin-inline-start:auto}#blDlg .bl.hd{display:none}.blm{top:0}#blDlg[data-c] .bl{grid-template-columns:minmax(0,1fr);gap:2px;padding:4px 14px 6px}#blDlg[data-c=shoot] .bl{grid-template-columns:minmax(0,1fr) 150px}#blDlg[data-c=shoot] .c-shoot{grid-column:1/-1}.bl>:first-child{position:static;padding:0}.bn{min-height:34px}.bl input,.bl select,.bl .bi :is(.pa,[data-k=memo]){font-size:16px}.bl .bi{gap:2px}}
+@media(max-width:900px){.blt [data-blc=all]{display:none}.blt button{padding:0 12px}#blDlg[data-c] #blB .blw{min-width:0}.bl .pay{max-width:none}.bl .bi select.ir{flex:0 0 auto;width:auto;font-size:14px;padding-inline:6px}.bl .stg{margin-inline-start:auto}#blDlg .bl.hd{display:none}.blm{top:0}#blDlg[data-c] .bl{grid-template-columns:minmax(0,1fr);gap:2px;padding:4px 14px 6px}#blDlg[data-c=shoot] .bl{grid-template-columns:minmax(0,1fr) 150px}#blDlg[data-c=shoot] .c-shoot{grid-column:1/-1}#blDlg[data-c=items] .c-costume::before{content:"의상";font-size:11.5px;font-weight:700;color:var(--pink);margin-top:4px}#blDlg[data-c=items] .c-wig::before{content:"가발";font-size:11.5px;font-weight:700;color:var(--pink);margin-top:4px}#blDlg[data-c=items] .c-prop::before{content:"소품 · 기타";font-size:11.5px;font-weight:700;color:var(--mute);margin-top:4px}.bl>:first-child{position:static;padding:0}.bn{min-height:34px}.bl input,.bl select,.bl .bi :is(.pa,[data-k=memo]){font-size:16px}.bl .bi{gap:2px}}
 .mo{font-style:normal;font-size:12px;font-weight:700;color:var(--lav);background:var(--lavbg);border-radius:99px;padding:2px 8px;white-space:nowrap}
 .apu{margin-bottom:12px;padding:4px 12px 2px;border-radius:14px;background:var(--bg);border:1.5px dashed var(--line)}.apu h3{display:flex;gap:6px;align-items:baseline;margin:0;padding:6px 0;font-size:14px;color:var(--mute)}.apu h3 small{font-size:12px;font-weight:500}.apu .apb{padding-bottom:4px}.apu .apr{grid-template-columns:9px minmax(0,1fr) auto}.apu .apd{display:none}
 #oldBox .apr{grid-template-columns:9px 7em minmax(0,1fr) auto}
@@ -1428,7 +1428,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.2.2';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.3.0';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -1517,7 +1517,7 @@ async function addRow(cat){if(!db)return;const id=db.collection('items').doc().i
  const r=$(`#p_items .irow[data-iid="${id}"]`);r?.querySelector('.pa')?.focus();try{await queue(id,()=>db.doc('items/'+id).set(doc))}catch(er){fail(er)}}
 
 /* ---------- 한꺼번에 수정: 플랜마다 한 줄, 월별. 준비물 저장은 플랜 카드와 같은 함수(saveRow)를 씀 ---------- */
-const BLC={all:'모두',shoot:'날짜·촬영',costume:'의상',wig:'가발',prop:'소품·기타'},blT=new Map();
+const BLC={all:'모두',shoot:'날짜·촬영',items:'준비물'},blT=new Map();
 const blItems=(p,c)=>itemsOf(p.id).filter(x=>c==='prop'?!['costume','wig'].includes(x.cat):x.cat===c).sort((a,b)=>(a.created||0)-(b.created||0));
 const blSig=p=>{const b=p.booking||{};return JSON.stringify([p.title,p.work,p.date,p.month,p.kind,b.place||'',paysOf(b),['costume','wig','prop'].map(c=>blItems(p,c).map(x=>[x.id,paysOf(x),x.route||'',stageOf(x),x.memo||'',sellOf(x),sellOf(x)==='on'?[x.sale?.price||0,x.sale?.state||'']:0]))])};
 const blIt=(p,x,cat)=>`<div class="irow bi" data-pid="${esc(p.id)}" data-iid="${esc(x?.id||'')}" data-cat="${cat}">${cat==='prop'||cat==='etc'?`<input data-k="memo" aria-label="${CAT[cat]} 이름" placeholder="${CAT[cat]} 이름" value="${esc(x?.memo||'')}">`:''}<div class="pay"></div>${cat==='costume'||cat==='wig'?shopSel(x?.route||'',cat):''}${stgBtn(x?stageOf(x):'none',cat)}${sellBtn(x?sellOf(x):'',cat)}${saleBox(x)}</div>`;
@@ -2336,9 +2336,10 @@ $('#g_new').onclick=async()=>{const n=prompt('새 그룹 이름');if(!n||!n.trim
 
 /* ---------- 도움말 (#helpDlg: 전체 가이드 + 칸별 ? 포커스 도움말) ---------- */
 const HLP_CATS=[
- ['start','시작하기 · 공간'],
+ ['start','시작하기 · 혼자 / 함께'],
  ['tabs','메인 화면 4개 탭'],
- ['detail','플랜 카드 · 편의 기능']
+ ['card','플랜 카드 안의 기능'],
+ ['top','화면 맨 위 상단 버튼']
 ];
 const HLP_CHIPS={
  cal:`<div class="hlp-chips"><span class="hlp-ci"><span class="hc wish">위시</span>산 것 없음</span><span class="hlp-ci"><span class="hc buying">준비 중</span>주문·배송</span><span class="hlp-ci"><span class="hc ready">준비 완료</span>다 도착</span><span class="hlp-ci"><span class="hc done">촬영 끝</span>지난 촬영</span><span class="hlp-ci"><span class="hc warn">? 미정</span>종류·장소 미정</span></div>`,
@@ -2381,12 +2382,12 @@ const HLP_DATA=[
  {id:'bulk',cat:'tabs',title:'한꺼번에 수정',
   what:'여러 플랜의 날짜·금액·배송 상태를 표 형태로 빠르게 고치는 화면이에요.',
   feat:[
-   ['항목별 보기','상단 탭에서 <b>날짜·촬영 / 의상 / 가발 / 소품·기타</b> 중 원하는 칸만 골라 집중 입력해요.'],
+   ['항목별 보기','상단 탭에서 <b>모두 / 날짜·촬영 / 준비물</b> 중 원하는 묶음만 골라 집중 입력해요.'],
    ['플랜 바로 열기','왼쪽 캐릭터 이름을 누르면 상세 플랜 카드가 바로 열려요.']
   ],
   how:[
    '여러 벌을 한꺼번에 결제했거나 여러 달 일정을 정리할 때 달력 위 <b>전체 플랜 → 한꺼번에 수정</b>을 열어 보세요.'
-  ],keys:'표 일괄 수정 대량 입력'},
+  ],keys:'표 일괄 수정 대량 입력 준비물'},
  {id:'prep',cat:'tabs',title:'촬영 전 준비 (준비 탭)',
   what:'아직 촬영 전인 플랜들의 의상·가발·소품이 어디까지 도착했는지 체크하는 화면이에요.',
   visual:'stage',
@@ -2418,7 +2419,7 @@ const HLP_DATA=[
   how:[
    '공용 소모품은 <b>+ 공통 지출 추가</b>로 적고, 플랜 카드를 누르면 해당 플랜 비용을 바로 고칠 수 있어요.'
   ],keys:'가계부 지출 순지출 월별 공통지출'},
- {id:'shoot',cat:'detail',title:'촬영 일정 · 장소 · N빵 · 사진사 약속',
+ {id:'shoot',cat:'card',title:'촬영 일정 · 장소 · N빵 · 사진사 약속',
   what:'플랜 카드 맨 위에서 촬영 날짜·시간·장소·비용·사진사 약속을 한꺼번에 관리하는 칸이에요.',
   feat:[
    ['스튜디오 자동 입력','스튜디오를 목록에서 고르면 주소·홈페이지가 자동으로 채워져요.'],
@@ -2428,16 +2429,16 @@ const HLP_DATA=[
   how:[
    '시간은 <code>1430</code>·<code>2시 반</code>처럼 편하게 적어도 자동 정리돼요. 같은 사진사는 예전 연락처가 자동 채워져요.'
   ],keys:'N빵 나눠내기 정산 사진사 약속 시간 스튜디오'},
- {id:'book',cat:'detail',title:'예약 · 안내',
+ {id:'book',cat:'card',title:'예약 · 안내',
   what:'스튜디오 홈페이지·주소·예약 확정 문자를 모아 두고 촬영 당일 바로 꺼내 보는 칸이에요.',
   feat:[
    ['주소 복사 · 지도 열기','주소를 누르면 바로 복사되고, <b>지도 ↗</b>로 네이버 지도를 바로 열어요.'],
    ['예약 문자·안내 크게 보기','출입 비밀번호·주차·주의사항을 붙여 넣어 두고, 눌러서 큰 글씨로 편하게 봐요.']
   ],
   how:[
-   '아래 <b>+ 주소 / + 홈페이지 링크 / + 예약 문자·안내</b> 버튼으로 필요한 칸만 추가해 두세요.'
+   '아래 <b>+ 주소 / + 홈페이지 링크 / + 예약 문자·안내</b> 버튼으로 필요한 정보만 추가해 두세요.'
   ],keys:'주소 지도 복사 예약문자 안내사항 홈페이지'},
- {id:'items',cat:'detail',title:'준비물 · 금액 · 판매 표시',
+ {id:'items',cat:'card',title:'준비물 · 금액 · 판매 표시',
   what:'이 플랜의 의상·가발·소품·기타 준비물의 구매처, 가격, 배송 상태, 판매 여부를 한 줄씩 관리해요.',
   visual:'stage',
   feat:[
@@ -2446,29 +2447,28 @@ const HLP_DATA=[
    ['⋯ 더보기','결제일·메모·구매 링크 입력과 줄 삭제를 할 수 있어요.']
   ],
   how:[
-   '의상·가발은 기본 제공되고, 소품·기타는 아래 <b>+ 소품 / + 기타</b> 버튼으로 필요한 만큼 추가하세요.'
+   '소품이나 기타 항목은 아래 <b>+ 소품 / + 기타</b> 버튼으로 필요한 만큼 추가할 수 있어요.'
   ],keys:'의상 가발 소품 구매처 링크 삭제'},
- {id:'ref',cat:'detail',title:'레퍼런스 사진 · 픽 · PDF 저장',
-  what:'촬영 참고 사진과 포즈·구도 메모를 모아 두고, 현장에서는 큰 화면이나 PDF로 꺼내 보는 칸이에요.',
+ {id:'ref',cat:'card',title:'레퍼런스 사진 · 게스트 참여 · PDF',
+  what:'촬영 참고 사진과 메모를 모아 두고, 앱을 안 쓰는 사진사·트윈에게도 <b>이 플랜의 레퍼런스만</b> 링크로 공유할 수 있는 칸이에요.',
   feat:[
-   ['구글 드라이브 비공개 저장','원본 사진은 내 구글 드라이브에 비공개로 안전하게 저장돼요.'],
-   ['묶음·순서·★ 픽','사진을 끌어 순서와 묶음을 정리하고, 꼭 찍을 컷에 <b>★ 픽</b>을 표시해요.'],
-   ['촬영용 보기 · PDF 저장','현장에서 크게 보거나 오프라인용 PDF로 저장해요. (사진사 연락처는 PDF에서 자동 제외)']
+   ['개인 드라이브 연동 저장','원본 사진은 내 구글 드라이브에 비공개 저장돼요. 드라이브가 연결된 상태에서 여기서 삭제하면 <b>내 드라이브 원본도 함께 삭제</b>돼요.'],
+   ['묶음·순서·★ 픽 · PDF','사진을 끌어 순서와 묶음을 정리하고 <b>★ 픽</b>을 표시해요. 현장에서는 크게 보거나 오프라인용 PDF로 저장해요. (사진사 연락처는 PDF에서 자동 제외)'],
+   ['게스트 공유 & 반영 선택권','로그인 없는 상대에게 이 플랜의 레퍼런스만 공유할 수 있어요. 추가 허용을 켜면 상대도 픽·의견·사진을 더할 수 있고, <b>내가 올린 원본은 수정할 수 없으며</b> 상대가 더한 내용을 내 레퍼런스에 <b>반영(가져오기)할지 삭제할지는 내가 선택</b>해요.']
   ],
   how:[
-   '<b>+ 사진 추가</b>로 여러 장을 올리고, <b>+ 묶음 추가</b>로 장면별(단독·투샷 등)로 나눠 보세요.'
-  ],keys:'레퍼런스 사진 드라이브 픽 PDF 촬영용 포즈'},
- {id:'share',cat:'detail',title:'촬영 안내 공유 · 게스트 링크',
-  what:'앱을 안 쓰는 사진사·트윈에게 필요한 촬영 정보와 레퍼런스만 골라 전달하는 기능이에요.',
+   '<b>+ 이미지 올리기</b>로 사진을 올리고, 필요하면 <b>링크 공유</b>를 켜세요. 촬영 뒤 공유를 끄면 링크가 즉시 닫혀요.'
+  ],keys:'레퍼런스 사진 드라이브 삭제 연동 픽 PDF 게스트 공유 의견 가져오기'},
+ {id:'share',cat:'card',title:'촬영 안내 공유',
+  what:'플랜 카드에서 <b>개인 구매 비용과 개인 메모는 빼고</b>, 촬영 진행에 필요한 정보만 골라 사진사·트윈에게 전달하는 기능이에요.',
   feat:[
-   ['촬영 안내 공유','주소·예약 안내·N빵 정산·계좌·레퍼런스 중 <b>보낼 항목만 체크</b>해 카톡 문구로 복사하거나 링크로 보내요. (내 메모는 기본 꺼짐)'],
-   ['게스트 링크','로그인 없이 링크만으로 레퍼런스 사진을 볼 수 있어요.'],
-   ['더할 수 있게 · 공유 끄기','켜면 상대도 픽·메모·사진을 추가할 수 있고, 촬영 후 끄면 링크가 즉시 닫혀요.']
+   ['원하는 정보만 선택 공유','주소·예약 안내·스튜비 N빵 정산·계좌·레퍼런스 중 체크한 항목만 모아 카톡·DM 문구로 복사하거나 웹 링크로 보내요. (내 메모는 기본 꺼짐, 필요할 때만 선택)'],
+   ['레퍼런스와 함께 보내기','링크로 보낼 때 촬영 안내 카드와 레퍼런스 사진을 한 화면에 같이 보여 줄 수 있어요.']
   ],
   how:[
-   '카톡·DM 전달은 <b>촬영 안내 공유 → 안내 문구 복사</b>, 사진까지 공유할 땐 <b>링크 공유</b>를 켜세요.'
-  ],keys:'공유 게스트 링크 카톡 안내문 계좌 정산'},
- {id:'studio',cat:'detail',title:'스튜디오 목록 · 즐겨찾기 · 분류',
+   '플랜 카드 맨 아래 <b>촬영 안내 공유</b>에서 보낼 항목만 체크한 뒤 <b>안내 문구 복사</b> 또는 <b>촬영 안내 링크 공유</b>를 누르세요.'
+  ],keys:'공유 카톡 안내문 계좌 정산 선택 링크'},
+ {id:'studio',cat:'top',title:'스튜디오 목록 · 즐겨찾기 · 분류',
   what:'자주 쓰는 스튜디오·야외 촬영지 정보를 지역·분위기별로 모아 두고 플랜에 바로 채워 넣는 사전이에요.',
   feat:[
    ['원클릭 자동 입력','플랜에서 스튜디오를 고르면 주소·홈페이지가 자동으로 들어가요.'],
@@ -2478,17 +2478,17 @@ const HLP_DATA=[
   how:[
    '자주 가는 스튜디오에 <b>☆</b>를 눌러 두면 맨 위에 모여 금방 찾을 수 있어요.'
   ],keys:'스튜디오 즐겨찾기 분류 지역 야외'},
- {id:'gcal',cat:'detail',title:'내 구글 일정 · 일정 맞추기',
-  what:'내 구글 캘린더 일정을 여기에 불러와 겹쳐 보거나, 코스 플랜을 내 구글 캘린더로 한꺼번에 보내는 기능이에요.',
+ {id:'gcal',cat:'top',title:'내 구글 일정 · 일정 맞추기',
+  what:'내 구글 캘린더 일정을 여기에 불러와 겹쳐 보거나, 코스 플랜·개인 일정을 내 구글 캘린더로 보낼 수 있는 기능이에요.',
   feat:[
    ['내 구글 일정 불러오기','내 구글 캘린더 일정을 <b>이 기기 화면에만</b> 겹쳐 봐요. (서버 저장 X, 타인 비공개)'],
-   ['구글 캘린더에 넣기','코스 플랜과 개인 일정을 내 구글 캘린더에 전용 캘린더로 한꺼번에 넣어요.'],
-   ['일정 맞추기 (그룹 전용)','제목·장소는 숨기고 <b>\'일정 있음\' 날짜만</b> 1~7일 동안 팀원에게 잠깐 공유해요.']
+   ['구글 캘린더에 넣기','<b>한꺼번에 넣기</b>를 누르면 여기서 추가·수정·삭제한 플랜과 개인 일정이 내 구글 캘린더의 전용 캘린더(코스 플랜·개인 일정)에 똑같이 맞춰져요.'],
+   ['일정 맞추기 (그룹 전용)','내 개인 일정 내용과 다른 플랜을 <b>모두 가린 채</b> \'이 날 일정 있음\' 여부만 1~7일 동안 팀원에게 잠깐 보여 줘요. 사생활을 지키며 함께 촬영할 날짜를 잡을 때 유용해요.']
   ],
   how:[
-   '처음 연결 시 <b>\'확인되지 않은 앱\'</b> 화면이 나오면 왼쪽 아래 <b>고급 → 안전하지 않음으로 이동</b>을 누르세요.'
+   '여기서 일정을 고치거나 지웠다면 <b>한꺼번에 넣기</b>를 다시 눌러 구글 캘린더에도 최신 내용을 반영하세요.'
   ],keys:'구글 캘린더 일정 맞추기 동기화 개인정보'},
- {id:'backup',cat:'detail',title:'설정 · 정산 계좌 · 백업 · 탈퇴',
+ {id:'backup',cat:'top',title:'설정 · 정산 계좌 · 백업 · 탈퇴',
   what:'닉네임, 정산용 내 계좌, 달력 행사 필터, 그룹, 백업·복원, 탈퇴를 관리하는 설정 창이에요.',
   feat:[
    ['정산용 내 계좌 (기기 전용)','서버에 저장되지 않고 <b>이 기기에만</b> 보관돼요. 정산 문구·공유에만 선택해 넣어요.'],
