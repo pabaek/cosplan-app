@@ -1,6 +1,6 @@
 rules_version = '2';
-// 통합 앱 v2.0.2: 개인 공간(users/{uid}) 기본 + 공용 공간(groups/{gid}) 선택, 공유 사본(shares/{sid})은 둘 다 지원.
-// 누구나 구글 로그인으로 바로 가입 가능. 비상 시 appConfig/signup 문서에 closed: true를 넣으면 신규 가입만 즉시 잠금.
+// 통합 앱 v2.0.3: 개인 공간(users/{uid}) 기본 + 공용 공간(groups/{gid}) 선택, 공유 사본(shares/{sid})은 둘 다 지원.
+// 누구나 구글 로그인으로 바로 가입 가능하되, appConfig/signup 문서의 maxUsers(기본 100명) 상한과 closed 비상 스위치를 서버 규칙으로 강제함.
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() {
@@ -15,9 +15,17 @@ service cloud.firestore {
     function isJoined() {
       return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid));
     }
-    function signupOpen() {
-      return !exists(/databases/$(db)/documents/appConfig/signup)
-        || get(/databases/$(db)/documents/appConfig/signup).data.closed != true;
+    function isBeta() {
+      return exists(/databases/$(db)/documents/beta/$(meEmail()));
+    }
+    function cfgBefore() {
+      return get(/databases/$(db)/documents/appConfig/signup).data;
+    }
+    function cfgAfter() {
+      return getAfter(/databases/$(db)/documents/appConfig/signup).data;
+    }
+    function capOpen(c) {
+      return c.closed != true && (!(c.maxUsers is int) || c.count < c.maxUsers);
     }
     function isMember(gid) {
       return signedIn()
@@ -25,12 +33,30 @@ service cloud.firestore {
         && meEmail() in get(/databases/$(db)/documents/groups/$(gid)).data.members;
     }
 
-    // 비상 가입 스위치: 콘솔에서만 수정. closed == true 이면 신규 일반 가입만 차단 (기존 사용자·beta는 유지)
+    // 가입 상한(maxUsers)·현재 인원(count)·비상 스위치(closed):
+    // closed/maxUsers는 콘솔에서만 수정. count는 본인 users/{uid} 생성(+1)·탈퇴(-1) 배치에서만 정확히 ±1 변경 허용.
     match /appConfig/signup {
       allow get: if signedIn();
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+        && (
+          (
+            capOpen(resource.data)
+            && resource.data.count is int
+            && request.resource.data.count == resource.data.count + 1
+            && !exists(/databases/$(db)/documents/users/$(request.auth.uid))
+            && existsAfter(/databases/$(db)/documents/users/$(request.auth.uid))
+          )
+          || (
+            resource.data.count is int && resource.data.count > 0
+            && request.resource.data.count == resource.data.count - 1
+            && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+            && !existsAfter(/databases/$(db)/documents/users/$(request.auth.uid))
+          )
+        );
     }
 
-    // 비상 잠금 시 예외 허용 명단: 콘솔에서만 추가. 문서 ID = 이메일
+    // 비상 잠금·상한 예외 허용 명단: 콘솔에서만 추가. 문서 ID = 이메일
     match /beta/{email} {
       allow get: if signedIn() && meEmail() == email;
     }
@@ -39,7 +65,15 @@ service cloud.firestore {
     match /users/{uid} {
       allow get, update, delete: if isMe(uid);
       allow create: if isMe(uid) && signedIn()
-        && (signupOpen() || exists(/databases/$(db)/documents/beta/$(meEmail())));
+        && (
+          isBeta()
+          || (
+            exists(/databases/$(db)/documents/appConfig/signup)
+            && capOpen(cfgBefore())
+            && cfgBefore().count is int
+            && cfgAfter().count == cfgBefore().count + 1
+          )
+        );
 
       match /{col}/{id} {
         allow read, delete: if isMe(uid) && col in ['plans', 'items', 'personal', 'myEvents'];

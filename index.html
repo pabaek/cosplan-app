@@ -596,6 +596,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
 <dialog id="gcDlg" aria-labelledby="gcT">
  <div class="dh"><h2 id="gcT">내 구글 일정</h2><button type="button" class="ghost" data-close="gcDlg">닫기</button></div>
  <div class="db"><p><b>나한테만 보여요.</b> 이 기기 화면에만 띄워요.</p>
+  <p class="hint">구글 캘린더 연결 시 '확인되지 않은 앱' 화면이 나오면 <b>고급 → 이동</b>을 눌러 진행해 주세요.</p>
   <p id="gcState" style="color:var(--mute)"></p>
   <div id="gcOn" hidden><div class="gcl"><label><input type="checkbox" id="gcShow">달력에 보이기</label></div><h3 style="font-size:17px;margin:8px 0 2px">가져올 캘린더</h3><div class="gcl" id="gcCals"></div></div>
    <div class="bzb" id="bzBox" hidden><h3 style="font-size:17px">일정 맞추기</h3><p id="bzState"></p>
@@ -1384,7 +1385,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.0.2';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.0.3';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -2208,17 +2209,22 @@ function localDb(){const KEY='cosplan_demo2';let S;try{S=JSON.parse(localStorage
  return{collection:c=>({doc:(id=Math.random().toString(36).slice(2)+Date.now().toString(36))=>doc(c,id),onSnapshot(_,f){const l={c,f,on:true};L.push(l);setTimeout(()=>l.on&&f(snap(c)));return()=>{l.on=false}}}),doc:p=>doc(...p.split('/')),
   batch(){const ops=[];return{set:(r,v)=>ops.push(()=>r.set(v)),delete:r=>ops.push(()=>r.delete()),commit:async()=>{for(const f of ops)await f()}}},me:()=>copy(S.me?.me||{}),meRef:{update:async v=>{if(!S.me?.me)S.me={me:{}};set(S.me.me,v);put('me')},onSnapshot(f){const g=()=>f({exists:true,data:()=>copy(S.me?.me||{})}),l={c:'me',f:g,on:true};L.push(l);setTimeout(()=>l.on&&g());return()=>{l.on=false}}}}}
 
-/* 로그인 → 내 문서 확인 (신규 가입은 기본 개방, 비상 스위치 appConfig/signup.closed===true 일 때만 beta 명단 확인) */
+/* 로그인 → 내 문서 확인 (기본 개방 + maxUsers 100명 상한·closed 비상 스위치, beta 명단은 예외 허용) */
 async function enter(u){try{const ref=fs.doc('users/'+u.uid);let s=await ref.get();
   if(!s.exists){
-   const cfg=await fs.doc('appConfig/signup').get().catch(()=>null);
+   const cfgRef=fs.doc('appConfig/signup');
+   const[cfg,b]=await Promise.all([cfgRef.get().catch(()=>null),fs.doc('beta/'+u.email).get().catch(()=>null)]);
    if(auth.currentUser?.uid!==u.uid)return;
-   if(cfg?.exists&&cfg.data()?.closed===true){
-    const b=await fs.doc('beta/'+u.email).get().catch(()=>null);
-    if(auth.currentUser?.uid!==u.uid)return;
-    if(!b?.exists)return gate(`지금은 신규 가입을 잠시 닫아 두었어요. 초대가 필요하면 운영자에게 이 이메일을 알려 주세요: ${u.email}`,'beta');
+   const c=cfg?.exists?cfg.data():null,isB=!!b?.exists;
+   if(!isB){
+    if(c?.closed===true)return gate(`지금은 신규 가입을 잠시 닫아 두었어요. 초대가 필요하면 운영자에게 이 이메일을 알려 주세요: ${u.email}`,'beta');
+    if(c&&typeof c.maxUsers==='number'&&(c.count||0)>=c.maxUsers)return gate(`지금은 선착순 ${c.maxUsers}명 마감으로 신규 가입이 닫혀 있어요. 운영자에게 문의해 주세요: ${u.email}`,'beta');
+    if(!c||typeof c.count!=='number')return gate('가입 설정을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.','retry');
+    const w=fs.batch();w.set(ref,{nickname:'',hideEvents:[],created:Date.now()});w.update(cfgRef,{count:FV().increment(1)});await w.commit();
+   }else{
+    await ref.set({nickname:'',hideEvents:[],created:Date.now()});
    }
-   await ref.set({nickname:'',hideEvents:[],created:Date.now()});s=await ref.get()}
+   s=await ref.get()}
   if(auth.currentUser?.uid!==u.uid)return;
   userRef=ref;applyMe(s.data());psSub();
   let saved='';try{saved=localStorage.getItem('cosapp_space')||''}catch{}
@@ -2313,7 +2319,11 @@ $('#byeBtn').onclick=async()=>{const u=auth?.currentUser;if(!u||!db)return;const
   if(!S.length){const ps=await D.collection('plans').get({source:'server'}).catch(()=>({docs:[]}));ps.docs.forEach(d=>{const sid=d.data()?.share?.id;if(sid)S.push(sid)})}
   for(const id of S)await dropShare(id);
   for(const c of Object.keys(COLS)){const s=await D.collection(c).get({source:'server'});for(let k=0;k<s.docs.length;k+=400){const w=fs.batch();s.docs.slice(k,k+400).forEach(d=>w.delete(d.ref));await w.commit()}}
-  await ref.delete();await u.delete();setMyBank('');await wipeLocal()}
+  const cfgRef=fs.doc('appConfig/signup'),cfg=await cfgRef.get().catch(()=>null);
+  if(cfg?.exists&&typeof cfg.data()?.count==='number'&&cfg.data().count>0){
+   try{const w=fs.batch();w.delete(ref);w.update(cfgRef,{count:FV().increment(-1)});await w.commit()}catch{await ref.delete()}
+  }else await ref.delete();
+  await u.delete();setMyBank('');await wipeLocal()}
  catch(er){console.error(er);gate('다 지우지 못했어요. 다시 시도를 누르고 설정에서 한 번 더 탈퇴해 주세요.','retry')}};
 
 /* ---------- 백업 (개인 공간: cosplan-solo · 공용 공간: cosplan v2 완전 복원·이관 지원) ---------- */
