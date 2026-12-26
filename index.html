@@ -56,7 +56,8 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5
 #gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}
 #gate h1{font-size:40px;color:var(--pink);margin-bottom:12px}#gate p{color:var(--mute);margin:8px 0 18px;line-height:1.7}
 #gate .go{min-height:52px;padding:0 28px;font-size:17px}
-#grpDlg,#setDlg,#cardDlg,#verDlg{width:min(520px,calc(100vw - 16px))}.mlist{display:grid;gap:6px}.mlist .tl b{font-weight:500}
+#grpDlg,#setDlg,#cardDlg,#verDlg,#helpDlg{width:min(580px,calc(100vw - 16px))}.mlist{display:grid;gap:6px}.mlist .tl b{font-weight:500}
+.hlp-top{display:flex;gap:8px;align-items:center}.hlp-top input{flex:1;min-height:40px}.hlp{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px}.hlp>summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;font-size:15px;list-style:none}.hlp>summary::-webkit-details-marker{display:none}.hlp>summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);rotate:45deg;transition:rotate .15s}.hlp[open]>summary::after{rotate:-135deg}.hlp>div{padding:2px 0 12px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:14px;line-height:1.65;color:var(--ink)}.hlp ul{margin:0;padding-inline-start:18px;display:grid;gap:5px}.hlp b{color:var(--pink)}.hlp .hb{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}
 .no-share [data-refv=link],.no-share #cd_link,.no-calendar #gcBtn{display:none!important}
 .clash{margin-inline-start:auto;flex:none;font-size:11px;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:6px;padding:0 5px}@media(max-width:700px){.clash{font-size:10px;padding:0 2px}}
 #s_splitB{flex:none;white-space:nowrap}#s_splitB.on{background:var(--lavbg);color:var(--lav);border-color:transparent;font-weight:700}
@@ -108,9 +109,9 @@ header h1{font-size:26px}
 nav button{padding:0 13px}
 }
 </style>
-<div id="gate"><div style="width:min(420px,100%)"><h1>코스 플랜</h1><p id="gateMsg">구글 계정으로 로그인해 주세요.</p><button type="button" class="go" id="loginBtn">Google로 로그인</button><button type="button" class="ghost" id="gateRetry" hidden>다시 시도</button><button type="button" class="ghost" id="gateOut" hidden>다른 계정으로 로그인</button><p class="hint" style="margin-top:14px"><a href="privacy.html">개인정보처리방침</a></p></div></div>
+<div id="gate"><div style="width:min(420px,100%)"><h1>코스 플랜</h1><p id="gateMsg">구글 계정으로 로그인해 주세요.</p><button type="button" class="go" id="loginBtn">Google로 로그인</button><button type="button" class="ghost" id="gateRetry" hidden>다시 시도</button><button type="button" class="ghost" id="gateOut" hidden>다른 계정으로 로그인</button><p class="hint" style="margin-top:14px"><button type="button" class="tlink" data-helpopen style="font-size:13px">사용법·도움말</button> · <a href="privacy.html">개인정보처리방침</a></p></div></div>
 <header><div class="wrap">
- <div class="acct" id="acct"><select id="spaceSel" aria-label="공간 전환" hidden style="width:auto;min-height:32px;padding:2px 8px;font-size:13px"></select><button type="button" id="grpBtn" hidden>공용 공간 설정</button><span id="meMail"></span><button type="button" id="setBtn">설정·백업</button><button type="button" id="appBtn" hidden>앱으로 설치</button><button type="button" data-colopen id="colBtn">내 색 바꾸기</button><button type="button" id="gcBtn">내 구글 일정</button><button type="button" id="stBtn">스튜디오 목록</button><button type="button" id="outBtn">로그아웃</button><span class="ver" id="ver"></span></div>
+ <div class="acct" id="acct"><select id="spaceSel" aria-label="플랜 전환" hidden style="width:auto;min-height:32px;padding:2px 8px;font-size:13px"></select><button type="button" id="grpBtn" hidden>그룹 설정</button><span id="meMail"></span><button type="button" id="helpBtn" data-helpopen>도움말</button><button type="button" id="setBtn">설정·백업</button><button type="button" id="appBtn" hidden>앱으로 설치</button><button type="button" data-colopen id="colBtn">내 색 바꾸기</button><button type="button" id="gcBtn">내 구글 일정</button><button type="button" id="stBtn">스튜디오 목록</button><button type="button" id="outBtn">로그아웃</button><span class="ver" id="ver"></span></div>
  <div class="top"><h1 id="gTitle">코스 플랜</h1><button type="button" id="moreBtn" aria-expanded="false" aria-controls="acct" aria-label="설정·백업·로그아웃">⋯</button></div>
  <div class="figs" id="figs"></div>
  <nav role="tablist">
@@ -610,11 +611,11 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
 <dialog id="shDlg" aria-labelledby="shT"><div class="dh"><h2 id="shT">링크 공유</h2><button type="button" class="ghost" data-close="shDlg">닫기</button></div><div class="db" id="shB"></div></dialog>
 <dialog id="colDlg" aria-labelledby="coT"><div class="dh"><h2 id="coT">색 바꾸기</h2><button type="button" class="ghost" data-close="colDlg">닫기</button></div><div class="db" id="colB"></div></dialog>
 <dialog id="grpDlg" aria-labelledby="gdT">
- <div class="dh"><h2 id="gdT">공용 공간 설정</h2><button type="button" class="ghost" data-close="grpDlg">닫기</button></div>
+ <div class="dh"><h2 id="gdT">그룹 설정</h2><button type="button" class="ghost" data-close="grpDlg">닫기</button></div>
  <div class="db">
-  <label>공용 공간 이름 (페이지 제목)<input id="g_name" maxlength="30" placeholder="예: 트윈 · 팀코 공용 공간"></label>
+  <label>그룹 이름 (페이지 제목)<input id="g_name" maxlength="30" placeholder="예: 트윈 · 팀코 그룹"></label>
   <fieldset><legend>비용 · 결제 주체</legend>
-   <label class="inline"><input type="checkbox" id="g_poolMode"><span>결제 주체·공동 통장 사용 <small style="color:var(--mute)">(끄면 1인용처럼 단순 금액·N빵만 표시)</small></span></label>
+   <label class="inline"><input type="checkbox" id="g_poolMode"><span>결제 주체·공동 통장 사용 <small style="color:var(--mute)">(끄면 혼자 쓰기처럼 단순 금액·N빵만 표시)</small></span></label>
    <div id="g_payersW"><div class="grid2" id="g_payers"></div><div class="row" style="margin-top:8px"><button type="button" class="ghost mini" id="g_addPayer">+ 참여자 추가</button></div></div>
   </fieldset>
   <div style="text-align:end"><button type="button" class="go" id="g_save">설정 저장</button></div>
@@ -626,8 +627,8 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
   </fieldset>
   <fieldset><legend>멤버</legend><div class="mlist" id="g_members"></div>
    <form class="row" id="g_inv" autocomplete="off"><input id="g_mail" type="email" placeholder="초대할 구글 이메일" style="flex:1 1 14em"><button class="go" type="submit">초대</button></form>
-   <p class="hint">초대한 사람이 같은 주소에서 그 구글 계정으로 로그인하면 공간 전환 목록에 바로 나타나요.</p></fieldset>
-  <div class="row" style="justify-content:space-between"><button type="button" class="ghost mini" id="g_new">+ 새 공용 공간 만들기</button><button type="button" class="danger mini" id="g_leave">이 공간에서 나가기</button></div>
+   <p class="hint">초대한 사람이 같은 주소에서 그 구글 계정으로 로그인하면 상단 전환 목록에 바로 나타나요.</p></fieldset>
+  <div class="row" style="justify-content:space-between"><button type="button" class="ghost mini" id="g_new">+ 새 그룹 만들기</button><button type="button" class="danger mini" id="g_leave">이 그룹에서 나가기</button></div>
  </div>
 </dialog>
 <dialog id="setDlg" aria-labelledby="stT">
@@ -637,15 +638,16 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
   <fieldset><legend>정산용 내 계좌 (이 기기에만 저장)</legend>
    <div class="row"><input id="st_bank" maxlength="60" placeholder="예: 카카오뱅크 3333-00-0000000 홍길동" aria-label="정산용 내 계좌" style="flex:1 1 14em"><button type="button" class="go" id="stBankSave">저장</button><button type="button" class="ghost" id="stBankDel" hidden>지우기</button></div>
    <p class="hint">서버에는 저장되지 않아요. 나눠 내기 정산 문구나 촬영 안내 공유에만 필요할 때 들어가요.</p></fieldset>
-  <fieldset id="st_grpW"><legend>공용 공간</legend>
+  <fieldset id="st_grpW"><legend>함께 쓰는 플랜 (그룹)</legend>
+   <p class="hint">기본은 나 혼자 쓰는 <b>내 플랜</b>이에요. 연인·트윈·팀코와 일정·비용을 같이 관리할 때만 그룹을 만들거나 초대받아 전환해 쓰세요.</p>
    <div class="mlist" id="st_spaces"></div>
-   <form id="stNewGrp" class="row" autocomplete="off"><input id="st_gname" maxlength="30" placeholder="새 공용 공간 이름" aria-label="새 공용 공간 이름" style="flex:1 1 12em"><button type="submit" class="ghost">+ 만들기</button></form>
-   <p class="hint" id="st_invHint">트윈·팀코와 함께 쓰려면 공용 공간을 만들거나, 상대에게 내 이메일을 알려 초대받으세요.</p></fieldset>
+   <form id="stNewGrp" class="row" autocomplete="off"><input id="st_gname" maxlength="30" placeholder="새 그룹 이름 (예: 트윈 · 팀코)" aria-label="새 그룹 이름" style="flex:1 1 12em"><button type="submit" class="ghost">+ 만들기</button></form>
+   <p class="hint" id="st_invHint">초대를 받으려면 상대에게 내 구글 이메일을 알려 주세요.</p></fieldset>
   <fieldset><legend>달력에 보일 행사</legend><div class="opts" id="st_ev"></div><p class="hint">꺼도 플랜을 넣은 행사와 직접 추가한 행사는 계속 보여요.</p></fieldset>
   <fieldset><legend>백업</legend><p class="hint" id="bkScopeHint"></p><div class="row"><button type="button" class="ghost" id="expBtn">백업 받기</button><button type="button" class="ghost" id="impBtn">백업 불러오기</button><input type="file" id="impFile" accept="application/json,.json" hidden></div>
    <div id="impAsk" hidden><p id="impMsg" style="margin:0 0 8px"></p><div class="row"><button type="button" class="ghost" id="impNo">취소</button><button type="button" class="go" id="impYes">불러오기</button></div></div>
    <p class="hint">레퍼런스 원본 이미지는 드라이브에 있어서 백업 파일에는 작은 미리보기만 들어가요. 공유 링크는 들어가지 않아요.</p></fieldset>
-  <fieldset id="st_byeW"><legend>탈퇴</legend><p class="hint">내 개인 공간의 플랜·준비물·비용·일정·공유한 사본이 모두 지워지고 되돌릴 수 없어요. 드라이브에 올린 이미지는 그대로 남아요. 필요하면 백업을 먼저 받아 주세요.</p>
+  <fieldset id="st_byeW"><legend>탈퇴</legend><p class="hint">내 플랜(혼자)의 플랜·준비물·비용·일정·공유한 사본이 모두 지워지고 되돌릴 수 없어요. 드라이브에 올린 이미지는 그대로 남아요. 필요하면 백업을 먼저 받아 주세요.</p>
    <div class="row"><input id="st_bye" aria-label="확인 문구" placeholder="'탈퇴'라고 적어 주세요" style="flex:1 1 11em"><button type="button" class="danger" id="byeBtn" disabled>모두 지우고 탈퇴</button></div></fieldset>
  </div>
 </dialog>
@@ -671,6 +673,65 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
 <dialog id="verDlg" aria-labelledby="vdT">
  <div class="dh"><h2 id="vdT">새 버전 업데이트가 필요해요</h2></div>
  <div class="db"><p id="vdMsg"></p><p class="hint">안 바뀌면 폰은 앱을 완전히 닫고 다시 열기 / PC는 새로고침해 주세요.</p><div class="row" style="justify-content:flex-end"><button type="button" class="go" id="vdGo">지금 업데이트</button></div></div>
+</dialog>
+<dialog id="helpDlg" aria-labelledby="hlpT">
+ <div class="dh"><div><h2 id="hlpT">코스 플랜 도움말</h2><span class="w">모르는 기능을 검색하거나 항목을 눌러 펼쳐 보세요</span></div><button type="button" class="ghost" data-close="helpDlg">닫기</button></div>
+ <div class="db">
+  <div class="hlp-top"><input id="hlpQ" type="search" placeholder="기능 검색 (예: N빵, 계좌, 그룹, 픽, 캘린더, 백업)" aria-label="도움말 검색"><button type="button" class="ghost mini" id="hlpAll">모두 펼치기</button></div>
+  <div id="hlpList" style="display:grid;gap:8px">
+   <details class="hlp" open><summary>1. 처음 시작 · 혼자 쓰기 vs 함께 쓰기 (그룹)</summary><div>
+    <ul>
+     <li><b>내 플랜 (혼자)</b>: 로그인하면 기본으로 열리는 나만의 플랜·비용 공간이에요. 다른 사람에게 보이지 않아요.</li>
+     <li><b>함께 쓰는 플랜 (그룹)</b>: 연인·트윈·팀코와 일정·비용·공동 통장(모임통장)·스튜디오 목록을 같이 관리하고 싶을 때 써요.</li>
+     <li><b>그룹 만들기·전환</b>: 상단 <b>설정·백업</b> → <b>함께 쓰는 플랜 (그룹)</b>에서 새 그룹을 만들거나, 상대에게 내 구글 이메일을 알려 초대받으면 상단에 전환 메뉴가 생겨요.</li>
+     <li><b>앱처럼 설치</b>: 폰에서는 ⋯ 메뉴의 <b>앱으로 설치</b>(아이폰은 공유 → 홈 화면에 추가)로 홈 화면에 두고 앱처럼 열 수 있어요.</li>
+    </ul>
+   </div></details>
+   <details class="hlp"><summary>2. 달력 · 플랜 추가 · 한꺼번에 수정</summary><div>
+    <ul>
+     <li><b>플랜 추가</b>: 달력 날짜 빈 곳, 각 달의 <b>날짜 미정 + 추가</b>, 맨 위 <b>언제 할지 미정</b>, 행사 이름을 눌러 바로 추가해요.</li>
+     <li><b>드래그 이동</b>: 플랜 카드를 끌어 다른 날짜·날짜 미정·언제 할지 미정으로 옮겨요. (폰은 길게 누른 뒤 끌기, ◀ ▶ 버튼 위에 잠깐 올리면 달이 넘어가요)</li>
+     <li><b>카드 색 의미</b>: 보라(위시 · 아직 구매 없음) · 분홍(준비 중) · 민트(준비 완료) · 회색(촬영 끝) · 주황 <b>?</b>(날짜는 있는데 종류나 스튜디오 미정).</li>
+     <li><b>전체 플랜 · 한꺼번에 수정</b>: 달력 위 <b>전체 플랜</b>을 펼치면 일정별 목록이 나오고, <b>한꺼번에 수정</b>에서 여러 플랜의 날짜·금액·상태를 표로 빠르게 입력할 수 있어요.</li>
+     <li><b>폐기함</b>: 플랜을 폐기해도 비용 기록은 남아요. 비용에서도 빼려면 달력 맨 아래 <b>폐기함</b>에서 완전 삭제하세요.</li>
+    </ul>
+   </div></details>
+   <details class="hlp"><summary>3. 준비물 · 중고 판매 · 비용 · N빵 · 내 계좌</summary><div>
+    <ul>
+     <li><b>상태 버튼 순환</b>: <b>미주문 → 배송 중 → 도착</b> 순으로 눌려요. 금액을 적으면 자동으로 배송 중으로 바뀌고, 도착 예정일이 촬영보다 늦으면 경고가 떠요.</li>
+     <li><b>₩ 판매</b>: 도착 전에도 미리 판매 표시를 켤 수 있어요. <b>판매·회수</b> 탭에서 판매가·예약·돈 받음·보냄을 관리해요.</li>
+     <li><b>스튜비 N빵 (나눠 내기)</b>: 플랜 카드 비용 옆 <b>N빵</b> 버튼을 켜면 총액·인원·낸 사람·입금 체크를 관리할 수 있고, 내 총비용에는 <b>내 몫만 합산</b>돼요.</li>
+     <li><b>정산용 내 계좌</b>: <b>설정·백업</b>에 넣어 두면 서버에는 저장되지 않고 <b>이 기기에만</b> 보관돼요. 정산 문구 복사나 촬영 안내 공유에만 필요할 때 넣을 수 있어요.</li>
+     <li><b>그룹 공동 통장</b>: 그룹에서는 <b>그룹 설정</b>에서 결제 주체·공동 통장(모임통장) 모드를 켜고 끌 수 있어요. 켜면 누가 얼마 냈는지와 공동 통장 환원 건수까지 자동 계산돼요.</li>
+    </ul>
+   </div></details>
+   <details class="hlp"><summary>4. 레퍼런스 · 사진사 약속 · 촬영 안내 공유</summary><div>
+    <ul>
+     <li><b>레퍼런스 사진</b>: 내 Google Drive의 <b>코스 플랜 레퍼런스</b> 폴더에 <b>비공개</b>로 저장돼요. 끌어서 순서·분류를 바꾸고 <b>★ 픽</b>, 챙겨갈 포인트, <b>촬영용으로 보기</b>, <b>PDF로 저장</b>을 쓸 수 있어요.</li>
+     <li><b>사진사 약속</b>: 플랜 카드에서 시간·이름·연락처(X 아이디·오픈카톡)·만날 곳을 적어 두면 날짜 창과 촬영용 화면에 시간순으로 모여요. (PDF에는 연락처를 넣지 않아요)</li>
+     <li><b>촬영 안내 공유</b>: 플랜 카드 맨 아래 <b>촬영 안내 공유</b>로 카톡·DM용 안내 문구를 복사하거나 공유 링크를 만들어요. 주소·예약 안내·N빵 정산·계좌·내 메모 포함 여부를 각각 고를 수 있어요(메모는 기본 꺼짐).</li>
+     <li><b>게스트 링크 공유</b>: 로그인 없는 사진사·트윈도 링크로 볼 수 있어요. <b>더할 수 있게</b>를 켜면 게스트가 회색 픽·한마디·사진을 추가할 수 있고, 다 쓰면 끄면 즉시 막혀요.</li>
+    </ul>
+   </div></details>
+   <details class="hlp"><summary>5. 스튜디오 목록 · 내 구글 일정</summary><div>
+    <ul>
+     <li><b>스튜디오 선택창</b>: 플랜에서 스튜디오를 고르면 주소·홈페이지가 자동으로 채워져요. 지역·묶기·보기 방식(카드/이름만/자세히), <b>★ 자주 가는 곳</b>, 분위기 분류를 자유롭게 설정할 수 있어요.</li>
+     <li><b>내 구글 일정</b>: 내 구글 캘린더를 <b>내 화면에만</b> 겹쳐 보거나(서버 저장 X), 플랜·개인 일정을 내 구글 캘린더로 한꺼번에 넣을 수 있어요.</li>
+     <li><b>일정 맞추기 (그룹 전용)</b>: 그룹에서는 <b>내 구글 일정</b> 안에서 제목·장소 없이 <b>'일정 있음' 날짜만</b> 1·3·7일 동안 상대에게 한시 공개할 수 있어요.</li>
+    </ul>
+    <div class="hb">구글 캘린더 최초 연결 시 '확인되지 않은 앱' 경고 화면이 나오면 <b>고급 → 안전하지 않음으로 이동</b>을 눌러 진행해 주세요.</div>
+   </div></details>
+   <details class="hlp"><summary>6. 백업 · 보안 · 자주 묻는 질문</summary><div>
+    <ul>
+     <li><b>백업과 복원</b>: <b>설정·백업</b>에서 현재 열려 있는 플랜(혼자 또는 그룹)의 JSON 백업을 받고 복원할 수 있어요.</li>
+     <li><b>개인정보 보호</b>: 내 플랜·비용·개인 일정·계좌번호는 다른 사람에게 보이지 않아요. 내가 공유를 켠 플랜의 선택한 항목만 링크로 보여요.</li>
+     <li><b>개인 일정</b>: 달력 날짜 창에서 넣는 개인 일정은 그룹을 보고 있을 때도 <b>항상 나한테만</b> 보여요. 촬영과 겹치면 <b>겹침</b> 표시가 떠요.</li>
+     <li><b>업데이트가 안 보일 때</b>: 화면 아래 <b>[지금 업데이트]</b>를 누르거나, 폰은 앱을 완전히 닫고 다시 열기 / PC는 새로고침해 주세요.</li>
+    </ul>
+   </div></details>
+  </div>
+  <p class="hint" id="hlpEmpty" hidden style="text-align:center;padding:12px 0">일치하는 도움말이 없어요. 다른 단어로 찾아보세요.</p>
+ </div>
 </dialog>
 <div id="exitAsk" role="alertdialog" aria-labelledby="exT" hidden><div><div><h2 id="exT">앱을 종료할까요?</h2><p id="exMsg"></p></div><div class="row"><button type="button" class="ghost" id="exNo">계속 쓰기</button><button type="button" class="go" id="exGo">종료</button></div></div></div>
 <div id="verBar" role="status" hidden><p><b id="verMsg">새 버전이 나왔어요</b><small>안 바뀌면 폰은 앱을 완전히 닫고 다시 열기 / PC는 새로고침</small></p><button type="button" class="go mini" id="verGo">지금 업데이트</button><button type="button" class="ghost mini" id="verNo">닫기</button></div>
@@ -1385,7 +1446,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.0.3';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.1.0';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -1657,7 +1718,7 @@ let shPid='';
 function drawShare(){const p=plans.get(shPid);if(!p)return;const h=p.share||{},isC=h.mode==='card',c={addr:true,text:true,cost:true,bank:!!myBank(),memo:false,...(h.card||{})};
  $('#shB').innerHTML=`<section class="shr"><h3>게스트 링크</h3><p>로그인하지 않은 사람도 이 플랜을 볼 수 있어요. 기본은 레퍼런스만 보이고, 아래에서 촬영 안내를 함께 보일지 고를 수 있어요.</p>
   <label><input type="checkbox" data-shon${h.on?' checked':''}>공유 켜기</label>${h.on?`<label><input type="checkbox" data-shcard${isC?' checked':''}>촬영 안내 카드 함께 보이기 <small>(예약 안내·정산)</small></label>${isC?`<div class="shopt"><label><input type="checkbox" data-shopt="addr"${c.addr?' checked':''}>주소·지도</label><label><input type="checkbox" data-shopt="text"${c.text?' checked':''}>예약·안내사항</label><label><input type="checkbox" data-shopt="cost"${c.cost?' checked':''}>스튜비 정산</label>${c.cost&&(myBank()||p.booking?.split?.otherBank)?`<label><input type="checkbox" data-shopt="bank"${c.bank?' checked':''}>계좌번호 포함</label>`:''}<label><input type="checkbox" data-shopt="memo"${c.memo?' checked':''}>내 메모 포함</label></div>`:''}
-  <label><input type="checkbox" data-shadd${h.add?' checked':''}>게스트가 픽·한마디·사진을 더할 수 있게</label><p>더한 것은 회색으로 보이고, 원본은 바뀌지 않아요. 링크를 가진 사람은 누구나 볼 수 있으니 다 쓰면 꺼 주세요.</p><button type="button" class="go" data-shcopy="g">${isC?'촬영 안내 링크 복사':'게스트 링크 복사'}</button>`:''}</section>${isGrp()?`<section class="shr"><h3>우리끼리 링크</h3><p>로그인한 공용 공간 멤버만 열 수 있어요.</p><button type="button" class="ghost" data-shcopy="m">멤버용 링크 복사</button></section>`:''}`}
+  <label><input type="checkbox" data-shadd${h.add?' checked':''}>게스트가 픽·한마디·사진을 더할 수 있게</label><p>더한 것은 회색으로 보이고, 원본은 바뀌지 않아요. 링크를 가진 사람은 누구나 볼 수 있으니 다 쓰면 꺼 주세요.</p><button type="button" class="go" data-shcopy="g">${isC?'촬영 안내 링크 복사':'게스트 링크 복사'}</button>`:''}</section>${isGrp()?`<section class="shr"><h3>우리끼리 링크</h3><p>로그인한 그룹 멤버만 열 수 있어요.</p><button type="button" class="ghost" data-shcopy="m">멤버용 링크 복사</button></section>`:''}`}
 function openShareDlg(id){shPid=id;drawShare();$('#shDlg').showModal()}
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x&31]).join('');
 $('#shB').addEventListener('change',async e=>{const p=plans.get(shPid),t=e.target;if(!db||!p)return;const h={id:p.share?.id||rnd(24),on:!!p.share?.on,add:!!p.share?.add,mode:p.share?.mode==='card'?'card':'ref',card:{addr:true,text:true,cost:true,bank:!!myBank(),memo:false,...(p.share?.card||{})}};if('shon'in t.dataset)h.on=t.checked;else if('shadd'in t.dataset)h.add=t.checked;else if('shcard'in t.dataset)h.mode=t.checked?'card':'ref';else if(t.dataset.shopt)h.card[t.dataset.shopt]=t.checked;else return;
@@ -1776,7 +1837,7 @@ const FV=()=>firebase.firestore.FieldValue;
 const relay=()=>isGrp()&&grp?.refRelay?.url&&grp?.refRelay?.key?grp.refRelay:null;
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 async function relayCall(body,R=relay()){const r=await fetch(R.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:R.key})});
- const j=await r.json().catch(()=>({error:'응답 오류'}));if(j.error){const e=new Error(j.error==='key'?'레퍼런스 저장소 KEY가 맞지 않아요 (공용 공간 설정 확인)':'레퍼런스 저장소 오류: '+j.error);throw e}return j}
+ const j=await r.json().catch(()=>({error:'응답 오류'}));if(j.error){const e=new Error(j.error==='key'?'레퍼런스 저장소 KEY가 맞지 않아요 (그룹 설정 확인)':'레퍼런스 저장소 오류: '+j.error);throw e}return j}
 async function relayUpload(blob,name,pid){const p=getP(pid);return (await relayCall({action:'upload',planId:pid,planName:(p?.work?p.work+' - ':'')+(p?.title||'플랜'),name,mime:blob.type||'image/jpeg',data:await b64(blob),by:me?.email||''})).id}
 async function addRef(pid,blob,name){if(refsOf(getP(pid)).length>=MAXREF)throw Object.assign(new Error('full'),{full:1});
  if(relay()){const id=await relayUpload(blob,name,pid);await setRefs(pid,R=>[...R,{id,by:me?.email||'',t:Date.now()}]);return id}
@@ -2050,7 +2111,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copybank]'
 /* ---------- 통합 공간(개인·공용) · 색 · 로그인 · 설정 · 백업 · 탈퇴 ---------- */
 const gate=(msg,mode)=>{$('#gate').hidden=false;$('#gateMsg').textContent=msg;$('#loginBtn').hidden=mode!=='login';$('#gateRetry').hidden=mode!=='retry';$('#gateOut').hidden=!['beta','retry'].includes(mode)};
 for(const k of ['share','calendar'])if(demo||!ON[k])document.body.classList.add('no-'+k);
-const DLGS=['psDlg','meDlg','planDlg','itemDlg','addDlg','dayDlg','evDlg','gcDlg','wpDlg','stuDlg','seDlg','blDlg','txtDlg','refDlg','colDlg','shDlg','setDlg','grpDlg','cardDlg','lb'];
+const DLGS=['psDlg','meDlg','planDlg','itemDlg','addDlg','dayDlg','evDlg','gcDlg','wpDlg','stuDlg','seDlg','blDlg','txtDlg','refDlg','colDlg','shDlg','setDlg','grpDlg','cardDlg','helpDlg','lb'];
 function stopSpace(keepPersonal){
  clearTimeout(bzT);BZ.clear();unsubs.forEach(u=>u());unsubs=[];
  clearTimeout(saveT);saveT=null;clearTimeout(shT);for(const t of iTimers.values())clearTimeout(t);iTimers.clear();
@@ -2121,14 +2182,14 @@ document.addEventListener('click',e=>{
 
 function syncHeader(){
  syncRoles();applyCol();
- const t=isGrp()?(grp.name||'공용 공간'):(U.nickname?U.nickname+'의 코스 플랜':'코스 플랜');
+ const t=isGrp()?(grp.name||'함께 쓰는 플랜'):(U.nickname?U.nickname+'의 코스 플랜':'코스 플랜');
  document.title=t;$('#gTitle').textContent=t;
  $('#grpBtn').hidden=!isGrp();
  $('#colBtn').textContent=isGrp()?'색 바꾸기':'내 색 바꾸기';
- $('#meSub').textContent=isGrp()?'공용 공간 멤버 모두에게 보여요':'내 달력에만 보여요';
+ $('#meSub').textContent=isGrp()?'그룹 멤버 모두에게 보여요':'내 달력에만 보여요';
  const sel=$('#spaceSel');
  sel.hidden=demo||!groups.size;
- sel.innerHTML='<option value="">내 공간 (개인)</option>'+[...groups.values()].sort((a,b)=>(a.created||0)-(b.created||0)).map(g=>`<option value="${esc(g.id)}"${isGrp()&&g.id===gid?' selected':''}>공용 · ${esc(g.name||'공용 공간')}</option>`).join('');
+ sel.innerHTML='<option value="">내 플랜 (혼자)</option>'+[...groups.values()].sort((a,b)=>(a.created||0)-(b.created||0)).map(g=>`<option value="${esc(g.id)}"${isGrp()&&g.id===gid?' selected':''}>함께 · ${esc(g.name||'그룹')}</option>`).join('');
  sel.value=isGrp()?gid:'';
  if($('#setDlg').open)renderSetSpaces();
  if($('#grpDlg').open&&isGrp())renderGrpDlg();
@@ -2184,7 +2245,7 @@ function watchGroups(){
   const hg=rHash()?.g;
   if(hg&&groups.has(hg)&&(!isGrp()||gid!==hg)){openGroup(hg);return}
   if(isGrp()){
-   if(!groups.has(gid)){toast('공용 공간에서 나와 내 공간으로 돌아왔어요');openPersonal();return}
+   if(!groups.has(gid)){toast('그룹에서 나와 내 플랜으로 돌아왔어요');openPersonal();return}
    grp=groups.get(gid);syncHeader();render();shareSync();return}
   syncHeader();
   if(!db){
@@ -2196,9 +2257,9 @@ function watchGroups(){
 async function createGroup(name){
  const nick=U.nickname||me.email.split('@')[0]||'멤버 1';
  const ref=fs.collection('groups').doc();
- const doc={name:name||'공용 공간',owner:me.email,members:[me.email],poolMode:true,payers:{pool:'공동',m1:nick,m2:'멤버 2'},payerOrder:['pool','m1','m2'],colors:{pool:'mint',m1:'rose',m2:'lav'},created:Date.now()};
+ const doc={name:name||'함께 쓰는 플랜',owner:me.email,members:[me.email],poolMode:true,payers:{pool:'공동',m1:nick,m2:'멤버 2'},payerOrder:['pool','m1','m2'],colors:{pool:'mint',m1:'rose',m2:'lav'},created:Date.now()};
  await ref.set(doc);groups.set(ref.id,{...doc,id:ref.id});
- toast(`'${doc.name}' 공용 공간을 만들었어요`);openGroup(ref.id)}
+ toast(`'${doc.name}' 그룹을 만들었어요`);openGroup(ref.id)}
 
 /* 둘러보기용 저장소 */
 function localDb(){const KEY='cosplan_demo2';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}S=S||window.DEMO_SEED?.()||{};const L=[],copy=v=>JSON.parse(JSON.stringify(v));
@@ -2283,19 +2344,27 @@ $('#grpBtn').onclick=()=>{if(!isGrp())return;renderGrpDlg();$('#grpDlg').showMod
 $('#g_save').onclick=async()=>{if(!isGrp())return;const payers={},payerOrder=[];
  for(const i of $$('#g_payers [data-gp]')){const k=i.dataset.gp,v=i.value.trim();if(v||k==='pool'){payers[k]=v||(k==='pool'?'공동':'멤버');payerOrder.push(k)}}
  const poolMode=$('#g_poolMode').checked;
- try{await fs.doc('groups/'+gid).update({name:$('#g_name').value.trim()||grp.name||'공용 공간',poolMode,payers,payerOrder});toast('저장됨')}catch(er){fail(er)}};
+ try{await fs.doc('groups/'+gid).update({name:$('#g_name').value.trim()||grp.name||'함께 쓰는 플랜',poolMode,payers,payerOrder});toast('저장됨')}catch(er){fail(er)}};
 $('#g_inv').onsubmit=async e=>{e.preventDefault();const m=$('#g_mail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return toast('이메일을 확인해 주세요');
  if((grp.members||[]).includes(m))return toast('이미 멤버예요');try{await fs.doc('groups/'+gid).update({members:FV().arrayUnion(m)});$('#g_mail').value='';toast(`${m} 초대됨 · 같은 주소에서 로그인하면 돼요`)}catch(er){fail(er)}};
 $('#g_members').addEventListener('click',async e=>{const b=e.target.closest('[data-rmmem]');if(!b)return;if(!armed(b,'정말 내보내기?'))return;
  try{await fs.doc('groups/'+gid).update({members:FV().arrayRemove(b.dataset.rmmem)});toast('내보냈어요')}catch(er){fail(er)}});
-$('#g_leave').onclick=async e=>{if(!armed(e.currentTarget,'정말 나가기 — 한 번 더'))return;try{const id=gid;$('#grpDlg').close();await fs.doc('groups/'+id).update({members:FV().arrayRemove(me.email)});openPersonal();toast('공용 공간에서 나왔어요')}catch(er){fail(er)}};
-$('#g_new').onclick=async()=>{const n=prompt('새 공용 공간 이름');if(!n||!n.trim())return;try{$('#grpDlg').close();await createGroup(n.trim())}catch(er){fail(er)}};
+$('#g_leave').onclick=async e=>{if(!armed(e.currentTarget,'정말 나가기 — 한 번 더'))return;try{const id=gid;$('#grpDlg').close();await fs.doc('groups/'+id).update({members:FV().arrayRemove(me.email)});openPersonal();toast('그룹에서 나왔어요')}catch(er){fail(er)}};
+$('#g_new').onclick=async()=>{const n=prompt('새 그룹 이름');if(!n||!n.trim())return;try{$('#grpDlg').close();await createGroup(n.trim())}catch(er){fail(er)}};
 
-/* ---------- 개인 설정 · 공용 공간 목록 · 백업 · 탈퇴 (#setDlg) ---------- */
+/* ---------- 도움말 (#helpDlg) ---------- */
+function filterHelp(){const q=$('#hlpQ').value.trim().toLowerCase(),L=$$('#hlpList .hlp');let n=0;
+ for(const d of L){const hit=!q||d.textContent.toLowerCase().includes(q);d.hidden=!hit;if(hit){n++;if(q)d.open=true}}
+ $('#hlpEmpty').hidden=n>0}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-helpopen]'))return;e.preventDefault();acctOff();$('#hlpQ').value='';filterHelp();$('#helpDlg').showModal();$('#helpDlg .db').scrollTop=0});
+$('#hlpQ').addEventListener('input',filterHelp);
+$('#hlpAll').onclick=()=>{const L=$$('#hlpList .hlp').filter(d=>!d.hidden),open=L.some(d=>!d.open);L.forEach(d=>d.open=open);$('#hlpAll').textContent=open?'모두 접기':'모두 펼치기'};
+
+/* ---------- 개인 설정 · 그룹 목록 · 백업 · 탈퇴 (#setDlg) ---------- */
 function renderSetSpaces(){if(demo)return;
  const curP=!isGrp();
- $('#st_spaces').innerHTML=`<div class="spc-item${curP?' cur':''}"><div><b>내 공간 (개인)</b><small>기본 1인 공간</small></div>${curP?'<span class="tag" style="background:var(--card);color:var(--lav)">사용 중</span>':'<button type="button" class="ghost mini" data-swspace="">전환</button>'}</div>`+
-  [...groups.values()].sort((a,b)=>(a.created||0)-(b.created||0)).map(g=>{const on=isGrp()&&gid===g.id;return `<div class="spc-item${on?' cur':''}"><div><b>${esc(g.name||'공용 공간')}</b><small>멤버 ${(g.members||[]).length}명</small></div>${on?'<span class="tag" style="background:var(--card);color:var(--lav)">사용 중</span>':`<button type="button" class="ghost mini" data-swspace="${esc(g.id)}">전환</button>`}</div>`}).join('');
+ $('#st_spaces').innerHTML=`<div class="spc-item${curP?' cur':''}"><div><b>내 플랜 (혼자)</b><small>나 혼자 관리하는 기본 플랜</small></div>${curP?'<span class="tag" style="background:var(--card);color:var(--lav)">사용 중</span>':'<button type="button" class="ghost mini" data-swspace="">전환</button>'}</div>`+
+  [...groups.values()].sort((a,b)=>(a.created||0)-(b.created||0)).map(g=>{const on=isGrp()&&gid===g.id;return `<div class="spc-item${on?' cur':''}"><div><b>${esc(g.name||'그룹')}</b><small>함께 쓰는 플랜 · 멤버 ${(g.members||[]).length}명</small></div>${on?'<span class="tag" style="background:var(--card);color:var(--lav)">사용 중</span>':`<button type="button" class="ghost mini" data-swspace="${esc(g.id)}">전환</button>`}</div>`}).join('');
  if(me?.email)$('#st_invHint').textContent=`초대를 받으려면 상대에게 내 이메일(${me.email})을 알려 주세요.`}
 $('#st_spaces').addEventListener('click',e=>{const b=e.target.closest('[data-swspace]');if(!b)return;$('#setDlg').close();b.dataset.swspace?openGroup(b.dataset.swspace):openPersonal()});
 $('#stNewGrp').onsubmit=async e=>{e.preventDefault();const n=$('#st_gname').value.trim();if(!n)return $('#st_gname').focus();
@@ -2304,7 +2373,7 @@ $('#stNewGrp').onsubmit=async e=>{e.preventDefault();const n=$('#st_gname').valu
 $('#outBtn').dataset.t='로그아웃';
 $('#setBtn').onclick=()=>{if(!db)return;$('#st_nick').value=U.nickname;$('#st_bank').value=myBank();$('#stBankDel').hidden=!myBank();$('#st_bye').value='';$('#byeBtn').disabled=true;$('#impAsk').hidden=true;
  $('#st_ev').innerHTML=[...REG,...EKIND].map(k=>`<label><input type="checkbox" value="${k}"${U.hide.includes(k)?'':' checked'}>${k}</label>`).join('');
- $('#bkScopeHint').textContent=isGrp()?`지금 열려 있는 공용 공간 '${grp.name}'의 데이터를 백업·복원해요.`:'내 개인 공간의 데이터를 백업·복원해요.';
+ $('#bkScopeHint').textContent=isGrp()?`지금 열려 있는 그룹 '${grp.name}'의 데이터를 백업·복원해요.`:'내 플랜(혼자)의 데이터를 백업·복원해요.';
  renderSetSpaces();$('#setDlg').showModal()};
 $('#stBankSave').onclick=()=>{const v=setMyBank($('#st_bank').value);$('#st_bank').value=v;$('#stBankDel').hidden=!v;if($('#planDlg').open)renderSplit();if($('#cardDlg').open)drawCardDlg();shareSync();toast(v?'이 기기에 계좌를 저장했어요':'계좌를 지웠어요')};
 $('#stBankDel').onclick=()=>{setMyBank('');$('#st_bank').value='';$('#stBankDel').hidden=true;if($('#planDlg').open)renderSplit();if($('#cardDlg').open)drawCardDlg();shareSync();toast('계좌를 지웠어요')};
@@ -2340,7 +2409,7 @@ $('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
  const list=x=>Array.isArray(x)?x:Object.entries(x||{}).map(([id,v])=>({...v,id}));
  const n=c=>list(J[c]).length,nS=Object.keys(J.studiosDocs||{}).length,nM=Object.keys(J.stuMetaDocs||{}).length;
  const mkNew=!isGrp()&&J.app==='cosplan'&&!!J.group&&!demo;
- const where=mkNew?`새 공용 공간 '${J.group.name||'공용 공간'}'을 만들어`:isGrp()?`공용 공간 '${grp.name}'에`:'내 공간에';
+ const where=mkNew?`새 그룹 '${J.group.name||'함께 쓰는 플랜'}'을 만들어`:isGrp()?`그룹 '${grp.name}'에`:'내 플랜(혼자)에';
  $('#impMsg').textContent=`${where} 플랜 ${n('plans')}개 · 준비물 ${n('items')}개 · 내 행사 ${n('myEvents')}개${n('personal')?` · 개인 일정 ${n('personal')}개`:''}${nS?` · 스튜디오 ${nS}개`:''}${nM?` · 즐겨찾기/분류 ${nM}건`:''}을 불러올게요. 같은 항목은 백업 내용으로 바뀌어요.`;$('#impAsk').hidden=false};
 $('#impNo').onclick=()=>{impJ=null;$('#impAsk').hidden=true};
 async function stuBack(o,targetDb,isG){if(!o||typeof o!=='object')return;
