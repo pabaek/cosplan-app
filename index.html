@@ -72,7 +72,7 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5
 .hlp-card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px;font-size:14px;line-height:1.65;color:var(--ink)}
 .hlp-what{background:var(--lavbg);border-radius:12px;padding:9px 12px;display:grid;gap:3px}.hlp-what small{font-size:12px;font-weight:700;color:var(--lav)}.hlp-what p{margin:0;color:var(--ink)}
 .hlp-sec{display:grid;gap:6px}.hlp-sh{font-size:12px;font-weight:700;color:var(--pink)}
-.hlp-sec ul,.hlp-sec ol{margin:0;padding-inline-start:18px;display:grid;gap:5px;font-size:13.5px;line-height:1.55}.hlp-sec b{color:var(--ink)}
+.hlp-sec ul,.hlp-sec ol{margin:0;padding-inline-start:18px;display:grid;gap:5px;font-size:13.5px;line-height:1.55}.hlp-sec b{color:var(--ink)}.hlp-tip{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink)}
 .hlp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .hlp-ci{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border-radius:10px;padding:4px 8px 4px 5px;font-size:12.5px;color:var(--mute)}
 .hc{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:700;line-height:1.35;white-space:nowrap}
@@ -1428,7 +1428,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.2.1';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.2.2';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -2502,7 +2502,7 @@ const HLP_DATA=[
 ];
 const hlpBody=t=>`<div class="hlp-what"><small>어떤 곳인가요?</small><p>${t.what}</p>${t.visual&&HLP_CHIPS[t.visual]||''}</div>`+
  `<div class="hlp-sec"><span class="hlp-sh">주요 기능</span><ul>${t.feat.map(([k,v])=>`<li><b>${k}</b> — ${v}</li>`).join('')}</ul></div>`+
- (t.how?.length?`<div class="hlp-sec"><span class="hlp-sh">이렇게 써 보세요</span><ol>${t.how.map(s=>`<li>${s}</li>`).join('')}</ol></div>`:'');
+ (t.how?.length?`<div class="hlp-sec"><span class="hlp-sh">이렇게 써 보세요</span>${t.how.length>1?`<ol>${t.how.map(s=>`<li>${s}</li>`).join('')}</ol>`:`<p class="hlp-tip">${t.how[0]}</p>`}</div>`:'');
 function buildHelpList(){
  $('#hlpList').innerHTML=HLP_CATS.map(([cid,cname])=>`<div class="hlp-cat" data-hcat="${cid}">${cname}</div>`+
   HLP_DATA.filter(t=>t.cat===cid).map(t=>`<details class="hlp" data-hid="${t.id}" data-hcat="${cid}" data-hkeys="${esc(t.keys||'')}" ><summary>${esc(t.title)}</summary><div>${hlpBody(t)}</div></details>`).join('')).join('')}
