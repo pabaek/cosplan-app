@@ -1,11 +1,27 @@
 #!/usr/bin/env python3
-"""Fetch public Korean cosplay & subculture events and safely merge into calendar-data.json.
-Zero external dependencies (Python 3 stdlib only). Preserves existing IDs and holidays."""
+"""Fetch public Korean cosplay & subculture events into calendar-data.json.
+Splits into:
+  - events: main cosplay/doujin/game-festival events (shown by default)
+  - subEvents: subculture popup/collab-cafe/exhibition candidates (pickable when adding events)
+Drops unrelated general museums/boardgames/doll fairs. Zero external deps."""
 import datetime, hashlib, json, os, re, subprocess, sys, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAL_PATH = os.path.join(ROOT, 'calendar-data.json')
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+
+DROP_KW = [
+    '운코', '보드게임', '아쿠아리움', '화석 박물관', '지브리', '짱구는 못말려',
+    '해리포터', '삼백퍼센트', '300%', 'live pixel market', 'lucky bake',
+    '프로젝트돌', '일러스트레이션페어', '일러스트코리아', 't1 in the sky',
+    '문구전', '베이비페어', '도서전', '아트페어',
+]
+MAIN_KW = [
+    '코믹월드', '일러스타', '코스앤코믹', '디.페스타', '디. 페스타', '디페스타',
+    '하울수프', '코믹마켓', '코믹 마켓', '온리전', 'agf', '지스타', 'g-star',
+    '플레이엑스포', 'playx4', '서울팝콘', '팝콘', '호요랜드', '팬페스티벌',
+    '팬페스타', '페스티벌', '코스프레', '퍼리조아', 't-con', '몰루제', '애니송',
+]
 
 def fetch(url):
     try:
@@ -53,6 +69,21 @@ def norm_region(raw, place='', country=''):
         return '지방'
     return ''
 
+def days_between(a, b):
+    return abs((datetime.date.fromisoformat(a) - datetime.date.fromisoformat(b)).days)
+
+def classify(ev):
+    """Return 'drop', 'main', or 'sub'."""
+    tl = ev['name'].lower()
+    if any(k in tl for k in DROP_KW):
+        return 'drop'
+    dur = days_between(ev['start'], ev['end'])
+    if ev['kind'] in ('카페·팝업', '전시') or dur > 4:
+        return 'sub'
+    if any(k in tl for k in MAIN_KW):
+        return 'main'
+    return 'sub'
+
 def parse_comicw():
     html = fetch('https://comicw.net/c')
     out = []
@@ -73,7 +104,7 @@ def parse_comicw():
         reg = norm_region(o.get('region', ''), place)
         if '카페' in title or '팝업' in title:
             kind = '카페·팝업'
-        elif cat == '전시·체험' and not any(k in title for k in ['일러스트', '프로젝트돌', '코스']):
+        elif cat == '전시·체험':
             kind = '전시'
         elif any(k in title for k in ['게임', '호요', '원신', '스타레일', '블루아카이브', '명조', '니케', '엔드필드', '파판', '파이널판타지', '롤', '포켓몬']):
             kind = '게임'
@@ -117,7 +148,6 @@ def parse_duckcal():
                 continue
             sub = e.get('subcategory', '')
             cat = e.get('category', '')
-            # Skip non-cosplay esports / pure online broadcasts if any
             if sub in ('esports', 'stream', 'release'):
                 continue
             venue = e.get('venue') or {}
@@ -129,14 +159,13 @@ def parse_duckcal():
             else:
                 vname, vcity, vreg, vcnt = str(venue), '', '', ''
             reg = norm_region(f'{vreg} {vcity}', vname, vcnt)
-            # Only keep overseas if major (Comiket, TGS, etc.)
-            if reg == '해외' and not any(k in title for k in ['코믹마켓', '도쿄 게임쇼', 'TGS', '블리즈컨']):
+            if reg == '해외' and not any(k in title for k in ['코믹마켓', '도쿄 게임쇼', 'TGS']):
                 continue
             if sub in ('popup', 'collab-cafe') or '팝업' in title or '카페' in title:
                 kind = '카페·팝업'
             elif sub == 'exhibition' or cat == 'exhibition':
                 kind = '전시'
-            elif any(k in title for k in ['코믹월드', '일러스타', '코스앤코믹', '디. 페스타', '디페스타', '하울수프', '온리전', '코믹마켓', '일러스트']):
+            elif any(k in title for k in ['코믹월드', '일러스타', '코스앤코믹', '디. 페스타', '디페스타', '하울수프', '온리전', '코믹마켓']):
                 kind = '동인'
             else:
                 kind = '게임'
@@ -160,11 +189,6 @@ def parse_duckcal():
             })
     return out
 
-def days_between(a, b):
-    da = datetime.date.fromisoformat(a)
-    db = datetime.date.fromisoformat(b)
-    return abs((da - db).days)
-
 def is_same_event(a, b):
     if days_between(a['start'], b['start']) > 2:
         return False
@@ -174,33 +198,24 @@ def is_same_event(a, b):
     sa, sb = norm_key(a.get('short', '')), norm_key(b.get('short', ''))
     if len(sa) >= 4 and sa == sb:
         return True
-    # Comic World number match
     ma, mb = re.search(r'코믹월드(\d+)', na), re.search(r'코믹월드(\d+)', nb)
     if ma and mb and ma.group(1) == mb.group(1):
         return True
     return False
 
-def merge_events(existing, fetched, today_str):
-    cutoff = (datetime.date.fromisoformat(today_str) - datetime.timedelta(days=45)).isoformat()
-    # Start with existing events within window (preserving their IDs!)
-    merged = [dict(e) for e in existing if (e.get('end') or e.get('start', '')) >= cutoff]
-    for ev in fetched:
-        if (ev.get('end') or ev.get('start', '')) < cutoff:
-            continue
-        hit = next((x for x in merged if is_same_event(x, ev)), None)
-        if hit:
-            # Enrich missing fields without breaking existing id
-            if not hit.get('place') and ev.get('place'): hit['place'] = ev['place']
-            if not hit.get('region') and ev.get('region'): hit['region'] = ev['region']
-            if hit.get('status') == 'check' and ev.get('status') == 'confirmed': hit['status'] = 'confirmed'
-            if ev.get('end', '') > hit.get('end', ''): hit['end'] = ev['end']
-        else:
-            merged.append(ev)
-    merged.sort(key=lambda e: (e['start'], e['end'], e['name']))
-    return merged
+def merge_into(pool, ev):
+    hit = next((x for x in pool if is_same_event(x, ev)), None)
+    if hit:
+        if not hit.get('place') and ev.get('place'): hit['place'] = ev['place']
+        if not hit.get('region') and ev.get('region'): hit['region'] = ev['region']
+        if hit.get('status') == 'check' and ev.get('status') == 'confirmed': hit['status'] = 'confirmed'
+        if ev.get('end', '') > hit.get('end', ''): hit['end'] = ev['end']
+    else:
+        pool.append(ev)
 
 def main():
     today_str = datetime.date.today().isoformat()
+    cutoff = (datetime.date.fromisoformat(today_str) - datetime.timedelta(days=45)).isoformat()
     with open(CAL_PATH, encoding='utf-8') as f:
         cal = json.load(f)
 
@@ -220,19 +235,41 @@ def main():
         print('No sources succeeded; keeping existing calendar-data.json unchanged.', file=sys.stderr)
         sys.exit(1)
 
-    old_events = cal.get('events', [])
-    new_events = merge_events(old_events, fetched, today_str)
+    # Preserve curated core IDs from existing events (only those classified as main)
+    main_pool, sub_pool = [], []
+    for e in cal.get('events', []) + cal.get('subEvents', []):
+        if (e.get('end') or e.get('start', '')) < cutoff:
+            continue
+        cls = classify(e)
+        if cls == 'main':
+            merge_into(main_pool, dict(e))
+        elif cls == 'sub':
+            merge_into(sub_pool, dict(e))
+
+    for ev in fetched:
+        if (ev.get('end') or ev.get('start', '')) < cutoff:
+            continue
+        cls = classify(ev)
+        if cls == 'main':
+            merge_into(main_pool, ev)
+        elif cls == 'sub':
+            # Don't duplicate into sub if already in main
+            if not any(is_same_event(x, ev) for x in main_pool):
+                merge_into(sub_pool, ev)
+
+    main_pool.sort(key=lambda e: (e['start'], e['end'], e['name']))
+    sub_pool.sort(key=lambda e: (e['start'], e['end'], e['name']))
     cal['updated'] = today_str
-    cal['events'] = new_events
+    cal['events'] = main_pool
+    cal['subEvents'] = sub_pool
 
     with open(CAL_PATH, 'w', encoding='utf-8') as f:
         json.dump(cal, f, ensure_ascii=False, indent=2)
         f.write('\n')
 
-    by_kind = {}
-    for e in new_events:
-        by_kind[e['kind']] = by_kind.get(e['kind'], 0) + 1
-    print(f'Merged {len(old_events)} -> {len(new_events)} events (updated {today_str}) | by kind: {by_kind}')
+    up_m = [e for e in main_pool if e['end'] >= today_str]
+    up_s = [e for e in sub_pool if e['end'] >= today_str]
+    print(f'Main cosplay events: {len(main_pool)} (upcoming {len(up_m)}) | Sub candidates: {len(sub_pool)} (upcoming {len(up_s)})')
 
 if __name__ == '__main__':
     main()

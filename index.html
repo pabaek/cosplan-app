@@ -87,6 +87,12 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5
 .pk-row button{min-height:28px;padding:0 7px;font-size:12px;background:none;color:var(--mute);flex:none}
 .pk-add{display:flex;gap:6px;margin-top:4px}.pk-add input{flex:1;min-height:38px;font-size:14px}
 .pk-mini{min-height:30px;padding:0 10px;font-size:12px;background:var(--lavbg);color:var(--lav);border-radius:99px;margin-bottom:8px}
+.cand-box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+.cand-box h3{font-size:14px;color:var(--lav);margin:0}
+.cand-list{display:grid;gap:5px;max-height:210px;overflow:auto}
+.cand-row{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:6px 8px;font-size:13px}
+.cand-row>div{flex:1;min-width:0;line-height:1.35}.cand-row b{display:block;font-size:13.5px;word-break:keep-all}.cand-row small{color:var(--mute);font-size:11.5px}
+.cand-row button{flex:none}
 .hlp-top{display:flex;gap:8px;align-items:center}.hlp-top input{flex:1;min-height:40px}
 .qbtn{display:inline-grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;background:var(--card);border:1.5px solid var(--line);color:var(--mute);font:700 13px/1 "IBM Plex Sans KR",sans-serif;flex:none;vertical-align:middle}
 .qbtn:hover,.qbtn:focus-visible{border-color:var(--lav);color:var(--lav);background:var(--lavbg)}
@@ -646,7 +652,13 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
 </dialog>
 <dialog id="meDlg" aria-labelledby="meT">
  <div class="dh"><div><h2 id="meT">행사 추가</h2><span class="w" id="meSub">내 달력에만 보여요</span></div><button type="button" class="ghost" data-close="meDlg">닫기</button></div>
- <form id="meF" autocomplete="off"><div class="db"><input class="nm" id="me_name" aria-label="행사 이름" placeholder="행사 이름">
+ <form id="meF" autocomplete="off"><div class="db">
+  <div id="meCandW" class="cand-box" hidden>
+   <h3>팝업 · 콜라보 카페 · 전시 후보에서 고르기</h3>
+   <input id="me_cq" type="search" placeholder="후보 검색 (예: 팝업, 카페, 전시, 주술회전)" aria-label="후보 행사 검색" style="min-height:36px;font-size:14px">
+   <div id="meCandL" class="cand-list"></div>
+  </div>
+  <input class="nm" id="me_name" aria-label="행사 이름" placeholder="직접 입력: 행사 이름">
   <div class="adw"><label>시작일<input id="me_start" type="date"></label><label>끝일<input id="me_end" type="date"></label></div>
   <label>장소 (선택)<input id="me_place"></label><label>안내 링크 (선택)<input id="me_link" placeholder="https://"></label></div>
  <div class="foot end"><button type="button" class="danger" id="me_del">삭제</button><button type="submit" class="go">저장</button></div></form>
@@ -826,7 +838,7 @@ const SVG={
  keep:'<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 18.5s-7.5-4.6-7.5-9.7A4 4 0 0 1 12 6.4a4 4 0 0 1 7.5 2.4c0 5.1-7.5 9.7-7.5 9.7z" fill="currentColor"/></svg>'};
 const SICON={none:SVG.no,ship:SVG.ship,done:SVG.ok};
 const demo=!window.COSPLAN?.firebase?.apiKey||/[?&]demo\b/.test(location.search);
-let trash=new Map();let db=null,me=null,plans=new Map(),items=new Map(),personal=new Map(),myEvents=new Map(),got={p:false,i:false},U={nickname:'',hide:[],color:'',packBase:[]},tab='cal',off=0,curPlan=null,curItem=null,pending=false,timer;
+let trash=new Map();let db=null,me=null,plans=new Map(),items=new Map(),personal=new Map(),myEvents=new Map(),got={p:false,i:false},U={nickname:'',hide:[],hideEv:[],color:'',packBase:[]},tab='cal',off=0,curPlan=null,curItem=null,pending=false,timer;
 
 /* 알림은 열린 창보다 위에 보이게 popover로 */
 const toast=t=>{const e=$('#toast');if(e.showPopover)try{e.popover='manual';if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch{}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove('on');e._t=setTimeout(()=>{try{e.hidePopover?.()}catch{}},250)},2200)};
@@ -952,20 +964,21 @@ const bk=p=>p.booking||{};
 const planDoc=o=>{const now=Date.now();return{title:'',work:'',short:'',month:'',date:'',kind:'',memo:'',refs:[],refLink:'',refNote:'',booking:null,eventId:'',created:now,updated:now,...o}};
 const planKind=k=>({kind:k});
 const evFields=(e,date,p)=>{const o=p?.booking||{};return{kind:'행사',date,month:date.slice(0,7),eventId:e.id,booking:{start:'',end:'',pays:[],text:'',travel:[],...o,place:e.name,link:o.link||e.link||'',addr:o.addr||e.place||''}}};
-const REG=['수도권','지방','해외'],EKIND=['동인','게임','카페·팝업','전시'];
+const REG=['수도권','지방','해외'],EKIND=['동인','게임'];
 const allEv=()=>[...CAL.events.map(e=>({...e,link:e.source||''})),...[...myEvents.values()].map(e=>({...e,id:'my:'+e.id,mine:true}))];
-const evShown=e=>e.mine||!(U.hide.includes(e.region)||U.hide.includes(e.kind))||goers(e).length>0;
-/* 달력 칸은 4일 이하 행사(코믹월드·일페·온리전·일일카페 등)만 표시, 장기 전시·팝업은 행사 탭에서 모아 보기(단, 내 플랜이 있으면 달력에도 표시) */
+const evMuted=e=>!e.mine&&(U.hideEv||[]).includes(e.id);
+const evShown=e=>e.mine||goers(e).length>0||(!evMuted(e)&&!(U.hide.includes(e.region)||U.hide.includes(e.kind)));
+/* 달력 칸은 4일 이하 행사(코믹월드·일페·온리전·일일카페 등)만 표시, 장기 행사는 행사 탭에서 보기(단, 직접 넣었거나 내 플랜이 있으면 달력에도 표시) */
 const evCalShown=e=>evShown(e)&&(e.mine||goers(e).length>0||dayGap(e.start,e.end||e.start)<=4);
 /* 시간이 둘 다 있으면 실제로 겹칠 때만, 하나라도 없으면 같은 날이면 겹침 */
 function clash(k,P,S){const r=(a,b)=>[a,b&&b>a?b:'24:00'];
  return P.some(p=>S.some(x=>{if(!bk(p).start||!x.time||x.end&&x.end!==x.start)return true;const[a,b]=r(bk(p).start,bk(p).end),[c,d]=r(x.time,x.timeEnd);return a<d&&c<b}))}
-const dayExtra=(k,P)=>{const S=psOn(k);return{badge:P.length&&S.length&&clash(k,P,S)?'<span class="clash">겹침</span>':'',cards:psCells(k)+gcCells(k)}},dayRows=k=>psRows(k)+gcRows(k),evExtra=e=>e.mine?'<p style="margin:8px 0 0"><button type="button" class="ghost mini" data-act="evEdit">행사 수정</button></p>':'';
+const dayExtra=(k,P)=>{const S=psOn(k);return{badge:P.length&&S.length&&clash(k,P,S)?'<span class="clash">겹침</span>':'',cards:psCells(k)+gcCells(k)}},dayRows=k=>psRows(k)+gcRows(k),evExtra=e=>e.mine?'<p style="margin:8px 0 0"><button type="button" class="ghost mini" data-act="evEdit">행사 수정</button></p>':`<p style="margin:8px 0 0"><button type="button" class="ghost mini" data-evmute="${esc(e.id)}">${evMuted(e)?'달력에 다시 보이기':'달력에서 숨기기'}</button></p>`;
 /* ---------- 여기까지 ---------- */
 
 /* ---------- 공휴일·행사 (calendar-data.json) ---------- */
-let CAL={holidays:[],events:[]},HOL=new Map();
-function setCal(d){CAL={holidays:d.holidays||[],events:d.events||[],updated:d.updated||''};HOL=new Map();for(const h of CAL.holidays)HOL.set(h.date,HOL.has(h.date)?HOL.get(h.date)+'·'+h.name:h.name)}
+let CAL={holidays:[],events:[],subEvents:[]},HOL=new Map();
+function setCal(d){CAL={holidays:d.holidays||[],events:d.events||[],subEvents:d.subEvents||[],updated:d.updated||''};HOL=new Map();for(const h of CAL.holidays)HOL.set(h.date,HOL.has(h.date)?HOL.get(h.date)+'·'+h.name:h.name)}
 const calJson=async()=>{for(const u of ['calendar-data.json','../cosplan/calendar-data.json'])try{const r=await fetch(u,{cache:'no-cache'});if(r.ok)return await r.json()}catch{}throw new Error('calendar-data')};
 async function loadCal(){try{setCal(window.CAL_DATA||await calJson())}catch(e){console.error(e);CAL.failed=true}render()}
 const findEv=id=>allEv().find(e=>e.id===id);
@@ -981,8 +994,19 @@ const psRows=k=>psOn(k).map(x=>`<button type="button" class="dl" data-ps="${esc(
 function psSub(){unsubP?.();personal.clear();psGot=false;unsubP=psCol().onSnapshot({includeMetadataChanges:true},s=>{personal.clear();s.docs.forEach(d=>personal.set(d.id,{...d.data(),id:d.id}));if(!s.metadata?.fromCache)psGot=true;render();if($('#gcDlg').open)gwUI();if(isGrp()&&db&&bzLive(bzMine()))bzMerge().catch(e=>console.error(e))},e=>console.error('personal',e))}
 function openPs(id,k){const x=personal.get(id)||{start:k||today(),end:k||today()};curPs=id||'';if($('#dayDlg').open)$('#dayDlg').close();
  for(const f of['title','start','end','time','timeEnd'])$('#ps_'+f).value=x[f]||'';$('#ps_del').hidden=!id;resetDel($('#ps_del'),'삭제');$('#psDlg').showModal();if(!id)$('#ps_title').focus()}
+function drawMeCands(){
+ const W=$('#meCandW'),L=$('#meCandL');if(!W||!L)return;
+ const T=today(),q=($('#me_cq')?.value||'').trim().toLowerCase();
+ const mineKey=new Set([...myEvents.values()].map(x=>`${x.start}|${x.name}`));
+ const list=(CAL.subEvents||[]).filter(e=>(e.end||e.start)>=T&&!mineKey.has(`${e.start}|${e.name}`)&&(!q||`${e.name} ${e.place||''} ${e.kind||''} ${e.region||''}`.toLowerCase().includes(q)));
+ W.hidden=!!curMe||!(CAL.subEvents||[]).some(e=>(e.end||e.start)>=T);
+ L.innerHTML=list.length?list.map(e=>`<div class="cand-row"><div><b>${esc(e.name)}</b><small>${esc(e.kind||'행사')} · ${span(e.start,e.end)}${e.place?' · '+esc(e.place):''}</small></div><button type="button" class="mini" data-addcand="${esc(e.id)}">+ 추가</button></div>`).join(''):'<span class="hint">일치하는 후보가 없어요. 아래에서 직접 입력해 주세요.</span>'}
+$('#me_cq').addEventListener('input',drawMeCands);
+$('#meCandL').addEventListener('click',async e=>{const b=e.target.closest('[data-addcand]');if(!b||!db)return;
+ const c=(CAL.subEvents||[]).find(x=>x.id===b.dataset.addcand);if(!c)return;
+ b.disabled=true;try{await meCol().doc().set({name:c.name,start:c.start,end:c.end||c.start,place:c.place||'',link:c.source||'',created:Date.now(),updated:Date.now()});$('#meDlg').close();toast(`${c.short||c.name} 추가됨`)}catch(er){b.disabled=false;fail(er)}});
 function openMe(id,k){const x=myEvents.get(id)||{start:k||today(),end:k||today()};curMe=id||'';if($('#dayDlg').open)$('#dayDlg').close();$('#meT').textContent=id?'행사 수정':'행사 추가';
- for(const f of['name','start','end','place','link'])$('#me_'+f).value=x[f]||'';$('#me_del').hidden=!id;resetDel($('#me_del'),'삭제');$('#meDlg').showModal();if(!id)$('#me_name').focus()}
+ for(const f of['name','start','end','place','link'])$('#me_'+f).value=x[f]||'';$('#me_del').hidden=!id;resetDel($('#me_del'),'삭제');$('#me_cq').value='';drawMeCands();$('#meDlg').showModal();if(!id&&$('#meCandW').hidden)$('#me_name').focus()}
 const formSave=(dlg,col,pre,req,fields,cur)=>async e=>{e.preventDefault();if(!db)return toast('아직 연결되지 않았어요');const d={updated:Date.now()};for(const f of fields)d[f]=$(pre+f).value.trim();
  if(!d[req]){toast('이름을 적어 주세요');return $(pre+req).focus()}if(!d.start)return toast('시작일을 골라 주세요');if(!d.end||d.end<d.start)d.end=d.start;if(d.link)d.link=buyUrl(d.link).replace(/^http:/i,'https:');
  try{$(dlg).close();const id=cur();if(id)await col().doc(id).update(d);else await col().doc().set({...d,created:Date.now()});toast('저장됨');if(dlg==='#psDlg')gwAutoSoon()}catch(er){fail(er)}};
@@ -1260,7 +1284,7 @@ async function prepNext(b){const x=b.dataset.id&&items.get(b.dataset.id),st=x?st
 /* ---------- 월별 행사 탭 (events) ---------- */
 let evF='all',evPast=false,evQ='';
 function evListHTML(){
- const T=today(),q=evQ.trim().toLowerCase(),A=allEv().filter(e=>evPast?(e.end||e.start)<T:(e.end||e.start)>=T);
+ const T=today(),q=evQ.trim().toLowerCase(),A=allEv().filter(e=>evShown(e)&&(evPast?(e.end||e.start)<T:(e.end||e.start)>=T));
  const match=e=>{
   if(q&&!`${e.name} ${e.short||''} ${e.place||''} ${e.region||''} ${e.kind||''}`.toLowerCase().includes(q))return false;
   if(evF==='mine')return goers(e).length>0;
@@ -1280,19 +1304,22 @@ function evListHTML(){
    <b class="en">${esc(e.name)}</b>
    <div class="emeta"><span>📅 ${span(e.start,e.end)}</span><span>📍 ${e.place?esc(e.place):'장소 미정'}${e.region?` (${esc(e.region)})`:''}</span></div>
    ${gs.length?`<div class="egos">${gs.map(p=>`<button type="button" class="ego" data-plan="${esc(p.id)}"><i class="dot ${status(p)}"></i>${esc(label(p))}</button>`).join('')}</div>`:''}
-   <div class="efoot">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">안내 ↗</a>`:''}${e.mine?`<button type="button" class="ghost mini" data-ev="${esc(e.id)}">수정</button>`:''}<button type="button" class="go mini" data-ev="${esc(e.id)}">${gs.length?'플랜 보기·추가':'+ 플랜 넣기'}</button></div>
+   <div class="efoot">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">안내 ↗</a>`:''}${e.mine?`<button type="button" class="ghost mini" data-ev="${esc(e.id)}">수정</button>`:`<button type="button" class="ghost mini" data-evmute="${esc(e.id)}" title="달력과 목록에서 숨기기">숨기기</button>`}<button type="button" class="go mini" data-ev="${esc(e.id)}">${gs.length?'플랜 보기·추가':'+ 플랜 넣기'}</button></div>
   </article>`};
  return [...G].map(([k,X])=>`<h3 class="ev-m">${k==='__now__'?'지금 진행 중':ymLabel(k)}<small>${X.length}개</small></h3><div class="ev-grid">${X.map(card).join('')}</div>`).join('')}
 function vEvents(){
- const T=today(),A=allEv().filter(e=>evPast?(e.end||e.start)<T:(e.end||e.start)>=T);
+ const T=today(),A=allEv().filter(e=>evShown(e)&&(evPast?(e.end||e.start)<T:(e.end||e.start)>=T));
  const cnt=k=>k==='all'?A.length:k==='mine'?A.filter(e=>goers(e).length>0).length:REG.includes(k)?A.filter(e=>e.region===k).length:A.filter(e=>e.kind===k).length;
  if(evF!=='all'&&!cnt(evF))evF='all';
  const F=[['all','전체'],['mine','내 플랜'],...EKIND.map(k=>[k,k]),...REG.map(k=>[k,k])].filter(([k])=>k==='all'||k===evF||cnt(k));
- return `<div class="sec"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><div class="sec-h" style="margin:0"><h2>월별 행사</h2><button type="button" class="qbtn" data-hlp="events" aria-label="월별 행사 도움말" title="월별 행사 도움말">?</button></div><div class="row"><button type="button" class="ghost mini" data-evpast>${evPast?'예정 행사 보기':'지난 행사 보기'}</button><button type="button" class="mini" data-act="newEv">+ 행사 직접 추가</button></div></div>
- <div class="ev-top"><input id="evQ" type="search" placeholder="행사 이름·장소 검색 (예: 코믹월드, 팝업, 카페, 킨텍스)" aria-label="행사 검색" value="${esc(evQ)}"></div>
+ const muted=CAL.events.filter(e=>evMuted(e));
+ const candN=(CAL.subEvents||[]).filter(e=>(e.end||e.start)>=T).length;
+ return `<div class="sec"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><div class="sec-h" style="margin:0"><h2>월별 행사</h2><button type="button" class="qbtn" data-hlp="events" aria-label="월별 행사 도움말" title="월별 행사 도움말">?</button></div><div class="row"><button type="button" class="ghost mini" data-evpast>${evPast?'예정 행사 보기':'지난 행사 보기'}</button><button type="button" class="mini" data-act="newEv">+ 행사 추가${candN?` (팝업·전시 후보 ${candN})`:''}</button></div></div>
+ <div class="ev-top"><input id="evQ" type="search" placeholder="행사 이름·장소 검색 (예: 코믹월드, 일러스타, 킨텍스)" aria-label="행사 검색" value="${esc(evQ)}"></div>
  <div class="sf" role="group" aria-label="행사 분류">${F.map(([k,n])=>`<button type="button" data-evf="${esc(k)}" aria-pressed="${k===evF}">${esc(n)} ${cnt(k)}</button>`).join('')}</div>
  <div id="evList">${evListHTML()}</div>
- <p class="src" style="margin:14px 0 0">${CAL.updated?`행사 자료 ${esc(CAL.updated)} 기준 · 매주 자동 업데이트`:''}</p></div>`}
+ ${muted.length?`<details class="trashbox" style="margin-top:16px"><summary>숨긴 행사 · ${muted.length}개</summary><div class="tlist">${muted.map(e=>`<div class="tl"><span><b>${esc(e.name)}</b> <small>${span(e.start,e.end)}</small></span><button type="button" class="ghost mini" data-evmute="${esc(e.id)}">다시 보이기</button></div>`).join('')}</div></details>`:''}
+ <p class="src" style="margin:14px 0 0">${CAL.updated?`코스프레 주요 행사 ${esc(CAL.updated)} 기준 · 매주 자동 업데이트`:''}</p></div>`}
 
 /* ---------- 짐싸기 체크리스트 (앱 추천 프리셋 + 개인 기본 세팅 + 플랜별 추가/체크) ---------- */
 const PACK_PRESETS=[
@@ -1589,7 +1616,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.5.0';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.5.1';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -2036,6 +2063,7 @@ document.addEventListener('click',async e=>{if(noClick){e.preventDefault();e.sto
  const pb=t.closest('[data-pf]');if(pb){pf=pb.dataset.pf;stay.clear();render();return}
  const ef=t.closest('[data-evf]');if(ef){evF=ef.dataset.evf;render();return}
  if(t.closest('[data-evpast]')){evPast=!evPast;render();return}
+ const em=t.closest('[data-evmute]');if(em&&db){const id=em.dataset.evmute,cur=[...(U.hideEv||[])],off=cur.includes(id),nx=off?cur.filter(x=>x!==id):[...cur,id];saveMe({hideEv:nx}).catch(fail);if($('#evDlg').open)$('#evDlg').close();toast(off?'달력에 다시 보여요':'달력과 목록에서 숨겼어요');return}
  if(t.closest('[data-packset]')){openPackSet();return}
  const pko=t.closest('[data-packopen]');if(pko){openPlan(pko.dataset.packopen);const sec=$('#planDlg [data-sec=pack]');if(sec){if(sec.classList.contains('closed'))toggleFold(sec);setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),80)}return}
  const fb=t.closest('[data-sf]');if(fb){sf=fb.dataset.sf;stay.clear();render();return}
@@ -2352,8 +2380,8 @@ function syncHeader(){
  if($('#grpDlg').open&&isGrp())renderGrpDlg();
  if($('#colDlg').open)drawCol()}
 
-function applyMe(d){U={nickname:String(d?.nickname||''),hide:Array.isArray(d?.hideEvents)?d.hideEvents:[],color:String(d?.color||''),packBase:Array.isArray(d?.packBase)?d.packBase:[]};syncHeader();syncGcBadge()}
-async function saveMe(patch){applyMe({nickname:U.nickname,hideEvents:U.hide,color:U.color,packBase:U.packBase,...patch});render();shareSync();await userRef.update(patch)}
+function applyMe(d){U={nickname:String(d?.nickname||''),hide:Array.isArray(d?.hideEvents)?d.hideEvents:[],hideEv:Array.isArray(d?.hideEv)?d.hideEv:[],color:String(d?.color||''),packBase:Array.isArray(d?.packBase)?d.packBase:[]};syncHeader();syncGcBadge()}
+async function saveMe(patch){applyMe({nickname:U.nickname,hideEvents:U.hide,hideEv:U.hideEv,color:U.color,packBase:U.packBase,...patch});render();shareSync();await userRef.update(patch)}
 
 function startSpaceData(){
  unsubs.forEach(u=>u());unsubs=[];got={p:false,i:false};
@@ -2556,15 +2584,15 @@ const HLP_DATA=[
    '<b>이동</b>: 카드를 끌어 원하는 날짜로 옮겨요. (폰은 길게 누른 뒤 끌기 · ◀ ▶ 위에 올리면 달 이동)'
   ],keys:'드래그 이동 위시 폐기 행사 카드색 미정'},
  {id:'events',cat:'tabs',title:'월별 행사 (행사 탭)',
-  what:'코스프레 행사, 게임 페스티벌, 팝업스토어·콜라보 카페·전시 일정을 달별로 모아 보고 바로 내 플랜에 넣는 화면이에요.',
+  what:'코믹월드·일러스타 페스·코스앤코믹·게임 페스티벌처럼 코스어가 참여하는 주요 행사를 달별로 모아 보는 화면이에요.',
   feat:[
-   ['자동 업데이트','공개 코스프레·서브컬처 행사 일정이 매주 자동으로 갱신돼요.'],
-   ['검색 · 분류 필터','동인 / 게임 / 카페·팝업 / 전시·지역별로 원하는 행사만 골라 볼 수 있어요.'],
-   ['바로 플랜 넣기','가고 싶은 행사 카드의 <b>+ 플랜 넣기</b>를 누르면 날짜와 장소가 바로 연결돼요.']
+   ['자동 업데이트','주요 코스프레·서브컬처 행사 일정이 매주 자동으로 갱신돼요.'],
+   ['관심 없는 행사 숨기기','카드나 행사 창에서 <b>숨기기</b>를 누르면 내 달력과 목록에서 바로 꺼 둘 수 있어요. (아래 숨긴 행사에서 복구 가능)'],
+   ['팝업·카페·전시 후보 추가','애니 팝업스토어·콜라보 카페·전시 등은 <b>+ 행사 추가</b> 안의 후보 목록에서 한 번에 골라 추가할 수 있어요.']
   ],
   how:[
-   '5일 이상 장기 팝업·전시는 달력을 가리지 않게 행사 탭에 모아 두었어요. 내 플랜을 넣으면 달력에도 바로 표시돼요.'
-  ],keys:'행사 월별 팝업 카페 전시 코믹월드 일러스타'},
+   '가고 싶은 행사 카드의 <b>+ 플랜 넣기</b>를 누르면 날짜와 장소가 바로 연결돼요.'
+  ],keys:'행사 월별 숨기기 팝업 카페 전시 후보 코믹월드 일러스타'},
  {id:'day',cat:'tabs',title:'날짜 창 · 개인 일정 · 행사 추가',
   what:'달력에서 특정 날짜를 눌렀을 때 열리는 창이에요. 그날 플랜과 사진사 약속, 나만의 개인 일정을 한곳에서 관리해요.',
   feat:[
@@ -2779,7 +2807,7 @@ $('#expBtn').onclick=async()=>{if(!db)return;
  let stuMetaDocs={};if(isGrp())try{const s=await db.collection('stuMeta').get();s.docs.forEach(d=>stuMetaDocs[d.id]=d.data())}catch(e){}
  const data=isGrp()
   ?{app:'cosplan',version:2,exported:new Date().toISOString(),group:{name:grp.name||'',owner:grp.owner||'',members:grp.members||[],poolMode:grp.poolMode!==false,payers:grp.payers||{},colors:grp.colors||{},refRelay:grp.refRelay||null,created:grp.created||Date.now()},plans:[...plans.values(),...trash.values()].map(({share,...v})=>v),items:[...items.values()],myEvents:[...myEvents.values()],personal:[...personal.values()],studios:stuData(),studiosDocs:Object.fromEntries(STX),stuMetaDocs}
-  :{app:BK,version:1,exported:new Date().toISOString(),me:{nickname:U.nickname,hideEvents:U.hide,color:U.color,packBase:U.packBase},studios:stuData(),plans:[...plans.values(),...trash.values()].map(({share,...v})=>v),items:[...items.values()],personal:[...personal.values()],myEvents:[...myEvents.values()]};
+  :{app:BK,version:1,exported:new Date().toISOString(),me:{nickname:U.nickname,hideEvents:U.hide,hideEv:U.hideEv,color:U.color,packBase:U.packBase},studios:stuData(),plans:[...plans.values(),...trash.values()].map(({share,...v})=>v),items:[...items.values()],personal:[...personal.values()],myEvents:[...myEvents.values()]};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download=`코스플랜${isGrp()?' '+grp.name:''} 백업 ${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 $('#impBtn').onclick=()=>$('#impFile').click();
 $('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!db)return;let J;try{J=JSON.parse(await f.text())}catch{return toast('백업 파일을 읽을 수 없어요')}
