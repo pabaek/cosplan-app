@@ -1,5 +1,5 @@
 {
-  "version": "v3.0.3",
+  "version": "v3.0.4",
   "required": false,
-  "note": "달력 행사 한 줄 표시 · 배송 D-day 강조"
+  "note": "판매대금 차감 순지출 · 행사 표시 통일"
 }
