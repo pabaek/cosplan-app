@@ -1594,14 +1594,15 @@ function costList(rows){const t=today(),G=[['예정',[],1],['날짜 미정',[],1
 const categoryBars=(cats,CL)=>{const mx=Math.max(1,...Object.values(cats).map(x=>x.cost)),cash=v=>v<0?'-'+won(-v):won(v);return `<div class="sec"><h2>분류별 순지출</h2><p class="hint"><span style="color:var(--pink)">■ 지출</span> <span style="color:var(--mint)">■ 회수</span> · 오른쪽 금액은 지출에서 판매대금을 뺀 값</p>${Object.keys(CL).map(k=>{const x=cats[k],net=x.cost-x.back;return `<div class="rowbar${net<0?' negative':''}" title="총 지출 ${won(x.cost)} − 판매 회수 ${won(x.back)}"><span>${CL[k]}</span><div class="cost-bar"><i style="width:${x.cost/mx*100}%"></i><i class="recover" style="width:${Math.min(x.cost,x.back)/mx*100}%"></i></div><b>${cash(net)}</b></div>`}).join('')}</div>`};
 const costSummary=t=>{const A=[...items.values()],sales=A.filter(x=>sellOf(x)==='on'),sold=sales.filter(saleDone).length,recovered=A.filter(x=>saleSum(x).back>0).length,kept=A.filter(x=>sellOf(x)==='keep').length,undecided=toPick().length;return `<div class="cost-summary"><div><small>총 지출</small><b>+${won(t.cost)}</b></div><span class="cost-op">+</span><div><small>회수한 판매대금 (${recovered}개)</small><b>(−${won(t.back)})</b></div><span class="cost-op">=</span><div class="net"><small>순지출</small><b>${won(t.cost-t.back)}</b></div></div><div class="cost-counts"><span>판매 중 <b>${sales.length-sold}개</b></span><span>판매 완료 <b>${sold}개</b></span><span>소장 <b>${kept}개</b></span><span>결정 전 <b>${undecided}개</b></span></div>`};
 function vCost(){
- const t=totals(),cats={cosplay:{cost:0,back:0},etc:{cost:0,back:0},studio:{cost:t.studio,back:0},travel:{cost:t.travel,back:0}};
- const CL={cosplay:'의상·가발·소품',etc:'기타·공통 지출',studio:'스튜디오·행사',travel:'교통비'};if(!cats.travel)delete CL.travel;
+ const t=totals(),cats={cosplay:{cost:0,back:0},etc:{cost:0,back:0},studio:{cost:0,back:0},event:{cost:0,back:0},travel:{cost:0,back:0}};
+ const CL={cosplay:'의상·가발·소품',etc:'기타·공통 지출',studio:'스튜디오',event:'행사 티켓',travel:'교통비'};
  const rows=[...plans.values(),...trash.values()].map(p=>({p,s:pstat(p)})).filter(r=>r.s.cost||r.s.back).sort((a,b)=>byWhen(a.p,b.p));
  const com=pstat(null);
  if(!usePool()){
   const M={},add=(d,k,v)=>{if(!v)return;const m=d?d.slice(0,7):'';(M[m]||(M[m]={goods:0,place:0}))[k]+=v};
   for(const x of items.values()){const gross=sumP(paysOf(x)),back=saleSum(x).back,k=['costume','wig','prop'].includes(x.cat)?'cosplay':'etc';cats[k].cost+=gross;cats[k].back+=back;add(x.date||(x.created?ymd(new Date(x.created)):''),'goods',gross-back)}
-  for(const p of [...plans.values(),...trash.values()]){const b=p.booking;if(b)add(p.date||p.month,'place',studioCost(b)+(b.travel||[]).reduce((a,q)=>a+(+q.cost||0),0))}
+  for(const p of [...plans.values(),...trash.values()]){const b=p.booking;if(!b)continue;const k=p.kind==='행사'?'event':p.kind==='스튜디오'?'studio':'etc',v=studioCost(b);cats[k].cost+=v;cats.travel.cost+=(b.travel||[]).reduce((a,q)=>a+(+q.cost||0),0);add(p.date||p.month,'place',v+(b.travel||[]).reduce((a,q)=>a+(+q.cost||0),0))}
+  if(!cats.travel.cost)delete CL.travel;
   const ks=Object.keys(M).sort().reverse();
   const mrow=(lab,r,cls='')=>`<tr class="${cls}"><td><b>${lab}</b></td><td class="n">${won(r.goods)}</td><td class="n">${won(r.place)}</td><td class="n"><b>${won(r.goods+r.place)}</b></td></tr>`;
   return `<div class="sec"><div class="sec-h"><h2>얼마 썼나</h2><button type="button" class="qbtn" data-hlp="cost" aria-label="비용 정리 도움말" title="비용 정리 도움말">?</button></div>${costSummary(t)}<p class="hint">앞으로 받을 판매대금 ${won(t.backPlan)}</p>
@@ -1614,7 +1615,8 @@ function vCost(){
  const M={},blankRow=()=>Object.fromEntries(PK.map(k=>[k,0]));
  const addM2=(d,q)=>{const k=d?d.slice(0,7):'날짜 없음';const r=M[k]||(M[k]=blankRow());const w=q.payer in PAY?q.payer:(PICK[0]||PK[0]);r[w]=(r[w]||0)+(+q.amount||0)};
  for(const x of items.values()){const P=paysOf(x),k=['costume','wig','prop'].includes(x.cat)?'cosplay':'etc';cats[k].cost+=sumP(P);cats[k].back+=saleSum(x).back;const xd=x.date||(x.created?(d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01')(new Date(x.created)):'');for(const q of P)addM2(xd,q)}
- for(const p of [...plans.values(),...trash.values()]){const b=p.booking;if(!b)continue;const d=p.date||(p.month?p.month+'-01':'');if(b.split?.on&&!paysOf(b).length)addM2(d,{payer:myPk(),amount:b.split.mine});else for(const q of paysOf(b))addM2(d,q);for(const tr of b.travel||[])addM2(d,{payer:tr.payer,amount:tr.cost})}
+ for(const p of [...plans.values(),...trash.values()]){const b=p.booking;if(!b)continue;const k=p.kind==='행사'?'event':p.kind==='스튜디오'?'studio':'etc';cats[k].cost+=studioCost(b);const d=p.date||(p.month?p.month+'-01':'');if(b.split?.on&&!paysOf(b).length)addM2(d,{payer:myPk(),amount:b.split.mine});else for(const q of paysOf(b))addM2(d,q);for(const tr of b.travel||[]){cats.travel.cost+=+tr.cost||0;addM2(d,{payer:tr.payer,amount:tr.cost})}}
+ if(!cats.travel.cost)delete CL.travel;
  const ks=Object.keys(M).sort().reverse(),tot=blankRow();
  for(const k of ks)for(const pk of PK)tot[pk]+=M[k][pk]||0;
  const mrow=(lab,r,cls='')=>{const sum=PK.reduce((a,pk)=>a+(r[pk]||0),0);return `<tr class="${cls}"><td><b>${lab}</b></td>${PK.map(pk=>`<td class="n" style="color:var(--t${esc(pk)})">${won(r[pk]||0)}</td>`).join('')}<td class="n"><b>${won(sum)}</b></td></tr>`};
@@ -1799,7 +1801,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.1.0';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.1.1';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
