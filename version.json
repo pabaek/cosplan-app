@@ -1,5 +1,5 @@
 {
-  "version": "v3.0.2",
+  "version": "v3.0.3",
   "required": false,
-  "note": "견본 버튼 · D-day 강조 · 도움말 디자인 정리"
+  "note": "달력 행사 한 줄 표시 · 배송 D-day 강조"
 }
