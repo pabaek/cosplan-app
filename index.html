@@ -1017,7 +1017,7 @@ const evFav=e=>(U.favEv||[]).includes(e.id);
 const goersRaw=id=>[...plans.values()].some(p=>p.eventId===id&&p.date);
 function pubEv(){
  const hid=new Set(ADM_EV.hide||[]),pro=new Set(ADM_EV.promote||[]),out=[],seen=new Set();
- for(const e of CAL.events||[])if(!hid.has(e.id)){seen.add(e.id);out.push({...e,link:e.source||''})}
+ for(const e of CAL.events||[])if(!hid.has(e.id)){seen.add(e.id);out.push({...e,link:e.source||'',isMain:true})}
  for(const e of CAL.subEvents||[])if(pro.has(e.id)&&!hid.has(e.id)&&!seen.has(e.id)){seen.add(e.id);out.push({...e,link:e.source||''})}
  for(const e of ADM_EV.extra||[])if(e&&e.id&&e.name&&e.start&&!hid.has(e.id)&&!seen.has(e.id)){seen.add(e.id);out.push({...e,link:e.source||e.link||'',adm:true})}
  return out}
@@ -1220,9 +1220,9 @@ function weekLanes(wk,E){
  const real=wk.filter(Boolean);if(!real.length)return{slots:wk.map(()=>[]),extra:wk.map(()=>0)};
  const w0=real[0],w1=real[real.length-1];
  const rel=E.filter(e=>e.start<=w1&&(e.end||e.start)>=w0)
-  .map(e=>{const s=e.start<w0?w0:e.start,z=(e.end||e.start)>w1?w1:(e.end||e.start);const c0=wk.indexOf(s),c1=wk.indexOf(z);return{e,c0,c1,sp:c1-c0+1,on:goers(e).length>0,fav:evFav(e)}})
+  .map(e=>{const s=e.start<w0?w0:e.start,z=(e.end||e.start)>w1?w1:(e.end||e.start);const c0=wk.indexOf(s),c1=wk.indexOf(z);return{e,c0,c1,sp:c1-c0+1,on:goers(e).length>0,fav:evFav(e),main:e.isMain?1:0}})
   .filter(x=>x.c0>=0&&x.c1>=x.c0)
-  .sort((a,b)=>b.on-a.on||b.fav-a.fav||b.sp-a.sp||a.c0-b.c0||a.e.name.localeCompare(b.e.name,'ko'));
+  .sort((a,b)=>b.on-a.on||b.fav-a.fav||b.main-a.main||b.sp-a.sp||a.c0-b.c0||a.e.name.localeCompare(b.e.name,'ko'));
  const busy=[],slots=wk.map(()=>[]),extra=wk.map(()=>0);
  for(const seg of rel){
   let lane=0;while(busy[lane]&&busy[lane].some((u,i)=>u&&i>=seg.c0&&i<=seg.c1))lane++;
@@ -1398,7 +1398,7 @@ function evListHTML(){
   if(REG.includes(evF))return e.region===evF;
   if(EKIND.includes(evF))return e.kind===evF;
   return true};
- const L=A.filter(match).sort((a,b)=>(a.start<b.start?-1:a.start>b.start?1:a.name.localeCompare(b.name,'ko'))*(evPast?-1:1));
+ const L=A.filter(match).sort((a,b)=>{const d=(a.start<b.start?-1:a.start>b.start?1:0);if(d)return d*(evPast?-1:1);const mr=(b.isMain?1:0)-(a.isMain?1:0);return mr||a.name.localeCompare(b.name,'ko')});
  if(!L.length)return '<div class="empty">조건에 맞는 행사가 없어요.</div>';
  const ym0=thisYM(),G=new Map();
  for(const e of L){
@@ -1757,7 +1757,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.8.0';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.8.1';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
