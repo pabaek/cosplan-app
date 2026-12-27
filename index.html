@@ -175,6 +175,9 @@ header h1{font-size:clamp(28px,3.4vw,38px);color:var(--pink)}
 .d1-card{display:grid;gap:10px;background:var(--lavbg);border-radius:14px;padding:12px}.d1-card p{margin:0}.pack-progress{font-weight:700;color:var(--mint)}
 .pack-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.d1-banner{width:100%;min-height:34px;padding:6px 12px;margin:0 0 10px;text-align:start;background:var(--lavbg);color:var(--lav);font-weight:700}
 .loading{min-height:180px;display:grid;place-items:center;color:var(--mute);font-weight:700}
+.sample-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;background:var(--card);border:1.5px solid var(--line);border-inline-start:4px solid var(--pink);border-radius:12px}.sample-intro>div{display:grid;gap:2px;min-width:0}.sample-intro b{font-size:14px}.sample-intro span{color:var(--mute);font-size:12.5px;line-height:1.4}.sample-intro a{flex:none}
+.prep-mode-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.prep-mode-switch button{display:grid;gap:2px;align-content:center;min-height:54px;padding:8px 12px;text-align:start;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px}.prep-mode-switch button b{font-size:14px}.prep-mode-switch button small{font-size:12px;color:var(--mute);font-weight:400}.prep-mode-switch button[aria-pressed=true]{background:var(--lavbg);border-color:var(--lav);color:var(--lav)}.prep-mode-switch button[aria-pressed=true] small{color:var(--lav)}
+.prep-mode-note{margin:0 0 8px;color:var(--mute);font-size:13px;line-height:1.5}.pg h3 a{flex:1;min-width:0}.pg h3 .pg-date{display:inline-flex;align-items:center;gap:5px;flex:none;margin-inline-start:auto;padding:3px 8px;border-radius:99px;background:var(--lavbg);color:var(--lav);font-size:12px;font-weight:700;white-space:nowrap}.pg h3 .pg-date small{color:inherit;font-size:11px;font-weight:700}
 nav{display:flex;gap:4px;overflow-x:auto}
 nav button{background:none;border-radius:14px 14px 0 0;color:var(--mute);flex:none}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
@@ -817,7 +820,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
 <dialog id="onbDlg" aria-labelledby="obT">
  <div class="dh"><div><h2 id="obT">코스 플랜에 오신 걸 환영해요!</h2><span class="w">처음 한 번만 가볍게 정해 둘까요? 나중에 설정에서 언제든 바꿀 수 있어요</span></div></div>
  <form id="obF" autocomplete="off"><div class="db">
-  <section class="onb-box" id="obStep1"><h3>미리 보는 코스 플랜</h3><p>예시 일정과 준비물, 비용이 이렇게 정리돼요.</p><div class="onb-box"><b>토요일 · 별빛 마녀 촬영</b><span>14:00 · 스튜디오 달빛</span><span>의상 1/1 도착 · 짐싸기 3/4</span><span>이번 촬영 비용 82,000원</span></div><button type="button" class="ghost mini" id="obPdfSample">레퍼런스·PDF 견본 보기</button><p class="hint">궁금한 기능은 언제든 상단 <b>?</b> 도움말에서 확인할 수 있어요.</p></section>
+  <section class="onb-box" id="obStep1"><h3>미리 보는 코스 플랜</h3><p>예시 일정과 준비물, 비용이 이렇게 정리돼요.</p><div class="onb-box"><b>예시 · 별빛 마녀 촬영</b><span>14:00 · 스튜디오 달빛</span><span>준비 2/3 도착 · 짐싸기 3/7</span><span>이번 촬영 예상 비용 137,000원</span></div><a class="go mini" href="?demo=1" target="_blank" rel="noopener">예시 플랜 직접 둘러보기</a><button type="button" class="ghost mini" id="obPdfSample">레퍼런스·PDF 견본 보기</button><p class="hint">궁금한 기능은 언제든 상단 <b>?</b> 도움말에서 확인할 수 있어요.</p></section>
   <section id="obStep2" hidden><div class="onb-box">
    <label>닉네임 (선택 · 화면 제목과 공유에 표시)<input id="ob_nick" maxlength="20" placeholder="예: 모찌"></label>
    <label>정산용 내 계좌 (선택 · 이 기기에만 저장)<input id="ob_bank" maxlength="60" placeholder="예: 카카오뱅크 3333-00-0000000 홍길동"></label>
@@ -902,7 +905,7 @@ const SVG={
  sell:'<svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="12" cy="10" r="8.6" fill="currentColor"/><path d="M7.4 6.6l2.2 7L12 7.6l2.4 6 2.2-7M6.6 9.6h10.8" fill="none" stroke="var(--card)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  keep:'<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 18.5s-7.5-4.6-7.5-9.7A4 4 0 0 1 12 6.4a4 4 0 0 1 7.5 2.4c0 5.1-7.5 9.7-7.5 9.7z" fill="currentColor"/></svg>'};
 const SICON={none:SVG.no,ship:SVG.ship,done:SVG.ok};
-const demo=!window.COSPLAN?.firebase?.apiKey||/[?&]demo\b/.test(location.search);
+const demo=!window.COSPLAN?.firebase?.apiKey||/[?&]demo\b/.test(location.search),sampleMode=/[?&]demo=1(?:&|$)/.test(location.search);
 let trash=new Map();let db=null,me=null,plans=new Map(),items=new Map(),personal=new Map(),myEvents=new Map(),got={p:false,i:false},seen={p:false,i:false},loadError=false,U={nickname:'',hide:[],hideEv:[],favEv:[],color:'',packBase:[]},tab='cal',moreMode='menu',off=0,curPlan=null,curItem=null,pending=false,timer;
 let isAdmin=false,ADM_EV={promote:[],hide:[],extra:[]},unsubAdmEv=null;
 
@@ -1495,23 +1498,25 @@ $('#admAddF')?.addEventListener('submit',e=>{e.preventDefault();if(!isAdmin)retu
 
 /* ---------- 짐싸기 체크리스트 (앱 추천 프리셋 + 개인 기본 세팅 + 플랜별 추가/체크) ---------- */
 const PACK_PRESETS=[
- ['의상 · 가발 · 소품',['의상','가발','소품']],
+ ['소품',['소품 케이스','예비 부품·배터리','보호 케이스']],
  ['메이크업 · 뷰티',['렌즈·렌즈통·리뉴','속눈썹·풀','메이크업 파우치','수정용 립·파우더','거울·면봉','클렌징 티슈·리무버']],
- ['가발 · 착장',['가발망','실핀·U핀','가발 빗·스프레이','속바지·이너','안전핀·양면테이프','신발·깔창']],
+ ['착장 보조',['가발망','실핀·U핀','가발 빗·스프레이','속바지·이너','안전핀·양면테이프','신발·깔창']],
  ['촬영 · 현장',['보조배터리·충전선','휴지·물티슈','물·간식','여분 스타킹·양말','보수용 테이프·접착제','짐 가방·에코백']],
  ['행사 추가 추천',['신분증·티켓(QR)','현금·교통카드','접이식 방석·손풍기']]
 ];
+const PACK_SKIP=new Set(['의상','가발']);
+const packBaseItems=()=>[...new Set((U.packBase||[]).filter(nm=>nm&&!PACK_SKIP.has(nm)))];
 const ALL_PRESET=new Set(PACK_PRESETS.flatMap(([,L])=>L));
 const packDoneMap=p=>{const m=p?.packDone||{};return isGrp()?(m[myPk()]||{}):m};
 function packEntries(p){
  const out=[],seen=new Set();
- for(const nm of (U.packBase||[])){if(!nm||seen.has(nm))continue;out.push({key:'b:'+nm,label:nm,type:'base'});seen.add(nm)}
- for(const nm of (p.packExtra||[])){if(!nm||seen.has(nm))continue;out.push({key:'x:'+nm,label:nm,type:'extra'});seen.add(nm)}
+ for(const nm of packBaseItems()){if(seen.has(nm))continue;out.push({key:'b:'+nm,label:nm,type:'base'});seen.add(nm)}
+ for(const nm of (p.packExtra||[])){if(!nm||PACK_SKIP.has(nm)||seen.has(nm))continue;out.push({key:'x:'+nm,label:nm,type:'extra'});seen.add(nm)}
  return out}
 function packStat(p){const L=packEntries(p),D=packDoneMap(p);return{done:L.filter(x=>D[x.key]).length,tot:L.length}}
 function renderPack(){
  const p=plans.get(curPlan),box=$('#p_pack');if(!p||!box)return;
- const s=packStat(p),emptyBase=!(U.packBase||[]).length;
+ const s=packStat(p),emptyBase=!packBaseItems().length;
  $('#p_packSum').innerHTML=`<span>${s.tot?`<b>${s.done}</b> / ${s.tot}`:'설정 전'}</span>`;
  box.innerHTML=`<div class="pack-summary"><span class="pack-progress">짐싸기 ${s.done} / ${s.tot}</span><button type="button" class="go mini" data-packcheck="${esc(p.id)}">체크하기</button></div>${emptyBase?`<p class="hint" style="margin:6px 0 0">기본 세팅이 없어요. 이 촬영에서만 챙길 것도 체크 창에서 추가할 수 있어요.</p>`:''}`}
 let curPackPlan='';
@@ -1520,32 +1525,34 @@ function renderPackCheck(){
  $('#pkcT').textContent=label(p)+' · 짐싸기';$('#pkcWhen').textContent=pWhen(p);
  $('#pkcStat').textContent=`${done} / ${L.length} 챙김`;
  $('#pkcList').innerHTML=L.length?`<div class="pk-list">${L.map(x=>`<div class="pk-row${D[x.key]?' ok':''}"><label><input type="checkbox" data-pkc="${esc(x.key)}"${D[x.key]?' checked':''}><span>${esc(x.label)}</span></label>${x.type==='extra'?`<button type="button" data-pkcremove="${esc(x.label)}" aria-label="항목 빼기">✕</button>`:''}</div>`).join('')}</div>`:'<p class="empty">챙길 항목이 없어요. 아래에서 이 촬영에 필요한 물건을 추가하거나 기본 세팅을 골라 주세요.</p>';
- $('#pkcFooter').innerHTML=`<button type="button" class="ghost mini" data-packset>내 기본 세팅 ${(U.packBase||[]).length}</button>${done?`<button type="button" class="ghost mini" data-pkcclear>체크 비우기</button>`:''}`}
+ $('#pkcFooter').innerHTML=`<button type="button" class="ghost mini" data-packset>내 기본 세팅 ${packBaseItems().length}</button>${done?`<button type="button" class="ghost mini" data-pkcclear>체크 비우기</button>`:''}`}
 function openPackCheck(id){if(!plans.has(id))return;curPackPlan=id;$('#pkcNew').value='';renderPackCheck();$('#packCheckDlg').showModal()}
 function refreshPackViews(){if($('#planDlg').open)renderPack();if($('#packCheckDlg').open)renderPackCheck();if($('#d1Dlg').open)renderD1()}
 function savePackCheck(p,done){const field=isGrp()?`packDone.${myPk()}`:'packDone';if(isGrp())p.packDone={...(p.packDone||{}),[myPk()]:done};else p.packDone=done;render();refreshPackViews();return db.doc('plans/'+p.id).update({[field]:done,updated:Date.now()}).then(flash).catch(fail)}
 function savePackExtra(p,mode,nm){const L=new Set(p.packExtra||[]);if(mode==='add')L.add(nm);else L.delete(nm);p.packExtra=[...L];const value=demo?p.packExtra:mode==='add'?FV().arrayUnion(nm):FV().arrayRemove(nm);return db.doc('plans/'+p.id).update({packExtra:value,updated:Date.now()}).then(flash).catch(fail)}
 $('#packCheckBody').addEventListener('change',e=>{const k=e.target.dataset?.pkc,p=plans.get(curPackPlan);if(!k||!p||!db)return;const D={...packDoneMap(p)};if(e.target.checked)D[k]=true;else delete D[k];savePackCheck(p,D)});
-$('#packCheckBody').addEventListener('submit',e=>{if(e.target.id!=='pkcAddF')return;e.preventDefault();const p=plans.get(curPackPlan),v=$('#pkcNew').value.trim().slice(0,24);if(!p||!v)return;$('#pkcNew').value='';if(!(p.packExtra||[]).includes(v))savePackExtra(p,'add',v);render();refreshPackViews()});
+$('#packCheckBody').addEventListener('submit',e=>{if(e.target.id!=='pkcAddF')return;e.preventDefault();const p=plans.get(curPackPlan),v=$('#pkcNew').value.trim().slice(0,24);if(!p||!v)return;if(PACK_SKIP.has(v)){toast('의상과 가발은 짐싸기 목록에서 빼 두었어요');return}$('#pkcNew').value='';if(!(p.packExtra||[]).includes(v))savePackExtra(p,'add',v);render();refreshPackViews()});
 $('#packCheckBody').addEventListener('click',e=>{const p=plans.get(curPackPlan);if(!p||!db)return;const r=e.target.closest('[data-pkcremove]');if(r){savePackExtra(p,'remove',r.dataset.pkcremove);render();refreshPackViews();return}if(e.target.closest('[data-pkcclear]'))savePackCheck(p,{})});
 function drawPackDlg(){
- const B=new Set(U.packBase||[]);
+ const B=new Set(packBaseItems());
  $('#pkPresets').innerHTML=PACK_PRESETS.map(([cat,L])=>`<div class="pk-cat"><h3>${cat}</h3><div class="pk-chips">${L.map(nm=>`<button type="button" class="pk-chip" data-pkpre="${esc(nm)}" aria-pressed="${B.has(nm)}">${B.has(nm)?'✓ ':''}${esc(nm)}</button>`).join('')}</div></div>`).join('');
- const cust=(U.packBase||[]).filter(nm=>!ALL_PRESET.has(nm));
+ const cust=packBaseItems().filter(nm=>!ALL_PRESET.has(nm));
  $('#pkCustom').innerHTML=cust.length?cust.map(nm=>`<button type="button" class="pk-chip" data-pkpre="${esc(nm)}" aria-pressed="true">${esc(nm)} ✕</button>`).join(''):'<span class="hint">직접 추가한 항목이 아직 없어요.</span>'}
 function openPackSet(){if(!db)return toast('아직 연결되지 않았어요');drawPackDlg();$('#packDlg').showModal()}
 $('#pkPresets').addEventListener('click',e=>{const b=e.target.closest('[data-pkpre]');if(!b||!db)return;const nm=b.dataset.pkpre,cur=[...(U.packBase||[])];const nx=cur.includes(nm)?cur.filter(x=>x!==nm):[...cur,nm];saveMe({packBase:nx}).catch(fail);drawPackDlg();refreshPackViews()});
 $('#pkCustom').addEventListener('click',e=>{const b=e.target.closest('[data-pkpre]');if(!b||!db)return;const nm=b.dataset.pkpre,nx=(U.packBase||[]).filter(x=>x!==nm);saveMe({packBase:nx}).catch(fail);drawPackDlg();refreshPackViews()});
-$('#pkAddF').onsubmit=e=>{e.preventDefault();const nm=$('#pk_new').value.trim().slice(0,24);if(!nm||!db)return;if(!(U.packBase||[]).includes(nm))saveMe({packBase:[...(U.packBase||[]),nm]}).catch(fail);$('#pk_new').value='';drawPackDlg();refreshPackViews()};
+$('#pkAddF').onsubmit=e=>{e.preventDefault();const nm=$('#pk_new').value.trim().slice(0,24);if(!nm||!db)return;if(PACK_SKIP.has(nm))return toast('의상과 가발은 짐싸기 목록에서 빼 두었어요');if(!(U.packBase||[]).includes(nm))saveMe({packBase:[...(U.packBase||[]),nm]}).catch(fail);$('#pk_new').value='';drawPackDlg();refreshPackViews()};
 
-function vPackPrep(){const P=[...plans.values()].filter(p=>!isDone(p)).sort(byWhen);return `<div class="sec"><div class="sec-h"><h2>준비·짐</h2><button type="button" class="qbtn" data-hlp="pack" aria-label="짐싸기 도움말">?</button></div><div class="sf"><button type="button" data-prepmode="ship" aria-pressed="false">배송</button><button type="button" data-prepmode="pack" aria-pressed="true">짐싸기</button></div><button type="button" class="ghost mini" data-packset>내 기본 짐싸기 세팅 ${(U.packBase||[]).length}</button>${P.length?`<div class="pgs">${P.map(p=>{const s=packStat(p);return `<section class="pg"><h3><a href="#" data-plan="${esc(p.id)}">${esc(label(p))}</a><small>${pWhen(p)}</small></h3><p class="pack-progress">짐싸기 ${s.done} / ${s.tot}</p><button type="button" class="go mini" data-packopen="${esc(p.id)}">체크하기</button></section>`}).join('')}</div>`:'<div class="empty">예정된 플랜이 없어요. 플랜을 추가하면 짐싸기를 확인할 수 있어요.</div>'}</div>`}
+const prepDateTag=p=>{const due=p.date&&p.date>=today()?p.date===today()?'오늘':'D-'+dayGap(today(),p.date):'';return `<span class="pg-date">${esc(pWhen(p))}${due?`<small>${due}</small>`:''}</span>`};
+function prepModeSwitch(){return `<div class="prep-mode-switch" role="group" aria-label="준비 화면 선택"><button type="button" data-prepmode="ship" aria-pressed="${prepMode==='ship'}"><b>배송 준비</b><small>의상·가발 등 주문과 도착 상태</small></button><button type="button" data-prepmode="pack" aria-pressed="${prepMode==='pack'}"><b>짐싸기</b><small>촬영날 가져갈 물건 체크</small></button></div>`}
+function vPackPrep(){const P=[...plans.values()].filter(p=>!isDone(p)).sort(byWhen);return `<div class="sec"><div class="sec-h"><h2>촬영별 짐싸기</h2><button type="button" class="qbtn" data-hlp="pack" aria-label="짐싸기 도움말">?</button></div>${prepModeSwitch()}<p class="prep-mode-note">의상과 가발은 기본으로 챙기는 품목이라 목록에서 제외했어요. 소품과 촬영에 필요한 물건을 플랜별로 확인해요.</p><button type="button" class="ghost mini" data-packset>내 기본 짐싸기 세팅 ${packBaseItems().length}</button>${P.length?`<div class="pgs">${P.map(p=>{const s=packStat(p);return `<section class="pg"><h3><a href="#" data-plan="${esc(p.id)}">${esc(label(p))}</a>${prepDateTag(p)}</h3><p class="pack-progress">짐싸기 ${s.done} / ${s.tot}</p><button type="button" class="go mini" data-packopen="${esc(p.id)}">체크하기</button></section>`}).join('')}</div>`:'<div class="empty">예정된 플랜이 없어요. 플랜을 추가하면 짐싸기를 확인할 수 있어요.</div>'}</div>`}
 function vPrep(){if(prepMode==='pack')return vPackPrep();const T=today(),F={all:['전체',()=>true],none:['안 산 것',x=>stageOf(x)==='none'],ship:['배송 중',x=>stageOf(x)==='ship']},P=[...plans.values()].filter(p=>!isDone(p)&&(p.date||itemsOf(p.id).some(x=>stageOf(x)!=='none'))).sort(byWhen).map(p=>({p,L:prepRows(p)}));
  const com=[...items.values()].filter(x=>!getP(x.planId)&&(stageOf(x)==='ship'||stay.has(x.id)));if(com.length)P.push({p:null,L:com});
  const cnt=k=>P.reduce((a,g)=>a+g.L.filter(F[k][1]).length,0);if(pf!=='all'&&!cnt(pf)&&!stay.size)pf='all';
  const row=x=>{const st=stageOf(x),u=st!=='done'&&buyUrl(x.link),w=st==='ship'?etaWarn(x):'';return `<div class="it">${`<div class="arn">${iName(x)}${x.route?` <small>${esc(x.route)}</small>`:''}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">구매 페이지 ↗</a>`:''}${st==='ship'?`<label class="eta2${w?' late':''}">${w||'도착 예정'}<input type="date" aria-label="도착 예정일" data-eta="${esc(x.id)}" value="${esc(x.eta||'')}"></label>`:''}</div>`}<button type="button" class="stg st-${st}" data-act="prep" data-id="${esc(x.id)}" data-pid="${esc(x.planId||'')}" data-cat="${x.cat}" aria-label="${CAT[x.cat]} 상태: ${STW[st]}, 눌러서 다음 단계">${SICON[st]}${STW[st]}</button></div>`};
- const card=({p,L})=>{const X=pf==='all'?L:L.filter(x=>F[pf][1](x)||x.id&&stay.has(x.id));if(!X.length)return '';const d=L.filter(x=>stageOf(x)==='done').length,ok=d===L.length,pk=p?packStat(p):null;return `<section class="pg"><h3>${p?`<a href="#" data-plan="${esc(p.id)}">${esc(label(p))}</a><small>${pWhen(p)}</small>${dday(p)}`:'<a>공통</a>'}</h3>${p?`<div class="pr0${ok?' ok':''}"><i style="width:${d/L.length*100}%"></i><span>${ok?'준비 끝':`${L.length}개 중 ${d}개 도착`}</span></div><button type="button" class="pk-mini" data-packopen="${esc(p.id)}">짐싸기 ${pk.done}/${pk.tot}</button>`:''}${X.map(row).join('')}</section>`};
+ const card=({p,L})=>{const X=pf==='all'?L:L.filter(x=>F[pf][1](x)||x.id&&stay.has(x.id));if(!X.length)return '';const d=L.filter(x=>stageOf(x)==='done').length,ok=d===L.length,pk=p?packStat(p):null;return `<section class="pg"><h3>${p?`<a href="#" data-plan="${esc(p.id)}">${esc(label(p))}</a>${prepDateTag(p)}`:'<a>공통</a>'}</h3>${p?`<div class="pr0${ok?' ok':''}"><i style="width:${d/L.length*100}%"></i><span>${ok?'준비 끝':`${L.length}개 중 ${d}개 도착`}</span></div><button type="button" class="pk-mini" data-packopen="${esc(p.id)}">짐싸기 ${pk.done}/${pk.tot}</button>`:''}${X.map(row).join('')}</section>`};
  const A=P,H=(n,G)=>{const h=G.map(card).join('');return h?`${n?`<h3 class="ghh">${n}</h3>`:''}<div class="pgs">${h}</div>`:''};
- return `<div class="sec"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><div class="sec-h" style="margin:0"><h2>준비·짐</h2><button type="button" class="qbtn" data-hlp="prep" aria-label="준비 탭 도움말" title="준비 탭 도움말">?</button></div><button type="button" class="ghost mini" data-packset>내 기본 짐싸기 세팅 ${(U.packBase||[]).length}</button></div><div class="sf"><button type="button" data-prepmode="ship" aria-pressed="true">배송</button><button type="button" data-prepmode="pack" aria-pressed="false">짐싸기</button></div>${P.length?`<div class="sf" role="group" aria-label="골라 보기">${Object.keys(F).filter(k=>k==='all'||k===pf||cnt(k)).map(k=>`<button type="button" data-pf="${k}" aria-pressed="${k===pf}">${F[k][0]}${k==='all'?'':' '+cnt(k)}</button>`).join('')}</div>${H('',A.filter(g=>g.p?.date))}${H('날짜 미정',A.filter(g=>g.p&&!g.p.date))}${H('플랜 없음',A.filter(g=>!g.p))}`:'<p>배송·준비물을 추적할 플랜이 없어요.</p>'}</div>`}
+ return `<div class="sec"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><div class="sec-h" style="margin:0"><h2>배송 준비</h2><button type="button" class="qbtn" data-hlp="prep" aria-label="준비 탭 도움말" title="준비 탭 도움말">?</button></div><button type="button" class="ghost mini" data-packset>내 기본 짐싸기 세팅 ${packBaseItems().length}</button></div>${prepModeSwitch()}<p class="prep-mode-note">각 플랜의 날짜와 D-day를 보며 의상·가발·소품의 주문과 도착 상태를 확인해요.</p>${P.length?`<div class="sf" role="group" aria-label="골라 보기">${Object.keys(F).filter(k=>k==='all'||k===pf||cnt(k)).map(k=>`<button type="button" data-pf="${k}" aria-pressed="${k===pf}">${F[k][0]}${k==='all'?'':' '+cnt(k)}</button>`).join('')}</div>${H('',A.filter(g=>g.p?.date))}${H('날짜 미정',A.filter(g=>g.p&&!g.p.date))}${H('플랜 없음',A.filter(g=>!g.p))}`:'<p>배송·준비물을 추적할 플랜이 없어요.</p>'}</div>`}
 /* 보낼 것: 예약·판매됐거나 돈을 받았는데 아직 안 보낸 것 */
 const toSend=x=>{const v=x.sale||{};return sellOf(x)==='on'&&!v.ship&&(!!v.paid||v.state==='reserved'||v.state==='sold')};
 const saleSel=x=>`<select aria-label="판매 상태" data-sstate="${esc(x.id)}">${Object.keys(SALE).map(k=>`<option value="${k}" ${saleSt(x)===k?'selected':''}>${SALE[k]}</option>`).join('')}</select>`;
@@ -1616,9 +1623,10 @@ function vCost(){
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 6px"><h3 style="font-size:18px">공통 지출${com.cost?` <small style="font-size:14px;color:var(--mute)">${won(com.cost-com.back)}</small>`:''}</h3><button type="button" class="mini" data-act="newCommon">+ 공통 지출 추가</button></div>
  ${com.L.length?`<div class="scroll"><table class="stack"><thead><tr><th>분류</th><th>구매처</th><th class="n">금액</th><th>결제</th><th>상태</th></tr></thead><tbody>${com.L.map(x=>`<tr data-item="${esc(x.id)}"><td>${CAT[x.cat]}</td><td>${esc(x.route||'')}</td><td class="n">${won(sumP(paysOf(x)))}</td><td>${payTags(paysOf(x))}</td><td>${STW[stageOf(x)]}</td></tr>`).join('')}</tbody></table></div>`:'<p style="margin:0">렌즈·실핀처럼 특정 플랜에 안 묶이는 지출을 여기에 적어요.</p>'}</div>
  <div class="sec"><h2>분류별</h2>${Object.keys(CL).map(k=>`<div class="rowbar"><span>${CL[k]}</span><div><i style="width:${cats[k]/mx*100}%"></i></div><b>${won(cats[k])}</b></div>`).join('')}</div>`}
-function vMore(){if(moreMode==='events')return `<div class="sec"><button type="button" class="ghost mini" data-tool="menu">← 설정·도구</button>${vEvents()}</div>`;return `<div class="sec"><div class="sec-h"><h2>설정·도구</h2></div><div class="more-menu"><button type="button" class="more-card" data-tool="events"><b>월별 행사</b><small>행사 달력을 보고 관심 행사와 추가 행사를 관리해요.</small></button><button type="button" class="more-card" data-tool="studios"><b>스튜디오 목록</b><small>저장한 스튜디오를 찾아보고 관리해요.</small></button><button type="button" class="more-card" data-tool="pack"><b>내 기본 짐싸기 세팅</b><small>자주 챙기는 물건을 골라 촬영마다 적용해요.</small></button>${isGrp()?`<button type="button" class="more-card" data-tool="group"><b>그룹 설정</b><small>멤버와 공동 정산을 관리해요.</small></button>`:''}<button type="button" class="more-card" data-tool="settings"><b>설정·백업 / 복원</b><small>내 설정과 데이터 백업을 관리해요.</small></button>${!isApp()&&(isPhone||insEv)?`<button type="button" class="more-card" data-tool="install"><b>앱으로 설치</b><small>홈 화면에서 바로 열 수 있게 설치해요.</small></button>`:''}${isAdmin?`<button type="button" class="more-card" data-tool="admin"><b>공용 행사 노출 관리</b><small>행사 탭에 표시할 항목을 관리해요.</small></button>`:''}<div class="more-card" aria-label="앱 버전"><b>코스 플랜</b><small>${$('#ver').textContent||'v3.0.0'}</small></div></div></div>`}
+function vMore(){if(moreMode==='events')return `<div class="sec"><button type="button" class="ghost mini" data-tool="menu">← 설정·도구</button>${vEvents()}</div>`;return `<div class="sec"><div class="sec-h"><h2>설정·도구</h2></div><div class="more-menu"><button type="button" class="more-card" data-tool="events"><b>월별 행사</b><small>행사 달력을 보고 관심 행사와 추가 행사를 관리해요.</small></button><button type="button" class="more-card" data-tool="studios"><b>스튜디오 목록</b><small>저장한 스튜디오를 찾아보고 관리해요.</small></button><button type="button" class="more-card" data-tool="pack"><b>내 기본 짐싸기 세팅</b><small>자주 챙기는 물건을 골라 촬영마다 적용해요.</small></button>${isGrp()?`<button type="button" class="more-card" data-tool="group"><b>그룹 설정</b><small>멤버와 공동 정산을 관리해요.</small></button>`:''}<button type="button" class="more-card" data-tool="settings"><b>설정·백업 / 복원</b><small>내 설정과 데이터 백업을 관리해요.</small></button>${!isApp()&&(isPhone||insEv)?`<button type="button" class="more-card" data-tool="install"><b>앱으로 설치</b><small>홈 화면에서 바로 열 수 있게 설치해요.</small></button>`:''}${isAdmin?`<button type="button" class="more-card" data-tool="admin"><b>공용 행사 노출 관리</b><small>행사 탭에 표시할 항목을 관리해요.</small></button>`:''}<div class="more-card" aria-label="앱 버전"><b>코스 플랜</b><small>${$('#ver').textContent||'v3.0.1'}</small></div></div></div>`}
+const sampleHref=()=>location.pathname.replace(/index\.html$/,'')+'?demo=1';
 function render(force){if(drag?.on&&!force)return;const a=document.activeElement;if(!force&&a&&a.closest&&a.closest('#view')&&a.matches('input:not([type=checkbox])')){pending=true;return}pending=false;
- renderFigs();$('#view').innerHTML=(!demo&&(!db||!(seen.p&&seen.i)))?`<div class="loading">${loadError?'데이터를 불러오지 못했어요. 다시 시도해 주세요.':'플랜을 불러오는 중이에요.'}</div>`:{cal:vCal,arrive:vPrep,sales:vSales,cost:vCost,more:vMore}[tab]();if(popFor&&!document.contains(popFor))hidePop();
+ renderFigs();const body=(!demo&&(!db||!(seen.p&&seen.i)))?`<div class="loading">${loadError?'데이터를 불러오지 못했어요. 다시 시도해 주세요.':'플랜을 불러오는 중이에요.'}</div>`:{cal:vCal,arrive:vPrep,sales:vSales,cost:vCost,more:vMore}[tab]();const sample=(!demo&&!SHAREID&&(tab==='cal'||tab==='arrive'))?`<aside class="sample-intro"><div><b>처음 쓰시나요?</b><span>예시 데이터로 플랜·배송 준비·짐싸기 흐름을 둘러봐요.</span></div><a class="go mini" href="${esc(sampleHref())}" target="_blank" rel="noopener">견본 보기</a></aside>`:'';$('#view').innerHTML=sample+body;if(popFor&&!document.contains(popFor))hidePop();
  if(drag?.on){const n=document.querySelector(`.chip[data-pid="${CSS.escape(drag.id)}"]`);if(n){drag.el=n;n.classList.add('dragging')}drag.tgt=null}
  if($('#planDlg').open)renderPlanLive();if($('#blDlg').open)blSync()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50));
@@ -1789,7 +1797,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.0.0';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.0.1';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -2586,7 +2594,7 @@ async function saveMe(patch){applyMe({nickname:U.nickname,hideEvents:U.hide,hide
 
 function startSpaceData(){
  unsubs.forEach(u=>u());unsubs=[];got={p:false,i:false};seen={p:false,i:false};loadError=false;
- const idle=demo?'둘러보기 · 입력한 내용은 이 브라우저에만 저장돼요':'';
+ const idle=demo?'견본 둘러보기 · 변경 내용은 이 브라우저에만 저장돼요':'';
  note('불러오는 중…');clearTimeout(timer);
  timer=setTimeout(()=>{if(!(got.p&&got.i))note('데이터에 아직 연결되지 않았어요. 인터넷 연결을 확인해 주세요.')},10000);
  const sub=(col,map,key)=>db.collection(col).onSnapshot({includeMetadataChanges:true},s=>{
@@ -2648,8 +2656,29 @@ async function createGroup(name){
  await ref.set(doc);groups.set(ref.id,{...doc,id:ref.id});
  toast(`'${doc.name}' 그룹을 만들었어요`);openGroup(ref.id)}
 
-/* 둘러보기용 저장소 */
-function localDb(){const KEY='cosplan_demo2';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}S=S||window.DEMO_SEED?.()||{};const L=[],copy=v=>JSON.parse(JSON.stringify(v));
+/* 둘러보기용 견본 데이터와 로컬 저장소: 실제 로그인 계정에는 쓰지 않음 */
+function demoDate(days){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+days);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function demoSeed(){const now=Date.now(),d1=demoDate(4),d2=demoDate(11),d3=demoDate(19),item=(id,pid,cat,memo,stage,eta='',cost=0,date=d1)=>{const pays=cost?[{payer:'me',amount:cost}]:[];return{id,...newItem({planId:pid,cat,stage}),memo,stage,eta,cost,pays,payer:'me',date,created:now,updated:now}};return{
+ _sampleVersion:1,
+ me:{me:{nickname:'견본 플랜',packBase:['렌즈·렌즈통·리뉴','메이크업 파우치','실핀·U핀','보조배터리·충전선','물·간식']}},
+ plans:{
+  'sample-starlight':{...planDoc({title:'별빛 마녀 스튜디오 촬영',work:'별빛 마녀',date:d1,month:d1.slice(0,7),kind:'스튜디오',booking:{place:'달빛 스튜디오 (견본)',start:'14:00',end:'17:00',pays:[{payer:'me',amount:72000}],text:'예약 완료',travel:[]},memo:'전신 사진부터 찍고, 마지막에 지팡이 소품 컷을 남겨요.'}),packExtra:['소품 파우치','촬영 참고 메모'],packDone:{'b:렌즈·렌즈통·리뉴':true,'b:메이크업 파우치':true,'x:소품 파우치':true}},
+  'sample-garden':{...planDoc({title:'벚꽃 기사 야외 촬영',work:'벚꽃 기사',date:d2,month:d2.slice(0,7),kind:'야외',booking:{place:'숲속 촬영지 (견본)',start:'10:30',end:'12:30',pays:[],text:'집합 위치를 전날 확인',travel:[]},memo:'바람이 세면 망토 컷은 먼저 촬영해요.'}),packExtra:['접이식 돗자리','예비 배터리'],packDone:{'b:실핀·U핀':true}},
+  'sample-festival':{...planDoc({title:'봄 코스 행사 참가',work:'봄 행사 코스',date:d3,month:d3.slice(0,7),kind:'행사',booking:{place:'봄 코스 행사 (견본)',start:'09:30',end:'16:00',pays:[],text:'입장 QR 저장',travel:[]},memo:'오전에는 무대, 오후에는 야외 촬영 구역을 둘러봐요.'}),packExtra:['입장 QR 확인','휴대용 손풍기'],packDone:{}}
+ },
+ items:{
+  'sample-item-costume-1':item('sample-item-costume-1','sample-starlight','costume','마녀 원피스','done','',42000,d1),
+  'sample-item-wig-1':item('sample-item-wig-1','sample-starlight','wig','은빛 롱웨이브','ship',demoDate(3),18000,d1),
+  'sample-item-prop-1':item('sample-item-prop-1','sample-starlight','prop','별 모양 지팡이','done','',5000,d1),
+  'sample-item-costume-2':item('sample-item-costume-2','sample-garden','costume','벚꽃 기사 재킷','ship',demoDate(8),32000,d2),
+  'sample-item-wig-2':item('sample-item-wig-2','sample-garden','wig','짧은 분홍 가발','done','',14000,d2),
+  'sample-item-prop-2':item('sample-item-prop-2','sample-garden','prop','검 모양 소품','done','',9000,d2),
+  'sample-item-costume-3':item('sample-item-costume-3','sample-festival','costume','행사용 의상','none','',28000,d3),
+  'sample-item-wig-3':item('sample-item-wig-3','sample-festival','wig','행사용 가발','none','',12000,d3),
+  'sample-item-prop-3':item('sample-item-prop-3','sample-festival','prop','작은 손소품','done','',3000,d3)
+ },personal:{},myEvents:{}
+}}
+function localDb(){const KEY=sampleMode?'cosplan_sample_v1':'cosplan_demo2';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S)S=window.DEMO_SEED?.()||demoSeed();else if(!S._sampleVersion&&!Object.keys(S.plans||{}).length&&!Object.keys(S.items||{}).length)S=demoSeed();const L=[],copy=v=>JSON.parse(JSON.stringify(v));
  const snap=c=>({docs:Object.entries(S[c]||{}).map(([id,v])=>({id,data:()=>copy(v)})),metadata:{fromCache:false}});
  const put=c=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('이 브라우저 저장 공간이 찼어요')}L.filter(l=>l.c===c).forEach(l=>setTimeout(()=>l.on&&l.f(snap(c))))};
  const set=(o,v)=>{for(const[k,w]of Object.entries(copy(v))){const P=k.split('.'),z=P.pop();let q=o;for(const x of P)q=q[x]=q[x]&&typeof q[x]==='object'?q[x]:{};q[z]=w}};
@@ -2886,8 +2915,8 @@ const HLP_DATA=[
  {id:'pack',cat:'card',title:'짐싸기 체크리스트',
   what:'촬영 전날 빼먹기 쉬운 물건을 체크하는 나만의 체크리스트예요. 기본 세팅을 한 번 골라 두면 모든 플랜에 자동 적용돼요.',
   feat:[
-   ['추천 기본 항목 선택','렌즈·가발망·실핀·보조배터리 등 많이 챙기는 항목을 버튼으로 골라 내 기본 세팅을 만들 수 있어요.'],
-   ['준비물은 따로 선택','플랜에 등록한 의상·가발·소품은 자동으로 들어오지 않아요. 필요하면 기본 세팅이나 이 촬영 추가 항목으로 골라 주세요.'],
+   ['촬영 날짜별로 확인','플랜 카드에 날짜와 D-day가 크게 표시돼요. 체크 진행률을 보고 해당 촬영의 짐싸기 목록을 열 수 있어요.'],
+   ['의상·가발은 목록에서 제외','의상과 가발은 기본으로 챙기는 품목이라 짐싸기 체크 목록에 넣지 않아요. 소품과 촬영 현장에서 필요한 물건을 기본 세팅이나 플랜별 추가 항목으로 관리해요.'],
    ['촬영별 추가 항목','우산·파라솔처럼 그날만 더 챙길 물건을 플랜마다 자유롭게 추가할 수 있어요.']
   ],
   how:[
