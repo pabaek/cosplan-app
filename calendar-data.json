@@ -104,20 +104,6 @@
   ],
   "events": [
     {
-      "id": "cw_424",
-      "name": "고양 서브컬처 페스티벌",
-      "short": "고양 서브컬처 페스티벌",
-      "start": "2026-11-14",
-      "end": "2026-11-14",
-      "region": "수도권",
-      "place": "일산 라페스타 문화의거리",
-      "kind": "동인",
-      "status": "confirmed",
-      "source": "https://comicw.net/c/424",
-      "tier": "minor",
-      "tag": "서브컬처"
-    },
-    {
       "id": "cw_414",
       "name": "지스타 2026 (G-STAR 2026)",
       "short": "지스타 2026",
@@ -127,50 +113,7 @@
       "place": "부산 벡스코(BEXCO)",
       "kind": "게임",
       "status": "confirmed",
-      "source": "https://comicw.net/c/414",
-      "tier": "core"
-    },
-    {
-      "id": "cw_415",
-      "name": "스카이코드 페스티벌",
-      "short": "스카이코드 페스티벌",
-      "start": "2026-11-22",
-      "end": "2026-11-22",
-      "region": "지방",
-      "place": "광주디자인진흥원",
-      "kind": "동인",
-      "status": "confirmed",
-      "source": "https://comicw.net/c/415",
-      "tier": "minor",
-      "tag": "서브컬처"
-    },
-    {
-      "id": "dc_lineage-festival-2026",
-      "name": "리니지 페스티벌: 아덴으로의 초대",
-      "short": "리니지 페스티벌: 아덴…",
-      "start": "2026-11-25",
-      "end": "2026-11-25",
-      "region": "수도권",
-      "place": "킨텍스 제2전시장 7B·8홀",
-      "kind": "게임",
-      "status": "confirmed",
-      "source": "https://event.plaync.com/promo/261111_festival",
-      "tier": "minor",
-      "tag": "웹툰·기타"
-    },
-    {
-      "id": "dc_world-webtoon-festival-2026",
-      "name": "2026 월드 웹툰 페스티벌",
-      "short": "2026 월드 웹툰 페…",
-      "start": "2026-12-02",
-      "end": "2026-12-06",
-      "region": "수도권",
-      "place": "코엑스 B홀",
-      "kind": "게임",
-      "status": "confirmed",
-      "source": "https://wefe.kr/",
-      "tier": "minor",
-      "tag": "웹툰·기타"
+      "source": "https://comicw.net/c/414"
     },
     {
       "id": "dc_agf-2026",
@@ -182,8 +125,7 @@
       "place": "킨텍스 제1전시장 1~5홀",
       "kind": "게임",
       "status": "confirmed",
-      "source": "https://www.agfkorea.com/",
-      "tier": "core"
+      "source": "https://www.agfkorea.com/"
     },
     {
       "id": "dc_comic-world-340-ilsan",
@@ -195,35 +137,7 @@
       "place": "킨텍스 제1전시장",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://comicw.net/c/421",
-      "tier": "core"
-    },
-    {
-      "id": "dc_dnf-festival-2026",
-      "name": "2026 던파 페스티벌",
-      "short": "2026 던파 페스티벌",
-      "start": "2026-12-18",
-      "end": "2026-12-20",
-      "region": "수도권",
-      "place": "킨텍스 제2전시장 10홀",
-      "kind": "게임",
-      "status": "confirmed",
-      "source": "https://df.nexon.com/pr/dnffestival26",
-      "tier": "minor",
-      "tag": "게임"
-    },
-    {
-      "id": "cw_426",
-      "name": "대키하바라 코스프레 데이",
-      "short": "대키하바라 코스프레 데…",
-      "start": "2026-12-19",
-      "end": "2026-12-19",
-      "region": "지방",
-      "place": "대구광역시 중구 동성로6길 61,스파크 3층 대키하바라",
-      "kind": "동인",
-      "status": "confirmed",
-      "source": "https://comicw.net/c/426",
-      "tier": "core"
+      "source": "https://comicw.net/c/421"
     },
     {
       "id": "cw_443",
@@ -235,8 +149,7 @@
       "place": "서울랜드",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://comicw.net/c/443",
-      "tier": "core"
+      "source": "https://comicw.net/c/443"
     },
     {
       "id": "c109",
@@ -248,22 +161,7 @@
       "place": "도쿄 빅사이트",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://comicw.net/c",
-      "tier": "core"
-    },
-    {
-      "id": "cw_433",
-      "name": "제2회 T-CON",
-      "short": "T-CON",
-      "start": "2027-01-09",
-      "end": "2027-01-09",
-      "region": "수도권",
-      "place": "용산컨벤션센터 2F",
-      "kind": "동인",
-      "status": "confirmed",
-      "source": "https://comicw.net/c/433",
-      "tier": "minor",
-      "tag": "카드"
+      "source": "https://comicw.net/c"
     },
     {
       "id": "cw341",
@@ -275,50 +173,7 @@
       "place": "킨텍스 제1전시장",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://comicw.net/e/341/8",
-      "tier": "core"
-    },
-    {
-      "id": "endfield1",
-      "name": "엔드필드 1주년 페스티벌",
-      "short": "엔드필드",
-      "start": "2027-01-09",
-      "end": "2027-01-10",
-      "region": "수도권",
-      "place": "킨텍스 제2전시장 10A홀",
-      "kind": "게임",
-      "status": "confirmed",
-      "source": "https://goyangcon.com/events/endfield-1st-festival-2027-kintex/",
-      "tier": "minor",
-      "tag": "게임"
-    },
-    {
-      "id": "howl27",
-      "name": "하울수프 27",
-      "short": "하울수프",
-      "start": "2027-01-16",
-      "end": "2027-01-16",
-      "region": "수도권",
-      "place": "수원메쎄 2홀",
-      "kind": "동인",
-      "status": "confirmed",
-      "source": "https://comicw.net/c",
-      "tier": "minor",
-      "tag": "퍼리"
-    },
-    {
-      "id": "dfesta36",
-      "name": "제36회 디. 페스타",
-      "short": "디페스타",
-      "start": "2027-01-30",
-      "end": "2027-01-30",
-      "region": "수도권",
-      "place": "서울",
-      "kind": "동인",
-      "status": "confirmed",
-      "source": "https://duckcal.net/category/event",
-      "tier": "minor",
-      "tag": "회지·온리전"
+      "source": "https://comicw.net/e/341/8"
     },
     {
       "id": "cw_444",
@@ -330,22 +185,7 @@
       "place": "서울랜드",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://comicw.net/c/444",
-      "tier": "core"
-    },
-    {
-      "id": "dc_novel-only-chapter-7",
-      "name": "소설 온리전 아아─, 이것이 『소설』이라는 것이다. Chapter 7",
-      "short": "소설 온리전 아아─, …",
-      "start": "2027-01-31",
-      "end": "2027-01-31",
-      "region": "수도권",
-      "place": "양재 aT센터",
-      "kind": "동인",
-      "status": "confirmed",
-      "source": "https://dongne.co/admission/2027-01-31",
-      "tier": "minor",
-      "tag": "회지·온리전"
+      "source": "https://comicw.net/c/444"
     },
     {
       "id": "illustar15",
@@ -357,8 +197,7 @@
       "place": "킨텍스 제2전시장",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://illustar.net/",
-      "tier": "core"
+      "source": "https://illustar.net/"
     },
     {
       "id": "cw342",
@@ -370,8 +209,7 @@
       "place": "수원메쎄",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://comicw.net/c",
-      "tier": "core"
+      "source": "https://comicw.net/c"
     },
     {
       "id": "cw_445",
@@ -383,8 +221,7 @@
       "place": "서울랜드",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://comicw.net/c/445",
-      "tier": "core"
+      "source": "https://comicw.net/c/445"
     },
     {
       "id": "cw343",
@@ -396,22 +233,7 @@
       "place": "벡스코 제1전시장",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://comicw.net/c",
-      "tier": "core"
-    },
-    {
-      "id": "ff14fan2027",
-      "name": "파이널판타지14 팬페스티벌 2027 서울",
-      "short": "파판14 팬페",
-      "start": "2027-03-13",
-      "end": "2027-03-14",
-      "region": "수도권",
-      "place": "고양",
-      "kind": "게임",
-      "status": "confirmed",
-      "source": "https://duckcal.net/category/event",
-      "tier": "minor",
-      "tag": "게임"
+      "source": "https://comicw.net/c"
     },
     {
       "id": "cw344",
@@ -423,8 +245,7 @@
       "place": "킨텍스 제1전시장",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://comicw.net/c",
-      "tier": "core"
+      "source": "https://comicw.net/c"
     },
     {
       "id": "cw345",
@@ -436,8 +257,7 @@
       "place": "청주 오스코",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://comicw.net/c",
-      "tier": "core"
+      "source": "https://comicw.net/c"
     },
     {
       "id": "illustar16",
@@ -449,8 +269,7 @@
       "place": "킨텍스",
       "kind": "동인",
       "status": "confirmed",
-      "source": "https://cosly.link/evt",
-      "tier": "core"
+      "source": "https://cosly.link/evt"
     }
   ],
   "subEvents": [
@@ -515,18 +334,6 @@
       "source": "https://cafe.naver.com/arknightskor/1247801"
     },
     {
-      "id": "dc_korea-game-awards-2026-vote",
-      "name": "2026 대한민국 게임대상 온라인 투표",
-      "short": "2026 대한민국 게임…",
-      "start": "2026-10-26",
-      "end": "2026-11-16",
-      "region": "",
-      "place": "",
-      "kind": "게임",
-      "status": "confirmed",
-      "source": "http://award.kgames.or.kr/2026gameawards/vote/game_vote_public_main.asp"
-    },
-    {
       "id": "dc_sanabi-aniplus-cafe-2026",
       "name": "산나비 × 애니플러스 콜라보 카페",
       "short": "산나비 × 애니플러스 …",
@@ -549,6 +356,18 @@
       "kind": "카페·팝업",
       "status": "confirmed",
       "source": "https://booking.kakao.com/detail/ticketStore/341289"
+    },
+    {
+      "id": "cw_424",
+      "name": "고양 서브컬처 페스티벌",
+      "short": "고양 서브컬처 페스티벌",
+      "start": "2026-11-14",
+      "end": "2026-11-14",
+      "region": "수도권",
+      "place": "일산 라페스타 문화의거리",
+      "kind": "동인",
+      "status": "confirmed",
+      "source": "https://comicw.net/c/424"
     },
     {
       "id": "dc_love-live-15th-anniversary-exhibition-se",
@@ -575,18 +394,6 @@
       "source": "https://ticket.yes24.com/Perf/60449"
     },
     {
-      "id": "dc_korea-game-awards-2026",
-      "name": "2026 대한민국 게임대상 시상식",
-      "short": "2026 대한민국 게임…",
-      "start": "2026-11-18",
-      "end": "2026-11-18",
-      "region": "지방",
-      "place": "벡스코(BEXCO)",
-      "kind": "게임",
-      "status": "confirmed",
-      "source": "http://award.kgames.or.kr/2026gameawards/"
-    },
-    {
       "id": "dc_game-culture-festival-2026",
       "name": "2026 게임문화축제 (PLAY K)",
       "short": "2026 게임문화축제",
@@ -597,6 +404,18 @@
       "kind": "게임",
       "status": "confirmed",
       "source": "https://kgcf.kr/"
+    },
+    {
+      "id": "cw_415",
+      "name": "스카이코드 페스티벌",
+      "short": "스카이코드 페스티벌",
+      "start": "2026-11-22",
+      "end": "2026-11-22",
+      "region": "지방",
+      "place": "광주디자인진흥원",
+      "kind": "동인",
+      "status": "confirmed",
+      "source": "https://comicw.net/c/415"
     },
     {
       "id": "cw_410",
@@ -755,28 +574,16 @@
       "source": "https://maplestory.nexon.com/promotion/event/2026/20261112/event01"
     },
     {
-      "id": "dc_lck-awards-2026",
-      "name": "2026 LCK 어워드",
-      "short": "2026 LCK 어워드",
-      "start": "2026-12-16",
-      "end": "2026-12-16",
+      "id": "dc_dnf-festival-2026",
+      "name": "2026 던파 페스티벌",
+      "short": "2026 던파 페스티벌",
+      "start": "2026-12-18",
+      "end": "2026-12-20",
       "region": "수도권",
-      "place": "치지직 롤파크",
-      "kind": "게임",
-      "status": "check",
-      "source": "https://chzzk.naver.com/9381e7d6816e6d915a44a13c0195b202"
-    },
-    {
-      "id": "dc_hiwon-esports-awards-2026",
-      "name": "2026 하이원 e스포츠 대상",
-      "short": "2026 하이원 e스포…",
-      "start": "2026-12-17",
-      "end": "2026-12-17",
-      "region": "수도권",
-      "place": "큐브 컨벤션 센터",
+      "place": "킨텍스 제2전시장 10홀",
       "kind": "게임",
       "status": "confirmed",
-      "source": "https://www.sooplive.com/station/kespa"
+      "source": "https://df.nexon.com/pr/dnffestival26"
     },
     {
       "id": "cw_425",
@@ -827,6 +634,18 @@
       "source": "https://nol.yanolja.com/ticket/products/26016374"
     },
     {
+      "id": "cw_426",
+      "name": "대키하바라 코스프레 데이",
+      "short": "대키하바라 코스프레 데…",
+      "start": "2026-12-19",
+      "end": "2026-12-19",
+      "region": "지방",
+      "place": "대구광역시 중구 동성로6길 61,스파크 3층 대키하바라",
+      "kind": "동인",
+      "status": "confirmed",
+      "source": "https://comicw.net/c/426"
+    },
+    {
       "id": "dc_lost-ark-loa-on-winter-2026",
       "name": "로스트아크 로아온 윈터 2026",
       "short": "로스트아크 로아온 윈터…",
@@ -861,6 +680,66 @@
       "kind": "카페·팝업",
       "status": "confirmed",
       "source": "https://www.instagram.com/p/Df3Yi-tk2-9/"
+    },
+    {
+      "id": "cw_433",
+      "name": "제2회 T-CON",
+      "short": "T-CON",
+      "start": "2027-01-09",
+      "end": "2027-01-09",
+      "region": "수도권",
+      "place": "용산컨벤션센터 2F",
+      "kind": "동인",
+      "status": "confirmed",
+      "source": "https://comicw.net/c/433"
+    },
+    {
+      "id": "endfield1",
+      "name": "엔드필드 1주년 페스티벌",
+      "short": "엔드필드",
+      "start": "2027-01-09",
+      "end": "2027-01-10",
+      "region": "수도권",
+      "place": "킨텍스 제2전시장 10A홀",
+      "kind": "게임",
+      "status": "confirmed",
+      "source": "https://goyangcon.com/events/endfield-1st-festival-2027-kintex/"
+    },
+    {
+      "id": "howl27",
+      "name": "하울수프 27",
+      "short": "하울수프",
+      "start": "2027-01-16",
+      "end": "2027-01-16",
+      "region": "수도권",
+      "place": "수원메쎄 2홀",
+      "kind": "동인",
+      "status": "confirmed",
+      "source": "https://comicw.net/c"
+    },
+    {
+      "id": "dfesta36",
+      "name": "제36회 디. 페스타",
+      "short": "디페스타",
+      "start": "2027-01-30",
+      "end": "2027-01-30",
+      "region": "수도권",
+      "place": "서울",
+      "kind": "동인",
+      "status": "confirmed",
+      "source": "https://duckcal.net/category/event"
+    },
+    {
+      "id": "ff14fan2027",
+      "name": "파이널판타지14 팬페스티벌 2027 서울",
+      "short": "파판14 팬페",
+      "start": "2027-03-13",
+      "end": "2027-03-14",
+      "region": "수도권",
+      "place": "고양",
+      "kind": "게임",
+      "status": "confirmed",
+      "source": "https://duckcal.net/category/event"
     }
   ]
 }

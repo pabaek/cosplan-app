@@ -61,6 +61,20 @@ service cloud.firestore {
       allow get: if signedIn() && meEmail() == email;
     }
 
+    // 관리자 명단: 콘솔/CLI에서만 추가. 문서 ID = 이메일 (공개 저장소에 이메일 노출 방지)
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(db)/documents/admins/$(meEmail()));
+    }
+    match /admins/{email} {
+      allow get: if signedIn() && meEmail() == email;
+    }
+
+    // 공용 행사 노출 설정 (관리자만 수정, 로그인 사용자 누구나 읽기)
+    match /appConfig/events {
+      allow get: if signedIn();
+      allow create, update: if isAdmin();
+    }
+
     // 개인 공간: 본인만 읽고 쓰기
     match /users/{uid} {
       allow get, update, delete: if isMe(uid);
