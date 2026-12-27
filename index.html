@@ -182,7 +182,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 @media(max-width:700px){
 header{padding:10px 12px 0}
 header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center}header .wrap>.top{grid-area:1/1}header .wrap>.acct{grid-area:1/2;width:min(220px,100%);margin:0}
-header h1{font-size:26px}.brandline h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1{font-size:23px}.brandline h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #moreBtn{display:block;flex:none;min-height:44px}
 #moreBtn{width:44px;padding:0;background:var(--card);color:var(--mute);font-size:20px;line-height:1}
 .acct{display:flex;justify-content:flex-end;max-width:100%;margin:6px 0 0}.acct button{min-height:36px;padding:0 9px;font-size:12px}.acct #spaceSel{flex:none;max-width:150px}
@@ -192,7 +192,7 @@ header h1{font-size:26px}.brandline h1{white-space:nowrap;overflow:hidden;text-o
 nav button{padding:0 13px}
 }
 </style>
-<div id="gate"><div style="width:min(420px,100%)"><h1>코스 플랜</h1><p id="gateMsg">구글 계정으로 로그인해 주세요.</p><div id="inAppBox" class="inapp" hidden></div><button type="button" class="go" id="loginBtn">Google로 로그인</button><button type="button" class="ghost mini" data-sample-pdf style="margin-top:8px">레퍼런스·PDF 견본 보기</button><button type="button" class="ghost" id="gateRetry" hidden>다시 시도</button><button type="button" class="ghost" id="gateOut" hidden>다른 계정으로 로그인</button><p class="hint" style="margin-top:14px"><button type="button" class="tlink" data-helpopen style="font-size:13px">사용법·도움말</button> · <a href="privacy.html">개인정보처리방침</a></p></div></div>
+<div id="gate"><div style="width:min(420px,100%)"><h1>코스 플랜</h1><p id="gateMsg">구글 계정으로 로그인해 주세요.</p><div id="inAppBox" class="inapp" hidden></div><button type="button" class="go" id="loginBtn">Google로 로그인</button><button type="button" class="ghost" id="gateRetry" hidden>다시 시도</button><button type="button" class="ghost" id="gateOut" hidden>다른 계정으로 로그인</button><p class="hint" style="margin-top:14px"><button type="button" class="tlink" data-helpopen style="font-size:13px">사용법·도움말</button> · <a href="privacy.html">개인정보처리방침</a></p></div></div>
 <header><div class="wrap">
  <div class="acct" id="acct"><select id="spaceSel" aria-label="플랜 전환" hidden style="width:auto;min-height:32px;padding:2px 8px;font-size:13px"></select><button type="button" id="gcBtn">구글 일정</button><button type="button" data-colopen id="colBtn">테마·색</button><button type="button" class="qbtn" id="helpBtn" data-helpopen aria-label="도움말">?</button><button type="button" id="outBtn">로그아웃</button><button type="button" id="grpBtn" hidden>그룹 설정</button><button type="button" id="setBtn" hidden>설정·백업</button><button type="button" id="appBtn" hidden>앱으로 설치</button><button type="button" id="stBtn" hidden>스튜디오 목록</button><span class="ver" id="ver"></span></div>
  <div class="top"><div class="brandline"><h1 id="gTitle">코스 플랜</h1><span class="brand-badge">COSPLAN</span></div><button type="button" id="moreBtn" hidden aria-expanded="false" aria-controls="acct">⋯</button></div>
@@ -1782,7 +1782,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.0.1';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.0.0';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
