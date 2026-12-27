@@ -62,6 +62,7 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5
 #grpDlg,#setDlg,#cardDlg,#verDlg,#helpDlg{width:min(580px,calc(100vw - 16px))}#onbDlg{width:min(460px,calc(100vw - 16px))}.mlist{display:grid;gap:6px}.mlist .tl b{font-weight:500}
 .inapp{background:var(--warnbg);border:1.5px solid var(--warn);border-radius:16px;padding:12px 14px;margin:0 0 16px;text-align:start;display:grid;gap:8px;font-size:13.5px;line-height:1.55;color:var(--ink)}.inapp b{color:var(--warn);font-size:14.5px}.inapp p{margin:0!important;color:var(--ink)!important;line-height:1.55!important}.inapp .go{width:100%;min-height:44px!important;font-size:15px!important;padding:0 16px!important}
 .onb-box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.sample-sheet{max-width:440px;margin:0 auto;background:#fff;color:#2b2131;border:1px solid #ead9e2;border-radius:12px;padding:18px;display:grid;gap:12px;box-shadow:0 6px 20px #3a103018}.sample-sheet h3{font-size:21px;margin:0}.sample-sheet p{margin:0;line-height:1.5}.sample-kicker{font-size:11px;font-weight:700;letter-spacing:.08em;color:#d93f7e}.sample-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.sample-meta span,.sample-note{background:#fff6fa;border-radius:9px;padding:8px;font-size:12.5px}.sample-note b{display:block;margin-bottom:3px}.sample-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.sample-shot{aspect-ratio:4/5;border-radius:8px;display:grid;place-items:end center;padding:7px;color:#fff;font-size:11px;font-weight:700;background:linear-gradient(155deg,#b8a2dc,#6f547c 58%,#322d3b)}.sample-shot:nth-child(2){background:linear-gradient(145deg,#f2bbce,#a95e80 58%,#423245)}.sample-shot:nth-child(3){background:linear-gradient(145deg,#d6d1c2,#74716b 58%,#36323a)}
 #gcBtn.dirty::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-inline-start:5px;vertical-align:middle}
 .ev-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.ev-top input{flex:1 1 12em;min-height:40px}
 .ev-m{margin:18px 0 8px;font-size:18px;color:var(--pink);display:flex;align-items:baseline;gap:8px}.ev-m small{font:500 13px "IBM Plex Sans KR",sans-serif;color:var(--mute)}
@@ -162,12 +163,18 @@ header .wrap{display:grid;grid-template-columns:minmax(170px,1fr) auto;gap:0 16p
 .wrap{max-width:1240px;margin:0 auto}
 header h1{font-size:clamp(28px,3.4vw,38px);color:var(--pink)}
 .top{display:flex;align-items:center;gap:8px}.top h1{flex:1;overflow-wrap:anywhere}
+.brandline{display:flex;align-items:baseline;gap:9px;min-width:0}.brandline h1{margin:0;min-width:0}.brand-badge{font:700 11px/1 "IBM Plex Sans KR",sans-serif;color:var(--mute);border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 8px;white-space:nowrap}
 #moreBtn{display:none}
 .figs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
 .fig{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:10px;padding:4px 12px}
 .fig span{font-size:13px;color:var(--mute)}
 .fig b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig.pool b{color:var(--tpool)}.fig.q b{color:var(--warn)}
+.more-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.more-card{display:grid;gap:5px;text-align:start;align-content:start;min-height:92px;padding:14px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.more-card b{font-size:15px}.more-card small{font-size:12.5px;color:var(--mute);font-weight:400;line-height:1.4}
+.cal-day{display:grid;gap:8px;background:var(--lavbg);border:1.5px solid var(--lav);border-radius:16px;padding:12px 14px;margin:0 0 12px}.cal-day h2{font-size:19px;color:var(--lav)}.cal-day-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cal-day-row>span{flex:1 1 12em}
+.d1-card{display:grid;gap:10px;background:var(--lavbg);border-radius:14px;padding:12px}.d1-card p{margin:0}.pack-progress{font-weight:700;color:var(--mint)}
+.pack-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.d1-banner{width:100%;min-height:34px;padding:6px 12px;margin:0 0 10px;text-align:start;background:var(--lavbg);color:var(--lav);font-weight:700}
+.loading{min-height:180px;display:grid;place-items:center;color:var(--mute);font-weight:700}
 nav{display:flex;gap:4px;overflow-x:auto}
 nav button{background:none;border-radius:14px 14px 0 0;color:var(--mute);flex:none}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
@@ -175,11 +182,10 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 #note:empty{display:none}
 @media(max-width:700px){
 header{padding:10px 12px 0}
-header .wrap{display:flex;flex-direction:column;align-items:stretch}.top{order:-1}
-header h1{font-size:26px}
-#moreBtn{display:block;flex:none;min-height:44px}
-#moreBtn{width:44px;padding:0;background:var(--card);color:var(--mute);font-size:20px;line-height:1}
-.acct{display:none;justify-content:flex-start}.acct.open{display:flex;margin:8px 0 0}.acct button{min-height:40px;padding:0 12px;font-size:13px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;align-items:center}header .wrap>.top{grid-area:1/1}header .wrap>.acct{grid-area:1/2;width:auto;max-width:calc(100vw - 112px);margin:0}
+header h1{font-size:26px}.brandline h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#moreBtn{display:none}
+.acct{display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:3px;max-width:100%;min-width:0;margin:0}.acct button{min-height:30px;padding:0 4px;font-size:10px;white-space:nowrap}.acct #spaceSel{flex:0 1 72px;width:72px!important;min-width:48px;max-width:72px;min-height:30px;padding:2px;font-size:10px}.acct #meMail,.acct .ver{display:none}
 .figs{gap:5px;margin:10px 0 6px}
 .fig{flex:none;padding:5px 10px}
 .fig span{font-size:12px}.fig b{font-size:14px;white-space:nowrap}
@@ -188,15 +194,15 @@ nav button{padding:0 13px}
 </style>
 <div id="gate"><div style="width:min(420px,100%)"><h1>코스 플랜</h1><p id="gateMsg">구글 계정으로 로그인해 주세요.</p><div id="inAppBox" class="inapp" hidden></div><button type="button" class="go" id="loginBtn">Google로 로그인</button><button type="button" class="ghost" id="gateRetry" hidden>다시 시도</button><button type="button" class="ghost" id="gateOut" hidden>다른 계정으로 로그인</button><p class="hint" style="margin-top:14px"><button type="button" class="tlink" data-helpopen style="font-size:13px">사용법·도움말</button> · <a href="privacy.html">개인정보처리방침</a></p></div></div>
 <header><div class="wrap">
- <div class="acct" id="acct"><select id="spaceSel" aria-label="플랜 전환" hidden style="width:auto;min-height:32px;padding:2px 8px;font-size:13px"></select><button type="button" id="grpBtn" hidden>그룹 설정</button><span id="meMail"></span><button type="button" id="helpBtn" data-helpopen>도움말</button><button type="button" id="setBtn">설정·백업</button><button type="button" id="appBtn" hidden>앱으로 설치</button><button type="button" data-colopen id="colBtn">내 색 바꾸기</button><button type="button" id="gcBtn">내 구글 일정</button><button type="button" id="stBtn">스튜디오 목록</button><button type="button" id="outBtn">로그아웃</button><span class="ver" id="ver"></span></div>
- <div class="top"><h1 id="gTitle">코스 플랜</h1><button type="button" id="moreBtn" aria-expanded="false" aria-controls="acct" aria-label="설정·백업·로그아웃">⋯</button></div>
+ <div class="acct" id="acct"><select id="spaceSel" aria-label="플랜 전환" hidden style="width:auto;min-height:32px;padding:2px 8px;font-size:13px"></select><button type="button" id="gcBtn">구글 일정</button><button type="button" data-colopen id="colBtn">테마·색</button><button type="button" class="qbtn" id="helpBtn" data-helpopen aria-label="도움말">?</button><button type="button" id="outBtn">로그아웃</button><span id="meMail" hidden></span><button type="button" id="grpBtn" hidden>그룹 설정</button><button type="button" id="setBtn" hidden>설정·백업</button><button type="button" id="appBtn" hidden>앱으로 설치</button><button type="button" id="stBtn" hidden>스튜디오 목록</button><span class="ver" id="ver"></span></div>
+ <div class="top"><div class="brandline"><h1 id="gTitle">코스 플랜</h1><span class="brand-badge">COSPLAN</span></div><button type="button" id="moreBtn" hidden aria-expanded="false" aria-controls="acct">⋯</button></div>
  <div class="figs" id="figs"></div>
  <nav role="tablist">
   <button type="button" role="tab" data-tab="cal" aria-selected="true">달력</button>
-  <button type="button" role="tab" data-tab="events">행사</button>
-  <button type="button" role="tab" data-tab="arrive">준비</button>
-  <button type="button" role="tab" data-tab="sales">판매·회수<b class="tn" id="tnSend"></b></button>
-  <button type="button" role="tab" data-tab="cost">비용 정리</button>
+  <button type="button" role="tab" data-tab="arrive">준비·짐</button>
+  <button type="button" role="tab" data-tab="sales" id="salesTab">중고판매<b class="tn" id="tnSend"></b></button>
+  <button type="button" role="tab" data-tab="cost">비용</button>
+  <button type="button" role="tab" data-tab="more" aria-label="설정과 도구">⚙</button>
  </nav>
 </div></header>
 <p id="note">불러오는 중…</p>
@@ -800,21 +806,32 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
   </div>
  </div>
 </dialog>
+<dialog id="packCheckDlg" aria-labelledby="pkcT">
+ <div class="dh"><div><h2 id="pkcT">짐싸기</h2><span class="w" id="pkcWhen"></span></div><button type="button" class="ghost" data-close="packCheckDlg">닫기</button></div>
+ <div class="db" id="packCheckBody"><p class="pack-progress" id="pkcStat"></p><div id="pkcList"></div><form class="pk-add" id="pkcAddF"><input id="pkcNew" maxlength="24" placeholder="이 촬영에 더 챙길 것" aria-label="이 촬영에 더 챙길 것"><button type="submit" class="ghost mini">추가</button></form><div class="row" id="pkcFooter" style="justify-content:space-between;margin-top:8px"></div></div>
+</dialog>
+<dialog id="d1Dlg" aria-labelledby="d1T">
+ <div class="dh"><div><h2 id="d1T">내일 촬영 준비</h2><span class="w">메모와 짐싸기를 확인해 주세요.</span></div><button type="button" class="ghost" data-close="d1Dlg">닫기</button></div>
+ <div class="db" id="d1Body"></div>
+</dialog>
 <dialog id="onbDlg" aria-labelledby="obT">
  <div class="dh"><div><h2 id="obT">코스 플랜에 오신 걸 환영해요!</h2><span class="w">처음 한 번만 가볍게 정해 둘까요? 나중에 설정에서 언제든 바꿀 수 있어요</span></div></div>
  <form id="obF" autocomplete="off"><div class="db">
-  <div class="onb-box">
+  <section class="onb-box" id="obStep1"><h3>미리 보는 코스 플랜</h3><p>예시 일정과 준비물, 비용이 이렇게 정리돼요.</p><div class="onb-box"><b>토요일 · 별빛 마녀 촬영</b><span>14:00 · 스튜디오 달빛</span><span>의상 1/1 도착 · 짐싸기 3/4</span><span>이번 촬영 비용 82,000원</span></div><button type="button" class="ghost mini" id="obPdfSample">레퍼런스·PDF 견본 보기</button><p class="hint">궁금한 기능은 언제든 상단 <b>?</b> 도움말에서 확인할 수 있어요.</p></section>
+  <section id="obStep2" hidden><div class="onb-box">
    <label>닉네임 (선택 · 화면 제목과 공유에 표시)<input id="ob_nick" maxlength="20" placeholder="예: 모찌"></label>
    <label>정산용 내 계좌 (선택 · 이 기기에만 저장)<input id="ob_bank" maxlength="60" placeholder="예: 카카오뱅크 3333-00-0000000 홍길동"></label>
    <p class="hint">계좌번호는 서버에 올라가지 않고 지금 쓰는 기기에만 보관돼요. N빵 정산할 때 편해요.</p>
+   <label id="obPackW">기본 짐싸기 세팅 (선택)<input id="ob_pack" maxlength="120" placeholder="예: 렌즈·렌즈통, 보조배터리, 신분증"></label>
   </div>
   <div class="onb-box" id="ob_gcW">
    <label class="spck"><input type="checkbox" id="ob_gc"><span><b>내 구글 일정도 바로 연결할게요</b></span></label>
    <p class="hint">구글 캘린더 일정을 내 화면에만 겹쳐 보거나, 코스 플랜을 캘린더로 한꺼번에 넣을 수 있어요.</p>
-  </div>
+  </div></section>
  </div>
- <div class="foot end"><button type="button" class="ghost" id="obSkip">건너뛰기</button><button type="submit" class="go" id="obGo">시작하기</button></div></form>
+ <div class="foot end"><button type="button" class="ghost" id="obSkip">건너뛰기</button><button type="button" class="go" id="obNext">내 설정하기</button><button type="submit" class="go" id="obGo" hidden>시작하기</button></div></form>
 </dialog>
+<dialog id="obPdfDlg" aria-labelledby="obPdfT"><div class="dh"><div><h2 id="obPdfT">레퍼런스·PDF 견본</h2><span class="w">촬영 현장에서 한눈에 보는 예시예요.</span></div><button type="button" class="ghost" data-close="obPdfDlg">닫기</button></div><div class="db"><article class="sample-sheet"><span class="sample-kicker">COSPLAN · 촬영 안내</span><h3>별빛 마녀 촬영</h3><div class="sample-meta"><span>일정 예시 · 14:00</span><span>스튜디오 달빛</span><span>사진사 약속 · 13:45</span><span>촬영 참고 사진 3장</span></div><div class="sample-note"><b>현장 메모</b>보라색 조명으로 시작하고, 전신 사진과 소품 사진을 먼저 촬영해요.</div><div class="sample-shots" aria-label="촬영 참고 사진 예시"><div class="sample-shot">전신</div><div class="sample-shot">표정</div><div class="sample-shot">소품</div></div></article><p class="hint" style="max-width:440px;margin:10px auto 0">실제 플랜에서는 저장한 레퍼런스 사진과 메모를 촬영용 보기와 PDF에 함께 모아 볼 수 있어요.</p></div></dialog>
 <dialog id="helpDlg" aria-labelledby="hlpT">
  <div class="dh"><div><h2 id="hlpT">코스 플랜 사용 가이드</h2><span class="w" id="hlpSub">처음이라면 3단계 시작부터, 궁금한 기능은 검색해 보세요</span></div><button type="button" class="ghost" data-close="helpDlg">닫기</button></div>
  <div class="db">
@@ -828,6 +845,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
      <li><b>준비물·비용 기록</b> — 플랜 카드를 열어 의상·가발 가격과 배송 상태를 체크해요.</li>
      <li><b>촬영·정산·판매</b> — <b>촬영 안내 공유</b>로 전달하고, 끝난 의상은 <b>판매·회수</b>에서 정리해요.</li>
     </ol>
+    <button type="button" class="ghost mini" data-sample-pdf>레퍼런스·PDF 견본 보기</button>
    </div>
    <div id="hlpList" style="display:grid;gap:8px"></div>
    <p class="hint" id="hlpEmpty" hidden style="text-align:center;padding:12px 0">일치하는 도움말이 없어요. 다른 단어로 찾아보세요.</p>
@@ -885,7 +903,7 @@ const SVG={
  keep:'<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 18.5s-7.5-4.6-7.5-9.7A4 4 0 0 1 12 6.4a4 4 0 0 1 7.5 2.4c0 5.1-7.5 9.7-7.5 9.7z" fill="currentColor"/></svg>'};
 const SICON={none:SVG.no,ship:SVG.ship,done:SVG.ok};
 const demo=!window.COSPLAN?.firebase?.apiKey||/[?&]demo\b/.test(location.search);
-let trash=new Map();let db=null,me=null,plans=new Map(),items=new Map(),personal=new Map(),myEvents=new Map(),got={p:false,i:false},U={nickname:'',hide:[],hideEv:[],favEv:[],color:'',packBase:[]},tab='cal',off=0,curPlan=null,curItem=null,pending=false,timer;
+let trash=new Map();let db=null,me=null,plans=new Map(),items=new Map(),personal=new Map(),myEvents=new Map(),got={p:false,i:false},seen={p:false,i:false},loadError=false,U={nickname:'',hide:[],hideEv:[],favEv:[],color:'',packBase:[]},tab='cal',moreMode='menu',off=0,curPlan=null,curItem=null,pending=false,timer;
 let isAdmin=false,ADM_EV={promote:[],hide:[],extra:[]},unsubAdmEv=null;
 
 /* 알림은 열린 창이 있을 때만 popover로 위에 띄움 (닫히는 모달과 겹쳐 클릭이 막히는 브라우저 버그 방지) */
@@ -1268,12 +1286,25 @@ const apRow=p=>`<button type="button" class="apr" data-pid="${esc(p.id)}" data-p
 function allPlans(){const A=[...plans.values()].sort(byWhen),old=A.filter(isDone).reverse(),now=A.filter(p=>!isDone(p)),g=new Map();for(const p of now){const k=p.date?p.date.slice(0,7):p.month||'';g.has(k)||g.set(k,[]);g.get(k).push(p)}
  const K=[...g.keys()].filter(Boolean).sort();if(g.has(''))K.push('');const box=(t,L)=>`<section class="apg"><h3>${t}<small>${L.length}</small></h3>${L.map(apRow).join('')}</section>`;
  return `<details class="allp" id="allBox"${allOpen?' open':''}><summary><b>전체 플랜</b><span>${now.length}개</span><button type="button" class="ghost mini" data-act="bulk">한꺼번에 수정</button></summary><div class="apb">${K.filter(Boolean).map(k=>box(ymLabel(k),g.get(k))).join('')||(g.has('')?'':'<p class="mu" style="margin:0">아직 플랜이 없어요</p>')}</div>${g.has('')?`<div class="apu"><h3>언제 할지 미정<small>${g.get('').length}</small></h3><div class="apb">${g.get('').map(apRow).join('')}</div></div>`:''}${old.length?`<details class="apo" id="oldBox"${oldOpen?' open':''}><summary>지난 촬영 ${old.length}개</summary><div class="apb"><section class="apg wide">${old.map(apRow).join('')}</section></div></details>`:''}</details>`}
+const plusDay=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+1);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+const plansOn=d=>[...plans.values()].filter(p=>p.date===d).sort(byStart);
+function d1HTML(){const n=plansOn(plusDay(today())).length;return n?`<button type="button" class="d1-banner" data-d1-open>내일 촬영 ${n}건 · 전날 준비 열기</button>`:''}
+function dDayHTML(){
+ const P=plansOn(today());if(!P.length)return'';
+ const rows=P.map(p=>{const addr=(bk(p).addr||'').trim(),map=addr?(safeUrl(addr)||'https://map.naver.com/p/search/'+encodeURIComponent(addr)):'',place=whereOf(p);
+  return `<div class="cal-day-row"><span><b>${esc(label(p))}</b> · ${esc(bk(p).start||'시간 미정')} · ${esc(place)}</span>${map?`<a class="ghost mini" href="${esc(map)}" target="_blank" rel="noopener">지도 ↗</a>`:''}<button type="button" class="ghost mini" data-plan="${esc(p.id)}">현장 정보</button><button type="button" class="ghost mini" data-dd-ref="${esc(p.id)}">레퍼런스</button><button type="button" class="ghost mini" data-dd-pdf="${esc(p.id)}">PDF</button><button type="button" class="ghost mini" data-packcheck="${esc(p.id)}">짐싸기</button></div>${p.memo?`<p>${esc(p.memo)}</p>`:''}`}).join('');
+ return `<section class="cal-day"><h2>오늘 촬영 ${P.length}건</h2>${rows}${dayMeets(today())}</section>`}
+function renderD1(){const P=plansOn(plusDay(today()));if(!P.length)return false;$('#d1Body').innerHTML=P.map(p=>{const s=packStat(p),B=bk(p),M=meetsOf(p).some(x=>x.n||x.t||x.m||x.c);return `<section class="d1-card"><h3>${esc(label(p))} · ${esc(B.start||'시간 미정')}</h3><p>${esc(whereOf(p))}</p>${M?meetView([p],'사진사 약속'):''}${p.memo?`<p><b>메모</b><br>${esc(p.memo)}</p>`:''}<p class="pack-progress">짐싸기 ${s.done} / ${s.tot}</p><button type="button" class="go mini" data-packcheck="${esc(p.id)}">짐싸기 체크</button></section>`}).join('');return true}
+let d1Opened=false;
+function checkD1(){if(d1Opened||SHAREID||!got.p||!got.i||document.querySelector('dialog[open]:not(#d1Dlg)'))return;const k='cosplan-app:d1:'+today();try{if(localStorage.getItem(k)){d1Opened=true;return}}catch{}if(!renderD1())return;d1Opened=true;try{localStorage.setItem(k,'1')}catch{}$('#d1Dlg').showModal()}
+document.addEventListener('close',e=>{if(e.target.matches?.('dialog')&&e.target.id!=='d1Dlg')setTimeout(checkD1,0)},true);
 function vCal(){const base=addM(thisYM(),off);const ms=[0,1,2].map(k=>addM(base,k));const all=[...plans.values()];
  const w=p=>p.date?p.date.slice(0,7):p.month;
  const before=all.filter(p=>w(p)&&w(p)<ms[0]&&!isDone(p)).length,after=all.filter(p=>w(p)&&w(p)>ms[2]).length;
  const nodate=all.filter(p=>!p.date&&!p.month).sort(byWhen);
- return `<div class="calbar"><div class="row"><button type="button" class="ghost" data-act="mprev">◀ 이전 달</button><button type="button" class="ghost" data-act="mnow">이번 달</button><button type="button" class="ghost" data-act="mnext">다음 달 ▶</button><button type="button" class="ghost mini" data-act="wk" style="flex:none" title="달력 시작 요일 바꾸기">${wkMon()?'월~일':'일~토'}</button></div>
+ return `<div class="calbar"><div class="row"><button type="button" class="ghost" data-act="mprev">◀ 이전 달</button><button type="button" class="ghost" data-act="mnow">이번 달</button><button type="button" class="ghost" data-act="mnext">다음 달 ▶</button><button type="button" class="ghost mini" data-act="wk" style="flex:none" title="달력 시작 요일 바꾸기">${wkMon()?'월~일':'일~토'}</button><button type="button" class="ghost mini" data-tool="events">월별 행사</button></div>
  <div class="cal-leg"><div class="legend"><span><i style="background:var(--cwish)"></i>위시</span><span><i style="background:var(--cbuy)"></i>준비 중</span><span><i style="background:var(--cready)"></i>준비 완료</span><span><i style="background:var(--line)"></i>촬영 끝</span><span><i style="background:var(--warnbg);box-shadow:inset 0 0 0 1.5px var(--warn)"></i>? <span class="lw">종류·스튜디오 </span>미정</span></div><button type="button" class="qbtn" data-hlp="cal" aria-label="달력 도움말" title="달력 도움말">?</button></div></div>
+ ${d1HTML()}${dDayHTML()}
  <p class="hidden-note">날짜 빈 곳을 누르면 그날 플랜을 추가해요. 날짜 아래 얇은 띠는 주요 행사예요 (보라 테두리는 플랜을 넣은 행사 · ★는 관심 행사). 카드를 끌어서 다른 날짜나 '날짜 미정' 칸에 놓으면 옮겨져요${matchMedia('(hover:none)').matches?' (휴대폰은 카드를 길게 누른 뒤 끌기, 한 번 누르면 요약, 한 번 더 누르면 열기)':''}. 끄는 중에 ◀ ▶ 버튼 위에 잠깐 올리면 달이 넘어가요.${before?` · 앞쪽 달에 안 끝난 플랜 ${before}개`:''}${after?` · 뒤쪽 달에 플랜 ${after}개`:''}</p>
  ${allPlans()}
  <div class="undated"><h2>언제 할지 미정 <small style="font:500 14px 'IBM Plex Sans KR',sans-serif;color:var(--mute)">${nodate.length}개</small></h2><div class="tbd" style="margin:0" data-drop="none"><button type="button" class="addp" data-addp="none">+ 플랜 추가</button>${nodate.map(chip).join('')}</div></div>
@@ -1377,7 +1408,7 @@ function byPlan(L,row,note=()=>'',noDate){const M=new Map();for(const x of L){co
  return `<div class="pgs">${[...M].map(([k,X])=>{const p=getP(k);return `<section class="pg"><h3><a href="#" ${k?openLink(X[0]):''}>${k?pname(k):'공통'}</a>${p&&(!noDate||sameName(p))?`<small>${pWhen(p)}</small>`:''}${note(p,X)}</h3>${X.map(row).join('')}</section>`}).join('')}</div>`}
 const byShoot=(a,b)=>{const f=x=>{const p=getP(x.planId);return p?.date||(p?.month?p.month+'-99':'9')};return f(a)<f(b)?-1:f(a)>f(b)?1:(a.planId||'')<(b.planId||'')?-1:(a.planId||'')>(b.planId||'')?1:ORD.indexOf(a.cat)-ORD.indexOf(b.cat)||(a.created||0)-(b.created||0)};
 const dday=p=>p?.date&&p.date>=today()?`<em class="dd">${p.date===today()?'오늘':'D-'+dayGap(today(),p.date)}</em>`:'';
-let pf='all';
+let pf='all',prepMode='ship';
 /* 배송이 촬영에 늦을 것 같은지: 늦음 / 3일 안쪽으로 빠듯함 / 촬영이 7일 안인데 예정일 모름 / 예정일 지남 */
 const etaWarn=x=>{const d=getP(x.planId)?.date,e=x.eta,t=today(),on=d&&d>=t;return on&&e&&e>d?'촬영보다 늦어요':e&&e<t?'예정일 지남':on&&e&&dayGap(e,d)<=3?'촬영에 빠듯해요':on&&!e&&dayGap(t,d)<=7?'예정일 확인':''};
 /* 준비: 아직 안 찍은 플랜만. 준비물마다 상태 버튼 하나(미주문 → 배송 중 → 도착)이고 줄은 늘 그 자리에. 촬영일이 지나면 판매·회수의 '정할 것'으로 */
@@ -1464,6 +1495,7 @@ $('#admAddF')?.addEventListener('submit',e=>{e.preventDefault();if(!isAdmin)retu
 
 /* ---------- 짐싸기 체크리스트 (앱 추천 프리셋 + 개인 기본 세팅 + 플랜별 추가/체크) ---------- */
 const PACK_PRESETS=[
+ ['의상 · 가발 · 소품',['의상','가발','소품']],
  ['메이크업 · 뷰티',['렌즈·렌즈통·리뉴','속눈썹·풀','메이크업 파우치','수정용 립·파우더','거울·면봉','클렌징 티슈·리무버']],
  ['가발 · 착장',['가발망','실핀·U핀','가발 빗·스프레이','속바지·이너','안전핀·양면테이프','신발·깔창']],
  ['촬영 · 현장',['보조배터리·충전선','휴지·물티슈','물·간식','여분 스타킹·양말','보수용 테이프·접착제','짐 가방·에코백']],
@@ -1473,49 +1505,47 @@ const ALL_PRESET=new Set(PACK_PRESETS.flatMap(([,L])=>L));
 const packDoneMap=p=>{const m=p?.packDone||{};return isGrp()?(m[myPk()]||{}):m};
 function packEntries(p){
  const out=[],seen=new Set();
- for(const x of itemsOf(p.id).filter(x=>stageOf(x)!=='none').sort((a,b)=>ORD.indexOf(a.cat)-ORD.indexOf(b.cat)||(a.created||0)-(b.created||0))){
-  const lbl=CAT[x.cat]+(x.memo?` (${x.memo})`:'');
-  out.push({key:'it:'+x.id,label:lbl,type:'item'});seen.add(lbl)}
  for(const nm of (U.packBase||[])){if(!nm||seen.has(nm))continue;out.push({key:'b:'+nm,label:nm,type:'base'});seen.add(nm)}
  for(const nm of (p.packExtra||[])){if(!nm||seen.has(nm))continue;out.push({key:'x:'+nm,label:nm,type:'extra'});seen.add(nm)}
  return out}
 function packStat(p){const L=packEntries(p),D=packDoneMap(p);return{done:L.filter(x=>D[x.key]).length,tot:L.length}}
 function renderPack(){
  const p=plans.get(curPlan),box=$('#p_pack');if(!p||!box)return;
- const L=packEntries(p),D=packDoneMap(p),done=L.filter(x=>D[x.key]).length;
- $('#p_packSum').innerHTML=`<span>${L.length?`<b>${done}</b> / ${L.length}`:'설정 전'}</span>`;
- const emptyBase=!(U.packBase||[]).length;
- box.innerHTML=(emptyBase?`<div class="row" style="margin-bottom:8px"><button type="button" class="go mini" data-packset>내 기본 짐싸기 항목 고르기</button><span class="hint">항상 챙기는 물건을 한 번 골라 두면 모든 플랜에 자동 적용돼요</span></div>`:'')+
-  (L.length?`<div class="pk-list">${L.map(x=>`<div class="pk-row${D[x.key]?' ok':''}"><label><input type="checkbox" data-pkck="${esc(x.key)}"${D[x.key]?' checked':''}><span>${esc(x.label)}</span></label>${x.type==='item'?'<small class="pkt it">준비물</small>':x.type==='extra'?`<button type="button" data-pkdel="${esc(x.label)}" aria-label="항목 빼기">✕</button>`:''}</div>`).join('')}</div>`:'')+
-  `<div class="pk-add"><input id="p_pkNew" maxlength="24" placeholder="+ 이 촬영에 더 챙길 것 (예: 우산, 파라솔)" aria-label="이 촬영에 더 챙길 것"><button type="button" class="ghost mini" id="p_pkAdd">추가</button></div>`+
-  `<div class="row" style="justify-content:space-between;margin-top:6px"><button type="button" class="ghost mini" data-packset>내 기본 세팅 (${(U.packBase||[]).length})</button>${done?`<button type="button" class="ghost mini" id="p_pkReset">체크 비우기</button>`:''}</div>`}
+ const s=packStat(p),emptyBase=!(U.packBase||[]).length;
+ $('#p_packSum').innerHTML=`<span>${s.tot?`<b>${s.done}</b> / ${s.tot}`:'설정 전'}</span>`;
+ box.innerHTML=`<div class="pack-summary"><span class="pack-progress">짐싸기 ${s.done} / ${s.tot}</span><button type="button" class="go mini" data-packcheck="${esc(p.id)}">체크하기</button></div>${emptyBase?`<p class="hint" style="margin:6px 0 0">기본 세팅이 없어요. 이 촬영에서만 챙길 것도 체크 창에서 추가할 수 있어요.</p>`:''}`}
+let curPackPlan='';
+function renderPackCheck(){
+ const p=plans.get(curPackPlan);if(!p)return;const L=packEntries(p),D=packDoneMap(p),done=L.filter(x=>D[x.key]).length;
+ $('#pkcT').textContent=label(p)+' · 짐싸기';$('#pkcWhen').textContent=pWhen(p);
+ $('#pkcStat').textContent=`${done} / ${L.length} 챙김`;
+ $('#pkcList').innerHTML=L.length?`<div class="pk-list">${L.map(x=>`<div class="pk-row${D[x.key]?' ok':''}"><label><input type="checkbox" data-pkc="${esc(x.key)}"${D[x.key]?' checked':''}><span>${esc(x.label)}</span></label>${x.type==='extra'?`<button type="button" data-pkcremove="${esc(x.label)}" aria-label="항목 빼기">✕</button>`:''}</div>`).join('')}</div>`:'<p class="empty">챙길 항목이 없어요. 아래에서 이 촬영에 필요한 물건을 추가하거나 기본 세팅을 골라 주세요.</p>';
+ $('#pkcFooter').innerHTML=`<button type="button" class="ghost mini" data-packset>내 기본 세팅 ${(U.packBase||[]).length}</button>${done?`<button type="button" class="ghost mini" data-pkcclear>체크 비우기</button>`:''}`}
+function openPackCheck(id){if(!plans.has(id))return;curPackPlan=id;$('#pkcNew').value='';renderPackCheck();$('#packCheckDlg').showModal()}
+function refreshPackViews(){if($('#planDlg').open)renderPack();if($('#packCheckDlg').open)renderPackCheck();if($('#d1Dlg').open)renderD1()}
+function savePackCheck(p,done){const field=isGrp()?`packDone.${myPk()}`:'packDone';if(isGrp())p.packDone={...(p.packDone||{}),[myPk()]:done};else p.packDone=done;render();refreshPackViews();return db.doc('plans/'+p.id).update({[field]:done,updated:Date.now()}).then(flash).catch(fail)}
+function savePackExtra(p,mode,nm){const L=new Set(p.packExtra||[]);if(mode==='add')L.add(nm);else L.delete(nm);p.packExtra=[...L];const value=demo?p.packExtra:mode==='add'?FV().arrayUnion(nm):FV().arrayRemove(nm);return db.doc('plans/'+p.id).update({packExtra:value,updated:Date.now()}).then(flash).catch(fail)}
+$('#packCheckBody').addEventListener('change',e=>{const k=e.target.dataset?.pkc,p=plans.get(curPackPlan);if(!k||!p||!db)return;const D={...packDoneMap(p)};if(e.target.checked)D[k]=true;else delete D[k];savePackCheck(p,D)});
+$('#packCheckBody').addEventListener('submit',e=>{if(e.target.id!=='pkcAddF')return;e.preventDefault();const p=plans.get(curPackPlan),v=$('#pkcNew').value.trim().slice(0,24);if(!p||!v)return;$('#pkcNew').value='';if(!(p.packExtra||[]).includes(v))savePackExtra(p,'add',v);render();refreshPackViews()});
+$('#packCheckBody').addEventListener('click',e=>{const p=plans.get(curPackPlan);if(!p||!db)return;const r=e.target.closest('[data-pkcremove]');if(r){savePackExtra(p,'remove',r.dataset.pkcremove);render();refreshPackViews();return}if(e.target.closest('[data-pkcclear]'))savePackCheck(p,{})});
 function drawPackDlg(){
  const B=new Set(U.packBase||[]);
  $('#pkPresets').innerHTML=PACK_PRESETS.map(([cat,L])=>`<div class="pk-cat"><h3>${cat}</h3><div class="pk-chips">${L.map(nm=>`<button type="button" class="pk-chip" data-pkpre="${esc(nm)}" aria-pressed="${B.has(nm)}">${B.has(nm)?'✓ ':''}${esc(nm)}</button>`).join('')}</div></div>`).join('');
  const cust=(U.packBase||[]).filter(nm=>!ALL_PRESET.has(nm));
  $('#pkCustom').innerHTML=cust.length?cust.map(nm=>`<button type="button" class="pk-chip" data-pkpre="${esc(nm)}" aria-pressed="true">${esc(nm)} ✕</button>`).join(''):'<span class="hint">직접 추가한 항목이 아직 없어요.</span>'}
 function openPackSet(){if(!db)return toast('아직 연결되지 않았어요');drawPackDlg();$('#packDlg').showModal()}
-$('#pkPresets').addEventListener('click',e=>{const b=e.target.closest('[data-pkpre]');if(!b||!db)return;const nm=b.dataset.pkpre,cur=[...(U.packBase||[])];const nx=cur.includes(nm)?cur.filter(x=>x!==nm):[...cur,nm];saveMe({packBase:nx}).catch(fail);drawPackDlg();if($('#planDlg').open)renderPack()});
-$('#pkCustom').addEventListener('click',e=>{const b=e.target.closest('[data-pkpre]');if(!b||!db)return;const nm=b.dataset.pkpre,nx=(U.packBase||[]).filter(x=>x!==nm);saveMe({packBase:nx}).catch(fail);drawPackDlg();if($('#planDlg').open)renderPack()});
-$('#pkAddF').onsubmit=e=>{e.preventDefault();const nm=$('#pk_new').value.trim().slice(0,24);if(!nm||!db)return;if(!(U.packBase||[]).includes(nm))saveMe({packBase:[...(U.packBase||[]),nm]}).catch(fail);$('#pk_new').value='';drawPackDlg();if($('#planDlg').open)renderPack()};
-$('#p_pack').addEventListener('change',e=>{const k=e.target.dataset?.pkck;if(!k||!db||!curPlan)return;const p=plans.get(curPlan);if(!p)return;
- const fld=isGrp()?`packDone.${myPk()}`:'packDone',cur={...packDoneMap(p)};if(e.target.checked)cur[k]=true;else delete cur[k];
- if(isGrp()){p.packDone={...(p.packDone||{}),[myPk()]:cur}}else{p.packDone=cur}
- db.doc('plans/'+curPlan).update({[fld]:cur,updated:Date.now()}).then(flash).catch(fail);renderPack()});
-$('#p_pack').addEventListener('click',e=>{
- const p=plans.get(curPlan);if(!p||!db)return;
- if(e.target.closest('#p_pkAdd')){const i=$('#p_pkNew'),v=i.value.trim().slice(0,24);if(!v)return i.focus();const ex=[...(p.packExtra||[])];if(!ex.includes(v)){ex.push(v);p.packExtra=ex;db.doc('plans/'+curPlan).update({packExtra:ex,updated:Date.now()}).then(flash).catch(fail);renderPack()}return}
- const del=e.target.closest('[data-pkdel]');if(del){const ex=(p.packExtra||[]).filter(x=>x!==del.dataset.pkdel);p.packExtra=ex;db.doc('plans/'+curPlan).update({packExtra:ex,updated:Date.now()}).then(flash).catch(fail);renderPack();return}
- if(e.target.closest('#p_pkReset')){const fld=isGrp()?`packDone.${myPk()}`:'packDone';if(isGrp())p.packDone={...(p.packDone||{}),[myPk()]:{}};else p.packDone={};db.doc('plans/'+curPlan).update({[fld]:{},updated:Date.now()}).then(flash).catch(fail);renderPack()}});
-$('#p_pack').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.id==='p_pkNew'){e.preventDefault();$('#p_pkAdd')?.click()}});
+$('#pkPresets').addEventListener('click',e=>{const b=e.target.closest('[data-pkpre]');if(!b||!db)return;const nm=b.dataset.pkpre,cur=[...(U.packBase||[])];const nx=cur.includes(nm)?cur.filter(x=>x!==nm):[...cur,nm];saveMe({packBase:nx}).catch(fail);drawPackDlg();refreshPackViews()});
+$('#pkCustom').addEventListener('click',e=>{const b=e.target.closest('[data-pkpre]');if(!b||!db)return;const nm=b.dataset.pkpre,nx=(U.packBase||[]).filter(x=>x!==nm);saveMe({packBase:nx}).catch(fail);drawPackDlg();refreshPackViews()});
+$('#pkAddF').onsubmit=e=>{e.preventDefault();const nm=$('#pk_new').value.trim().slice(0,24);if(!nm||!db)return;if(!(U.packBase||[]).includes(nm))saveMe({packBase:[...(U.packBase||[]),nm]}).catch(fail);$('#pk_new').value='';drawPackDlg();refreshPackViews()};
 
-function vPrep(){const T=today(),F={all:['전체',()=>true],none:['안 산 것',x=>stageOf(x)==='none'],ship:['배송 중',x=>stageOf(x)==='ship']},P=[...plans.values()].filter(p=>!isDone(p)&&(p.date||itemsOf(p.id).some(x=>stageOf(x)!=='none'))).sort(byWhen).map(p=>({p,L:prepRows(p)}));
+function vPackPrep(){const P=[...plans.values()].filter(p=>!isDone(p)).sort(byWhen);return `<div class="sec"><div class="sec-h"><h2>준비·짐</h2><button type="button" class="qbtn" data-hlp="pack" aria-label="짐싸기 도움말">?</button></div><div class="sf"><button type="button" data-prepmode="ship" aria-pressed="false">배송</button><button type="button" data-prepmode="pack" aria-pressed="true">짐싸기</button></div><button type="button" class="ghost mini" data-packset>내 기본 짐싸기 세팅 ${(U.packBase||[]).length}</button>${P.length?`<div class="pgs">${P.map(p=>{const s=packStat(p);return `<section class="pg"><h3><a href="#" data-plan="${esc(p.id)}">${esc(label(p))}</a><small>${pWhen(p)}</small></h3><p class="pack-progress">짐싸기 ${s.done} / ${s.tot}</p><button type="button" class="go mini" data-packopen="${esc(p.id)}">체크하기</button></section>`}).join('')}</div>`:'<div class="empty">예정된 플랜이 없어요. 플랜을 추가하면 짐싸기를 확인할 수 있어요.</div>'}</div>`}
+function vPrep(){if(prepMode==='pack')return vPackPrep();const T=today(),F={all:['전체',()=>true],none:['안 산 것',x=>stageOf(x)==='none'],ship:['배송 중',x=>stageOf(x)==='ship']},P=[...plans.values()].filter(p=>!isDone(p)&&(p.date||itemsOf(p.id).some(x=>stageOf(x)!=='none'))).sort(byWhen).map(p=>({p,L:prepRows(p)}));
  const com=[...items.values()].filter(x=>!getP(x.planId)&&(stageOf(x)==='ship'||stay.has(x.id)));if(com.length)P.push({p:null,L:com});
  const cnt=k=>P.reduce((a,g)=>a+g.L.filter(F[k][1]).length,0);if(pf!=='all'&&!cnt(pf)&&!stay.size)pf='all';
  const row=x=>{const st=stageOf(x),u=st!=='done'&&buyUrl(x.link),w=st==='ship'?etaWarn(x):'';return `<div class="it">${`<div class="arn">${iName(x)}${x.route?` <small>${esc(x.route)}</small>`:''}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">구매 페이지 ↗</a>`:''}${st==='ship'?`<label class="eta2${w?' late':''}">${w||'도착 예정'}<input type="date" aria-label="도착 예정일" data-eta="${esc(x.id)}" value="${esc(x.eta||'')}"></label>`:''}</div>`}<button type="button" class="stg st-${st}" data-act="prep" data-id="${esc(x.id)}" data-pid="${esc(x.planId||'')}" data-cat="${x.cat}" aria-label="${CAT[x.cat]} 상태: ${STW[st]}, 눌러서 다음 단계">${SICON[st]}${STW[st]}</button></div>`};
  const card=({p,L})=>{const X=pf==='all'?L:L.filter(x=>F[pf][1](x)||x.id&&stay.has(x.id));if(!X.length)return '';const d=L.filter(x=>stageOf(x)==='done').length,ok=d===L.length,pk=p?packStat(p):null;return `<section class="pg"><h3>${p?`<a href="#" data-plan="${esc(p.id)}">${esc(label(p))}</a><small>${pWhen(p)}</small>${dday(p)}`:'<a>공통</a>'}</h3>${p?`<div class="pr0${ok?' ok':''}"><i style="width:${d/L.length*100}%"></i><span>${ok?'준비 끝':`${L.length}개 중 ${d}개 도착`}</span></div><button type="button" class="pk-mini" data-packopen="${esc(p.id)}">짐싸기 ${pk.done}/${pk.tot}</button>`:''}${X.map(row).join('')}</section>`};
  const A=P,H=(n,G)=>{const h=G.map(card).join('');return h?`${n?`<h3 class="ghh">${n}</h3>`:''}<div class="pgs">${h}</div>`:''};
- return `<div class="sec"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><div class="sec-h" style="margin:0"><h2>촬영 전 준비</h2><button type="button" class="qbtn" data-hlp="prep" aria-label="준비 탭 도움말" title="준비 탭 도움말">?</button></div><button type="button" class="ghost mini" data-packset>내 기본 짐싸기 설정 (${(U.packBase||[]).length})</button></div>${P.length?`<div class="sf" role="group" aria-label="골라 보기">${Object.keys(F).filter(k=>k==='all'||k===pf||cnt(k)).map(k=>`<button type="button" data-pf="${k}" aria-pressed="${k===pf}">${F[k][0]}${k==='all'?'':' '+cnt(k)}</button>`).join('')}</div>${H('',A.filter(g=>g.p?.date))}${H('날짜 미정',A.filter(g=>g.p&&!g.p.date))}${H('플랜 없음',A.filter(g=>!g.p))}`:'<p>날짜가 정해진 플랜이 없어요.</p>'}</div>`}
+ return `<div class="sec"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><div class="sec-h" style="margin:0"><h2>준비·짐</h2><button type="button" class="qbtn" data-hlp="prep" aria-label="준비 탭 도움말" title="준비 탭 도움말">?</button></div><button type="button" class="ghost mini" data-packset>내 기본 짐싸기 세팅 ${(U.packBase||[]).length}</button></div><div class="sf"><button type="button" data-prepmode="ship" aria-pressed="true">배송</button><button type="button" data-prepmode="pack" aria-pressed="false">짐싸기</button></div>${P.length?`<div class="sf" role="group" aria-label="골라 보기">${Object.keys(F).filter(k=>k==='all'||k===pf||cnt(k)).map(k=>`<button type="button" data-pf="${k}" aria-pressed="${k===pf}">${F[k][0]}${k==='all'?'':' '+cnt(k)}</button>`).join('')}</div>${H('',A.filter(g=>g.p?.date))}${H('날짜 미정',A.filter(g=>g.p&&!g.p.date))}${H('플랜 없음',A.filter(g=>!g.p))}`:'<p>배송·준비물을 추적할 플랜이 없어요.</p>'}</div>`}
 /* 보낼 것: 예약·판매됐거나 돈을 받았는데 아직 안 보낸 것 */
 const toSend=x=>{const v=x.sale||{};return sellOf(x)==='on'&&!v.ship&&(!!v.paid||v.state==='reserved'||v.state==='sold')};
 const saleSel=x=>`<select aria-label="판매 상태" data-sstate="${esc(x.id)}">${Object.keys(SALE).map(k=>`<option value="${k}" ${saleSt(x)===k?'selected':''}>${SALE[k]}</option>`).join('')}</select>`;
@@ -1586,8 +1616,9 @@ function vCost(){
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 6px"><h3 style="font-size:18px">공통 지출${com.cost?` <small style="font-size:14px;color:var(--mute)">${won(com.cost-com.back)}</small>`:''}</h3><button type="button" class="mini" data-act="newCommon">+ 공통 지출 추가</button></div>
  ${com.L.length?`<div class="scroll"><table class="stack"><thead><tr><th>분류</th><th>구매처</th><th class="n">금액</th><th>결제</th><th>상태</th></tr></thead><tbody>${com.L.map(x=>`<tr data-item="${esc(x.id)}"><td>${CAT[x.cat]}</td><td>${esc(x.route||'')}</td><td class="n">${won(sumP(paysOf(x)))}</td><td>${payTags(paysOf(x))}</td><td>${STW[stageOf(x)]}</td></tr>`).join('')}</tbody></table></div>`:'<p style="margin:0">렌즈·실핀처럼 특정 플랜에 안 묶이는 지출을 여기에 적어요.</p>'}</div>
  <div class="sec"><h2>분류별</h2>${Object.keys(CL).map(k=>`<div class="rowbar"><span>${CL[k]}</span><div><i style="width:${cats[k]/mx*100}%"></i></div><b>${won(cats[k])}</b></div>`).join('')}</div>`}
+function vMore(){if(moreMode==='events')return `<div class="sec"><button type="button" class="ghost mini" data-tool="menu">← 설정·도구</button>${vEvents()}</div>`;return `<div class="sec"><div class="sec-h"><h2>설정·도구</h2></div><div class="more-menu"><button type="button" class="more-card" data-tool="events"><b>월별 행사</b><small>행사 달력을 보고 관심 행사와 추가 행사를 관리해요.</small></button><button type="button" class="more-card" data-tool="studios"><b>스튜디오 목록</b><small>저장한 스튜디오를 찾아보고 관리해요.</small></button><button type="button" class="more-card" data-tool="pack"><b>내 기본 짐싸기 세팅</b><small>자주 챙기는 물건을 골라 촬영마다 적용해요.</small></button>${isGrp()?`<button type="button" class="more-card" data-tool="group"><b>그룹 설정</b><small>멤버와 공동 정산을 관리해요.</small></button>`:''}<button type="button" class="more-card" data-tool="settings"><b>설정·백업 / 복원</b><small>내 설정과 데이터 백업을 관리해요.</small></button>${!isApp()&&(isPhone||insEv)?`<button type="button" class="more-card" data-tool="install"><b>앱으로 설치</b><small>홈 화면에서 바로 열 수 있게 설치해요.</small></button>`:''}${isAdmin?`<button type="button" class="more-card" data-tool="admin"><b>공용 행사 노출 관리</b><small>행사 탭에 표시할 항목을 관리해요.</small></button>`:''}<div class="more-card" aria-label="앱 버전"><b>코스 플랜</b><small>${$('#ver').textContent||'v3.0.0'}</small></div></div></div>`}
 function render(force){if(drag?.on&&!force)return;const a=document.activeElement;if(!force&&a&&a.closest&&a.closest('#view')&&a.matches('input:not([type=checkbox])')){pending=true;return}pending=false;
- renderFigs();$('#view').innerHTML={cal:vCal,events:vEvents,arrive:vPrep,sales:vSales,cost:vCost}[tab]();if(popFor&&!document.contains(popFor))hidePop();
+ renderFigs();$('#view').innerHTML=(!demo&&(!db||!(seen.p&&seen.i)))?`<div class="loading">${loadError?'데이터를 불러오지 못했어요. 다시 시도해 주세요.':'플랜을 불러오는 중이에요.'}</div>`:{cal:vCal,arrive:vPrep,sales:vSales,cost:vCost,more:vMore}[tab]();if(popFor&&!document.contains(popFor))hidePop();
  if(drag?.on){const n=document.querySelector(`.chip[data-pid="${CSS.escape(drag.id)}"]`);if(n){drag.el=n;n.classList.add('dragging')}drag.tgt=null}
  if($('#planDlg').open)renderPlanLive();if($('#blDlg').open)blSync()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50));
@@ -1605,14 +1636,15 @@ function setKind(k){const b=$('#s_kindB');b.dataset.k=k||'';b.classList.toggle('
 function dropEv(){const d=$('#s_date').value,L=[...(sEv&&findEv(sEv)?[findEv(sEv)]:[]),...(d?pickEvOn(d):[])],v=$('#s_place').value.trim(),e=L.find(e=>v&&(v===e.name||v===e.short))||L.find(e=>e.id===sEv);sEv='';if(!e)return;
  if(v===e.name||v===e.short)$('#s_place').value='';if(e.place&&$('#s_addr').value.trim()===e.place)$('#s_addr').value='';if(e.link&&$('#s_link').value.trim()===e.link)$('#s_link').value=''}
 $('#s_kindB').onclick=e=>{const k=e.target.closest('[data-kd]')?.dataset.kd;if(!k)return;const o=getKind();if(o==='행사')dropEv();const st=o&&o!=='행사'&&findStu($('#s_place').value);if(st){$('#s_place').value='';for(const[q,f]of[['#s_addr','addr'],['#s_link','link']])if($(q).value.trim()===st[f])$(q).value=''}/* 목록에서 고른 곳은 종류를 바꾸면 비움 */setKind(k===o?'':k);if(getKind()==='행사'&&!$('#s_place').value.trim()){const L=dayEv();if(L.length===1)linkEv(L[0].id)}syncShoot();soon(150);if(getKind()==='스튜디오'&&!$('#s_place').value.trim())openStu()};
-function openPlan(id){const p=plans.get(id);if(!p)return;hidePop();curPlan=id;sEv=p.eventId||'';const b=p.booking||{};
+function orderPlanSections(dayMode){const body=$('#planDlg .db'),foot=$('#p_cardBtn').parentElement,ref=$('#p_refBox'),get=k=>body.querySelector(`[data-sec="${k}"]`),seq=dayMode?[get('shoot'),get('memo'),ref,get('book'),get('items'),get('pack')]:[get('shoot'),get('book'),get('items'),get('pack'),get('memo'),ref];for(const n of seq)if(n)body.insertBefore(n,foot);forcedOpenSecs=dayMode?new Set(['shoot','memo']):new Set();applyFold()}
+function openPlan(id){const p=plans.get(id);if(!p)return;hidePop();curPlan=id;sEv=p.eventId||'';const b=p.booking||{},dayMode=p.date===today();
  $('#s_date').value=p.date||'';$('#s_month').innerHTML=monthOpts(p.date?p.date.slice(0,7):(p.month||''),-3,12);
  setT('#s_sh','#s_sm',b.start);setT('#s_eh','#s_em',b.end);
  setKind(p.kind);$('#s_place').value=b.place||'';
  payUI($('#s_pay'),paysOf(b),false);$$('#s_pay .pa').forEach(fitPa);initSplit(p);$('#s_link').value=b.link||'';$('#s_addr').value=b.addr||'';$('#s_text').value=b.text||'';tEdit=false;lEdit=false;aEdit=false;
  $('#p_title').value=p.title||'';$('#p_work').value=p.work||'';$('#p_short').value=p.short||'';$('#p_memo').value=p.memo||'';$('#p_reflink').value=p.refLink||'';$('#p_refnote').value=p.refNote||'';
  $('#hEdit').hidden=true;$('#hView').hidden=false;$('#p_refBox').open=false;openX.clear();
- syncShoot();renderPlanLive(true);quota();gWatch(p);gNote();$('#planDlg').showModal();$('#planDlg .db').scrollTop=0;$('#planDlg').scrollTop=0}
+ syncShoot();renderPlanLive(true);orderPlanSections(dayMode);quota();gWatch(p);gNote();$('#planDlg').showModal();$('#planDlg .db').scrollTop=0;$('#planDlg').scrollTop=0}
 /* 두 달 넘게 지난 날짜면 연도를 잘못 적었을 수 있어 다음 해 날짜를 제안 */
 const nextYr=d=>{if(!d||(new Date(today()+'T12:00')-new Date(d+'T12:00'))/864e5<=60)return '';const n=(+d.slice(0,4)+1)+d.slice(4);return n>=today()&&!isNaN(new Date(n+'T12:00'))?n:''};
 $('#s_yrHint').onclick=e=>{const b=e.target.closest('[data-ny]');if(!b)return;$('#s_date').value=b.dataset.ny;syncShoot();soon(150)};
@@ -1757,7 +1789,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v2.8.1';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.0.0';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -1784,9 +1816,9 @@ async function restore(id){if(!db)return;try{await db.doc('plans/'+id).update({t
 
 /* ---------- section fold ---------- */
 $('#flowst').innerHTML='<span class="cap"><b>상태 버튼</b>을 누를 때마다 다음 단계로 (끝 다음은 처음)</span>'+STAGES.map((k,i)=>`<span class="stg st-${k}">${SICON[k]}${STW[k]}</span>${i<STAGES.length-1?'<span class="ar">›</span>':''}`).join('')+`<span class="stg st-keep">${SVG.sell}판매</span>`;
-let closedSecs=new Set();try{closedSecs=new Set(JSON.parse(localStorage.getItem('cosapp_closed')||'[]'))}catch{}
-function applyFold(){$$('#planDlg .box[data-sec]').forEach(b=>{const c=closedSecs.has(b.dataset.sec);b.classList.toggle('closed',c);const h=b.querySelector('.bt');if(h){h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',String(!c))}})}
-function toggleFold(b){const k=b.dataset.sec;closedSecs.has(k)?closedSecs.delete(k):closedSecs.add(k);try{localStorage.setItem('cosapp_closed',JSON.stringify([...closedSecs]))}catch{}applyFold()}
+let closedSecs=new Set(),forcedOpenSecs=new Set();try{closedSecs=new Set(JSON.parse(localStorage.getItem('cosapp_closed')||'[]'))}catch{}
+function applyFold(){$$('#planDlg .box[data-sec]').forEach(b=>{const c=closedSecs.has(b.dataset.sec)&&!forcedOpenSecs.has(b.dataset.sec);b.classList.toggle('closed',c);const h=b.querySelector('.bt');if(h){h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',String(!c))}})}
+function toggleFold(b){const k=b.dataset.sec;if(forcedOpenSecs.has(k))forcedOpenSecs.delete(k);b.classList.contains('closed')?closedSecs.delete(k):closedSecs.add(k);try{localStorage.setItem('cosapp_closed',JSON.stringify([...closedSecs]))}catch{}applyFold()}
 $('#planDlg').addEventListener('click',e=>{const h=e.target.closest('.bt');if(h&&h.closest('.box[data-sec]')){e.stopPropagation();toggleFold(h.closest('.box[data-sec]'))}});
 $('#planDlg').addEventListener('keydown',e=>{const h=e.target.closest?.('.bt');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleFold(h.closest('.box[data-sec]'))}});
 applyFold();
@@ -2182,7 +2214,9 @@ const markSent=(id,on)=>{const v=items.get(id)?.sale||{};return upd(id,{sale:{sh
 async function upd(id,data){if(!db)return;const d={};for(const[k,v]of Object.entries(data)){if(k==='sale'&&v&&typeof v==='object')for(const[s,w]of Object.entries(v))d['sale.'+s]=w;else d[k]=v}
  try{await db.doc('items/'+id).update({...d,updated:Date.now()})}catch(e){fail(e)}}
 document.addEventListener('click',async e=>{if(noClick){e.preventDefault();e.stopPropagation();return}const t=e.target;
- const tb=t.closest('[data-tab]');if(tb){const T=$$('[data-tab]'),mv=T.indexOf(tb)-T.findIndex(b=>b.dataset.tab===tab);if(mv){stay.clear();pickStay.clear()}tab=tb.dataset.tab;$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===tb));render();if(mv)slide(mv>0?22:-22,0);return}
+ if(t.closest('[data-sample-pdf]')){$('#obPdfDlg').showModal();return}
+ const tb=t.closest('[data-tab]');if(tb){const T=$$('[data-tab]'),mv=T.indexOf(tb)-T.findIndex(b=>b.dataset.tab===tab);if(mv){stay.clear();pickStay.clear()}tab=tb.dataset.tab;if(tab==='more')moreMode='menu';$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===tb));render();if(mv)slide(mv>0?22:-22,0);return}
+ const tool=t.closest('[data-tool]');if(tool){const k=tool.dataset.tool;if(k==='events'){const mv=tab!=='more';moreMode='events';if(mv){stay.clear();pickStay.clear();tab='more';$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==='more'));render();slide(22,0)}else render();return}if(k==='menu'){moreMode='menu';render();return}if(k==='studios'){$('#stBtn').click();return}if(k==='pack'){openPackSet();return}if(k==='group'){$('#grpBtn').click();return}if(k==='settings'){$('#setBtn').click();return}if(k==='install'){$('#appBtn').click();return}if(k==='admin'){openAdmEv();return}}
  const cl=t.closest('[data-close]');if(cl){$('#'+cl.dataset.close).close();return}
  const zm=t.closest('[data-zoom]');if(zm){if(zm.dataset.zoom.startsWith('g:')){lbId='';$('#lbImg').src=zm.src;$('#lb').showModal()}else openZoom(zm.dataset.zoom);return}
  const dr=t.closest('[data-delref]');if(dr){if(!dr.classList.contains('arm')){dr.classList.add('arm');dr.textContent='삭제?';setTimeout(()=>{dr.classList.remove('arm');dr.textContent='✕'},3000);return}
@@ -2199,7 +2233,7 @@ document.addEventListener('click',async e=>{if(noClick){e.preventDefault();e.sto
  const ad=t.closest('[data-add]');if(ad){addRow(ad.dataset.add);return}
  const it=t.closest('[data-item]');if(it){e.preventDefault();openItem(it.dataset.item);return}
  const pl=t.closest('[data-plan]')||(popPin&&pop.contains(t)?pop.querySelector('[data-plan]'):null);if(pl){e.preventDefault();if(byTouch&&pl.matches('.chip[data-pid],.apr[data-pid]')&&popPin!==pl.dataset.pid){pinPop(pl);return}for(const i of ['dayDlg','evDlg'])if($('#'+i).open)$('#'+i).close();openPlan(pl.dataset.plan);return}
- const go=t.closest('[data-go]');if(go){const g=go.dataset.go;if(g.startsWith('plan:'))return openPlan(g.slice(5));if(g==='arrive')pf='ship';else sf=g;const b=$(`[data-tab=${g==='arrive'?'arrive':'sales'}]`);tab===b.dataset.tab?render():b.click();if(g!=='arrive')$('#view .sf')?.closest('.sec').scrollIntoView({block:'start'});return}
+ const go=t.closest('[data-go]');if(go){const g=go.dataset.go;if(g.startsWith('plan:'))return openPlan(g.slice(5));if(g==='arrive'){pf='ship';prepMode='ship'}else sf=g;const b=$(`[data-tab=${g==='arrive'?'arrive':'sales'}]`);tab===b.dataset.tab?render():b.click();if(g!=='arrive')$('#view .sf')?.closest('.sec').scrollIntoView({block:'start'});return}
  const sc=t.closest('[data-scyc]');if(sc){const x=items.get(sc.dataset.scyc);if(x){if(sc.closest('#view'))stay.add(x.id);upd(x.id,{sale:{state:SNEXT[saleSt(x)]}})}return}
  const pb=t.closest('[data-pf]');if(pb){pf=pb.dataset.pf;stay.clear();render();return}
  const ef=t.closest('[data-evf]');if(ef){evF=ef.dataset.evf;render();return}
@@ -2208,7 +2242,10 @@ document.addEventListener('click',async e=>{if(noClick){e.preventDefault();e.sto
  const evf=t.closest('[data-evfav]');if(evf&&db){const id=evf.dataset.evfav,cur=[...(U.favEv||[])],on=!cur.includes(id),nx=on?[...cur,id]:cur.filter(x=>x!==id);saveMe({favEv:nx}).catch(fail);if($('#evDlg').open&&curEv===id)openEv(id,$('#ev_day').value);toast(on?'★ 관심 행사에 추가했어요':'관심 행사에서 뺐어요');return}
  const em=t.closest('[data-evmute]');if(em&&db){const id=em.dataset.evmute,cur=[...(U.hideEv||[])],off=cur.includes(id),nx=off?cur.filter(x=>x!==id):[...cur,id];saveMe({hideEv:nx}).catch(fail);if($('#evDlg').open)$('#evDlg').close();toast(off?'달력에 다시 보여요':'달력과 목록에서 숨겼어요');return}
  if(t.closest('[data-packset]')){openPackSet();return}
- const pko=t.closest('[data-packopen]');if(pko){openPlan(pko.dataset.packopen);const sec=$('#planDlg [data-sec=pack]');if(sec){if(sec.classList.contains('closed'))toggleFold(sec);setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),80)}return}
+ const pm=t.closest('[data-prepmode]');if(pm){prepMode=pm.dataset.prepmode;render();return}
+ const pko=t.closest('[data-packopen]')||t.closest('[data-packcheck]');if(pko){openPackCheck(pko.dataset.packopen||pko.dataset.packcheck);return}
+ if(t.closest('[data-d1-open]')){if(renderD1())$('#d1Dlg').showModal();return}
+ const ddr=t.closest('[data-dd-ref],[data-dd-pdf]');if(ddr){const id=ddr.dataset.ddRef||ddr.dataset.ddPdf,act=ddr.hasAttribute('data-dd-pdf')?'file':'open';openPlan(id);setTimeout(()=>$('#p_refBox [data-refv="'+act+'"]')?.click(),0);return}
  const fb=t.closest('[data-sf]');if(fb){sf=fb.dataset.sf;stay.clear();render();return}
  const ps=t.closest('[data-ps]');if(ps)return openPs(ps.dataset.ps);
  const ve=t.closest('[data-ev]');if(ve)return openEv(ve.dataset.ev,ve.closest('.day')?.dataset.day||curDay);
@@ -2277,13 +2314,13 @@ async function verCheck(back){if(document.hidden||!navigator.onLine||Date.now()-
   const a=document.activeElement;if(back&&!OPEN.length&&!popPin&&!a?.matches('input,textarea,select'))doUpdate();else if(!verDismiss)$('#verBar').hidden=false}catch{}}
 verCheck();setInterval(verCheck,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck(true)});
 const appHide=d=>{$('#appBar').hidden=true;if(d)try{localStorage.setItem('cosapp_app',Date.now()+d*864e5)}catch{}};
-function appBar(force){const later=(()=>{try{return +localStorage.getItem('cosapp_app')||0}catch{return 0}})();$('#appBtn').hidden=isApp()||!(isPhone||insEv);
+function appBar(force){const later=(()=>{try{return +localStorage.getItem('cosapp_app')||0}catch{return 0}})();$('#appBtn').hidden=true;
  if(isApp()||(!force&&(!isPhone||later>Date.now()||$('#onbDlg')?.open)))return;
  const ext=inApp&&extBrowserUrl();
  $('#appMsg').innerHTML='<b>홈 화면에 앱으로 설치할 수 있어요</b>'+(inApp?(ext?'지금은 앱 안의 브라우저예요. 외부 브라우저로 열면 바로 설치할 수 있어요':"지금은 앱 안의 브라우저예요. 메뉴에서 'Safari / 다른 브라우저로 열기'를 누른 뒤 설치해 주세요"):insEv?'앱처럼 전체 화면으로 빠르게 열리고 뒤로가기도 편해요':isIOS?"아래 공유 버튼(□↑) → '홈 화면에 추가'를 누르면 앱처럼 바로 열려요":"브라우저 메뉴(⋮) → '홈 화면에 추가'를 누르면 앱처럼 바로 열려요");
  $('#appGo').textContent=ext?'외부 브라우저로 열기':'지금 설치';
  $('#appGo').hidden=!(ext||(insEv&&!inApp));$('#appNo').textContent=(ext||(insEv&&!inApp))?'나중에':'닫기';$('#appBar').hidden=false}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();insEv=e;$('#appBtn').hidden=isApp();if(appAsk)appBar()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();insEv=e;$('#appBtn').hidden=true;if(appAsk)appBar()});
 addEventListener('appinstalled',()=>{insEv=null;appHide(0);$('#appBtn').hidden=true;toast('설치했어요 · 홈 화면에서 열어 주세요')});
 $('#appGo').onclick=async()=>{if(inApp&&extBrowserUrl()){openExtBrowser();return}const e=insEv;if(!e)return;insEv=null;$('#appBar').hidden=true;e.prompt();const c=await e.userChoice.catch(()=>null);if(c?.outcome!=='accepted')appHide(14)};
 $('#appNo').onclick=()=>appHide(14);$('#appBtn').onclick=()=>{$('#acct').classList.remove('open');$('#moreBtn').setAttribute('aria-expanded',false);appBar(true)};
@@ -2439,7 +2476,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copybank]'
 /* ---------- 통합 공간(개인·공용) · 색 · 로그인 · 설정 · 백업 · 탈퇴 ---------- */
 const gate=(msg,mode)=>{$('#gate').hidden=false;$('#gateMsg').textContent=msg;$('#loginBtn').hidden=mode!=='login';$('#gateRetry').hidden=mode!=='retry';$('#gateOut').hidden=!['beta','retry'].includes(mode)};
 for(const k of ['share','calendar'])if(demo||!ON[k])document.body.classList.add('no-'+k);
-const DLGS=['psDlg','meDlg','planDlg','itemDlg','addDlg','dayDlg','evDlg','gcDlg','wpDlg','stuDlg','seDlg','blDlg','txtDlg','refDlg','colDlg','shDlg','setDlg','grpDlg','cardDlg','helpDlg','onbDlg','packDlg','lb'];
+const DLGS=['psDlg','meDlg','planDlg','itemDlg','addDlg','dayDlg','evDlg','gcDlg','wpDlg','stuDlg','seDlg','blDlg','txtDlg','refDlg','colDlg','shDlg','setDlg','grpDlg','cardDlg','helpDlg','onbDlg','obPdfDlg','packDlg','packCheckDlg','d1Dlg','lb'];
 function stopSpace(keepPersonal){
  clearTimeout(bzT);BZ.clear();unsubs.forEach(u=>u());unsubs=[];
  clearTimeout(saveT);saveT=null;clearTimeout(shT);for(const t of iTimers.values())clearTimeout(t);iTimers.clear();
@@ -2530,10 +2567,11 @@ document.addEventListener('click',e=>{
 
 function syncHeader(){
  syncRoles();applyCol();
- const t=isGrp()?(grp.name||'함께 쓰는 플랜'):(U.nickname?U.nickname+'의 코스 플랜':'코스 플랜');
+ const t=isGrp()?(grp.name||'함께 쓰는 플랜'):(U.nickname||'코스 플랜');
  document.title=t;$('#gTitle').textContent=t;
- $('#grpBtn').hidden=!isGrp();
- $('#colBtn').textContent='테마 · 색';
+ $('#grpBtn').hidden=true;
+ $('#salesTab').firstChild.textContent=hasPoolKey()?'판매·회수':'중고판매';
+ $('#colBtn').textContent='테마·색';
  $('#meSub').textContent=isGrp()?'그룹 멤버 모두에게 보여요':'내 달력에만 보여요';
  const sel=$('#spaceSel');
  sel.hidden=demo||!groups.size;
@@ -2547,17 +2585,18 @@ function applyMe(d){U={nickname:String(d?.nickname||''),hide:Array.isArray(d?.hi
 async function saveMe(patch){applyMe({nickname:U.nickname,hideEvents:U.hide,hideEv:U.hideEv,favEv:U.favEv,color:U.color,packBase:U.packBase,...patch});render();shareSync();await userRef.update(patch)}
 
 function startSpaceData(){
- unsubs.forEach(u=>u());unsubs=[];got={p:false,i:false};
+ unsubs.forEach(u=>u());unsubs=[];got={p:false,i:false};seen={p:false,i:false};loadError=false;
  const idle=demo?'둘러보기 · 입력한 내용은 이 브라우저에만 저장돼요':'';
  note('불러오는 중…');clearTimeout(timer);
  timer=setTimeout(()=>{if(!(got.p&&got.i))note('데이터에 아직 연결되지 않았어요. 인터넷 연결을 확인해 주세요.')},10000);
  const sub=(col,map,key)=>db.collection(col).onSnapshot({includeMetadataChanges:true},s=>{
   map.clear();if(col==='plans')trash.clear();
   s.docs.forEach(d=>{const v={...d.data(),id:d.id};(col==='plans'&&v.trashed?trash:map).set(d.id,v)});
+  if(key==='p'||key==='i')seen[key]=true;
   if(!s.metadata.fromCache){got[key]=true;if(key==='q')psGot=true}
   if(got.p&&got.i){clearTimeout(timer);note(idle)}
-  render();if(col==='plans'){refSync();shareSync()}if(col==='personal'&&$('#gcDlg').open)gwUI()},
-  er=>{clearTimeout(timer);console.error(er);note(er?.code==='permission-denied'?'데이터에 접근할 수 없어요. 다시 로그인해 주세요.':'데이터를 불러오지 못했어요.')});
+  render();if($('#packCheckDlg').open)renderPackCheck();if($('#d1Dlg').open)renderD1();if(got.p&&got.i)checkD1();if(col==='plans'){refSync();shareSync()}if(col==='personal'&&$('#gcDlg').open)gwUI()},
+  er=>{clearTimeout(timer);console.error(er);loadError=true;note(er?.code==='permission-denied'?'데이터에 접근할 수 없어요. 다시 로그인해 주세요.':'데이터를 불러오지 못했어요.');render()});
  if(isGrp()){
   unsubs=[sub('plans',plans,'p'),sub('items',items,'i'),sub('myEvents',myEvents,'e'),bzSub(),stSub()];
  }else{
@@ -2618,14 +2657,18 @@ function localDb(){const KEY='cosplan_demo2';let S;try{S=JSON.parse(localStorage
  return{collection:c=>({doc:(id=Math.random().toString(36).slice(2)+Date.now().toString(36))=>doc(c,id),onSnapshot(_,f){const l={c,f,on:true};L.push(l);setTimeout(()=>l.on&&f(snap(c)));return()=>{l.on=false}}}),doc:p=>doc(...p.split('/')),
   batch(){const ops=[];return{set:(r,v)=>ops.push(()=>r.set(v)),delete:r=>ops.push(()=>r.delete()),commit:async()=>{for(const f of ops)await f()}}},me:()=>copy(S.me?.me||{}),meRef:{update:async v=>{if(!S.me?.me)S.me={me:{}};set(S.me.me,v);put('me')},onSnapshot(f){const g=()=>f({exists:true,data:()=>copy(S.me?.me||{})}),l={c:'me',f:g,on:true};L.push(l);setTimeout(()=>l.on&&g());return()=>{l.on=false}}}}}
 
+let onbStep=1;
 function openOnb(){if(demo||SHAREID||$('#onbDlg').open)return;
- $('#ob_nick').value=U.nickname||'';$('#ob_bank').value=myBank();$('#ob_gc').checked=false;$('#ob_gcW').hidden=!ON.calendar;
- $('#onbDlg').showModal();$('#ob_nick').focus()}
+ onbStep=1;$('#obStep1').hidden=false;$('#obStep2').hidden=true;$('#obNext').hidden=false;$('#obGo').hidden=true;
+ $('#ob_nick').value=U.nickname||'';$('#ob_bank').value=myBank();$('#ob_pack').value=(U.packBase||[]).join(', ');$('#obPackW').hidden=!!U.packBase?.length;$('#ob_gc').checked=false;$('#ob_gcW').hidden=!ON.calendar;
+ $('#onbDlg').showModal()}
+$('#obNext').onclick=()=>{onbStep=2;$('#obStep1').hidden=true;$('#obStep2').hidden=false;$('#obNext').hidden=true;$('#obGo').hidden=false;$('#ob_nick').focus()};
+$('#obPdfSample').onclick=()=>$('#obPdfDlg').showModal();
 $('#obSkip').onclick=()=>{$('#onbDlg').close();setTimeout(()=>appBar(),400)};
-$('#obF').onsubmit=async e=>{e.preventDefault();const nick=$('#ob_nick').value.trim().slice(0,20),bk=$('#ob_bank').value.trim(),wantGc=$('#ob_gc').checked&&ON.calendar;
+$('#obF').onsubmit=async e=>{e.preventDefault();if(onbStep!==2)return;const nick=$('#ob_nick').value.trim().slice(0,20),bk=$('#ob_bank').value.trim(),pack=U.packBase?.length?null:$('#ob_pack').value.split(',').map(x=>x.trim().slice(0,24)).filter(Boolean).slice(0,20),wantGc=$('#ob_gc').checked&&ON.calendar;
  if(bk)setMyBank(bk);
  $('#onbDlg').close();
- try{if(nick)await saveMe({nickname:nick})}catch(er){fail(er)}
+ try{if(nick||pack?.length)await saveMe({...(nick?{nickname:nick}:{}),...(pack?.length?{packBase:pack}:{})})}catch(er){fail(er)}
  toast('환영해요! 준비가 끝났어요');
  if(wantGc)$('#gcBtn')?.click();else setTimeout(()=>appBar(),400)};
 
@@ -2681,7 +2724,7 @@ else{
  const login=()=>ON.redirectLogin&&(isPhone||isApp())?goLogin():auth.signInWithPopup(prov).catch(er=>{console.error(er);if(er?.code!=='auth/popup-closed-by-user'&&er?.code!=='auth/cancelled-popup-request')toast('로그인 실패: '+(er?.code||''))});
  $('#loginBtn').onclick=login;$('#gateOut').onclick=login;$('#gateRetry').onclick=()=>auth.currentUser&&enter(auth.currentUser);$('#outBtn').onclick=()=>logout().catch(fail);
  if(SHAREID)startShare();else{backLogin();auth.onAuthStateChanged(u=>{stopSpace(false);isAdmin=false;unsubAdmEv?.();unsubAdmEv=null;ADM_EV={promote:[],hide:[],extra:[]};me=u;if(!u){GC=null;gTok=null;wTok=null;applyMe();render();return gate(liBusy?'로그인하는 중…':'구글 계정으로 로그인해 주세요.',liBusy?'none':'login')}
-  if(ON.calendar)gcLoad();$('#meMail').textContent=u.email;$('#gate').hidden=true;note('불러오는 중…');enter(u)})}}
+  if(ON.calendar)gcLoad();$('#meMail').textContent=u.email;$('#gate').hidden=true;note('불러오는 중…');render();enter(u)})}}
 
 /* ---------- 공용 공간 설정 (#grpDlg) ---------- */
 function renderGrpDlg(){if(!isGrp())return;const own=isOwner(),a=document.activeElement;
@@ -2844,7 +2887,7 @@ const HLP_DATA=[
   what:'촬영 전날 빼먹기 쉬운 물건을 체크하는 나만의 체크리스트예요. 기본 세팅을 한 번 골라 두면 모든 플랜에 자동 적용돼요.',
   feat:[
    ['추천 기본 항목 선택','렌즈·가발망·실핀·보조배터리 등 많이 챙기는 항목을 버튼으로 골라 내 기본 세팅을 만들 수 있어요.'],
-   ['이 플랜 준비물 자동 포함','플랜에 넣어 둔 의상·가발·소품이 맨 위에 자동으로 포함돼요.'],
+   ['준비물은 따로 선택','플랜에 등록한 의상·가발·소품은 자동으로 들어오지 않아요. 필요하면 기본 세팅이나 이 촬영 추가 항목으로 골라 주세요.'],
    ['촬영별 추가 항목','우산·파라솔처럼 그날만 더 챙길 물건을 플랜마다 자유롭게 추가할 수 있어요.']
   ],
   how:[
