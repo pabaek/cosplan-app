@@ -2719,7 +2719,7 @@ else{
  const login=()=>ON.redirectLogin&&(isPhone||isApp())?goLogin():auth.signInWithPopup(prov).catch(er=>{console.error(er);if(er?.code!=='auth/popup-closed-by-user'&&er?.code!=='auth/cancelled-popup-request')toast('로그인 실패: '+(er?.code||''))});
  $('#loginBtn').onclick=login;$('#gateOut').onclick=login;$('#gateRetry').onclick=()=>auth.currentUser&&enter(auth.currentUser);$('#outBtn').onclick=()=>logout().catch(fail);
  if(SHAREID)startShare();else{backLogin();auth.onAuthStateChanged(u=>{stopSpace(false);isAdmin=false;unsubAdmEv?.();unsubAdmEv=null;ADM_EV={promote:[],hide:[],extra:[]};me=u;if(!u){GC=null;gTok=null;wTok=null;applyMe();render();return gate(liBusy?'로그인하는 중…':'구글 계정으로 로그인해 주세요.',liBusy?'none':'login')}
-  if(ON.calendar)gcLoad();$('#meMail').textContent=u.email;$('#gate').hidden=true;note('불러오는 중…');enter(u)})}}
+  if(ON.calendar)gcLoad();const meMail=$('#meMail');if(meMail)meMail.textContent=u.email;$('#gate').hidden=true;note('불러오는 중…');enter(u)})}}
 
 /* ---------- 공용 공간 설정 (#grpDlg) ---------- */
 function renderGrpDlg(){if(!isGrp())return;const own=isOwner(),a=document.activeElement;
