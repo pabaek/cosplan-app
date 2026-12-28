@@ -2752,7 +2752,9 @@ function watchFriends(){
   if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites)scheduleFriendSync();
  },e=>{console.warn('owned friend shares',e.code);owned.clear();draw()}));
  friendQueries(u).forEach((q,i)=>friendUnsubs.push(q.onSnapshot(opts,s=>{
-  sets.set(i,new Map((s.metadata.fromCache?[]:s.docs).map(d=>[d.id,{...d.data(),id:d.id}])));refresh();
+  // 수락 응답이 서버에 반영된 뒤에만 공유 목록을 열어요.
+  const confirmed=s.metadata.fromCache?[]:s.docs.filter(d=>!d.metadata.hasPendingWrites);
+  sets.set(i,new Map(confirmed.map(d=>[d.id,{...d.data(),id:d.id}])));refresh();
   if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites)scheduleFriendSync();
  },e=>{console.warn('friend requests',e.code);sets.delete(i);refresh()})));
 }
