@@ -577,6 +577,7 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
 <dialog id="planDlg" aria-labelledby="pdT">
  <div class="dh"><div id="hView" class="hview" role="button" tabindex="0" aria-label="이름·장르 수정"><h2 id="pdT">플랜</h2><span class="w" id="pdW"></span></div><div id="hEdit" class="hedit" hidden><input id="p_title" aria-label="캐릭터·플랜 이름" placeholder="캐릭터 · 플랜 이름"><div class="hrow"><input id="p_work" aria-label="장르" placeholder="장르"><input id="p_short" aria-label="달력 표시용 축약" placeholder="달력 축약 (선택)"><button type="button" class="go mini" id="hDone">완료</button></div></div><div class="row" style="flex:none"><span class="saved" id="pSaved">저장됨 ✓</span><button type="button" class="ghost" data-close="planDlg">닫기</button></div></div>
  <div class="db">
+  <div class="row" id="friendShareBar" style="justify-content:space-between"><span class="hint">친구에게 플랜명·날짜·시간·장소만 공유</span><button type="button" class="ghost mini" id="friendShareOpen">친구와 공유</button></div>
   <section class="box" aria-labelledby="hA" data-sec="shoot">
    <div class="bh"><span class="bhl"><h3 class="bt" id="hA">촬영</h3><button type="button" class="qbtn" data-hlp="shoot" aria-label="촬영 칸 도움말" title="촬영 칸 도움말">?</button></span></div>
    <div class="frow">
@@ -756,6 +757,18 @@ body.share>:is(header,main,#appBar,#note){display:none!important}body.share #ref
    <form class="row" id="g_inv" autocomplete="off"><input id="g_mail" type="email" placeholder="초대할 구글 이메일" style="flex:1 1 14em"><button class="go" type="submit">초대</button></form>
    <p class="hint">초대한 사람이 같은 주소에서 그 구글 계정으로 로그인하면 상단 전환 목록에 바로 나타나요.</p></fieldset>
   <div class="row" style="justify-content:space-between"><button type="button" class="ghost mini" id="g_new">+ 새 그룹 만들기</button><button type="button" class="danger mini" id="g_leave">이 그룹에서 나가기</button></div>
+ </div>
+</dialog>
+<dialog id="friendDlg" aria-labelledby="fdT">
+ <div class="dh"><div class="dh-t"><h2 id="fdT">친구 · 일정 공유</h2><span class="saved" id="fdSaved"></span></div><button type="button" class="ghost" data-close="friendDlg">닫기</button></div>
+ <div class="db" id="fdBody">
+  <p class="hint">구글 이메일로 요청을 보내고 상대가 앱에서 수락하면 친구가 돼요. ‘내 플랜’에서 ‘친구와 공유’를 누르면 선택한 친구에게 이름·날짜·시간·장소만 보여요.</p>
+  <form id="fdRequest" class="row" autocomplete="off"><input id="fdEmail" type="email" maxlength="254" placeholder="친구의 구글 이메일" aria-label="친구의 구글 이메일" style="flex:1 1 14em"><button class="go" type="submit">친구 요청</button></form>
+  <section class="box"><div class="bh"><h3>받은 요청</h3></div><div class="db" id="fdIncoming"></div></section>
+  <section class="box"><div class="bh"><h3 id="fdPickTitle">친구</h3></div><div class="db" id="fdFriends"></div></section>
+  <section class="box"><div class="bh"><h3>보낸 요청</h3></div><div class="db" id="fdOutgoing"></div></section>
+  <section class="box"><div class="bh"><h3>친구가 공유한 일정</h3></div><div class="db" id="fdReceived"></div></section>
+  <section class="box" id="fdMineW"><div class="bh"><h3>내가 공유한 일정</h3></div><div class="db" id="fdMine"></div></section>
  </div>
 </dialog>
 <dialog id="setDlg" aria-labelledby="stT">
@@ -1345,7 +1358,7 @@ const evNew=()=>{const h=!!$('#ev_pick').value;$('#ev_title').parentNode.style.d
 $('#evAdd').onsubmit=async ev=>{ev.preventDefault();const e=findEv(curEv);if(!e||!db)return;const date=$('#ev_day').value,pid=$('#ev_pick').value,title=$('#ev_title').value.trim();
  if(!pid&&!title){toast('캐릭터·플랜 이름을 적어 주세요');return $('#ev_title').focus()}
  const d=evFields(e,date,plans.get(pid));
- try{$('#evDlg').close();if(pid)await db.doc('plans/'+pid).update({...d,updated:Date.now()});else await db.collection('plans').doc().set(planDoc({...d,title,work:$('#ev_genre').value.trim()}));toast(`${md(date)} ${e.short||e.name}에 넣었어요`);gwAutoSoon()}catch(er){fail(er)}};
+ try{$('#evDlg').close();if(pid){await db.doc('plans/'+pid).update({...d,updated:Date.now()});await syncFriendPlan(pid)}else await db.collection('plans').doc().set(planDoc({...d,title,work:$('#ev_genre').value.trim()}));toast(`${md(date)} ${e.short||e.name}에 넣었어요`);gwAutoSoon()}catch(er){fail(er)}};
 /* 플랜 창: 그날 행사 연결 */
 const dayEv=()=>{const d=$('#s_date').value;return d?pickEvOn(d):[]};
 function linkEv(id){dropEv();sEv=id;setKind('행사');const v=findEv(id);if(!v)return;$('#s_place').value=v.name;if(!$('#s_addr').value.trim())$('#s_addr').value=v.place||'';if(!$('#s_link').value.trim())$('#s_link').value=v.link||''}
@@ -1396,7 +1409,7 @@ async function dropTo(id,t){const p=plans.get(id);if(!p||!db)return;let data;
  if(t==='none')data={date:'',month:''};else if(t.startsWith('m:'))data={date:'',month:t.slice(2)};else data={date:t.slice(2),month:t.slice(2,9)};
  if((p.date||'')===data.date&&(p.month||'')===data.month){render();return}
  const before={date:p.date||'',month:p.month||''};plans.set(id,{...p,...data});render();
- try{await db.doc('plans/'+id).update({...data,updated:Date.now()});toast(`${label(p)} → ${data.date?md(data.date):data.month?ymLabel(data.month)+' 미정':'미정'}`);gwAutoSoon()}catch(er){plans.set(id,{...p,...before});render();fail(er)}}
+ try{await db.doc('plans/'+id).update({...data,updated:Date.now()});await syncFriendPlan(id);toast(`${label(p)} → ${data.date?md(data.date):data.month?ymLabel(data.month)+' 미정':'미정'}`);gwAutoSoon()}catch(er){plans.set(id,{...p,...before});render();fail(er)}}
 
 /* ---------- other tabs ---------- */
 const getP=id=>(SHAREID&&id==='share'?SH?.p:0)||plans.get(id)||trash.get(id);
@@ -1627,7 +1640,7 @@ function vCost(){
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 6px"><h3 style="font-size:18px">공통 지출${com.cost?` <small style="font-size:14px;color:var(--mute)">${won(com.cost-com.back)}</small>`:''}</h3><button type="button" class="mini" data-act="newCommon">+ 공통 지출 추가</button></div>
  ${com.L.length?`<div class="scroll"><table class="stack"><thead><tr><th>분류</th><th>구매처</th><th class="n">금액</th><th>결제</th><th>상태</th></tr></thead><tbody>${com.L.map(x=>`<tr data-item="${esc(x.id)}"><td>${CAT[x.cat]}</td><td>${esc(x.route||'')}</td><td class="n">${won(sumP(paysOf(x)))}</td><td>${payTags(paysOf(x))}</td><td>${STW[stageOf(x)]}</td></tr>`).join('')}</tbody></table></div>`:'<p style="margin:0">렌즈·실핀처럼 특정 플랜에 안 묶이는 지출을 여기에 적어요.</p>'}</div>
  ${categoryBars(cats,CL)}`}
-function vMore(){if(moreMode==='events')return `<div class="sec"><button type="button" class="ghost mini" data-tool="menu">← 설정·도구</button>${vEvents()}</div>`;return `<div class="sec"><div class="sec-h"><h2>설정·도구</h2></div><div class="more-menu"><button type="button" class="more-card" data-tool="events"><b>월별 행사</b><small>행사 달력을 보고 관심 행사와 추가 행사를 관리해요.</small></button><button type="button" class="more-card" data-tool="studios"><b>스튜디오 목록</b><small>저장한 스튜디오를 찾아보고 관리해요.</small></button><button type="button" class="more-card" data-tool="pack"><b>내 기본 짐싸기 세팅</b><small>자주 챙기는 물건을 골라 촬영마다 적용해요.</small></button>${isGrp()?`<button type="button" class="more-card" data-tool="group"><b>그룹 설정</b><small>멤버와 공동 정산을 관리해요.</small></button>`:''}<button type="button" class="more-card" data-tool="settings"><b>설정·백업 / 복원</b><small>내 설정과 데이터 백업을 관리해요.</small></button>${!isApp()&&(isPhone||insEv)?`<button type="button" class="more-card" data-tool="install"><b>앱으로 설치</b><small>홈 화면에서 바로 열 수 있게 설치해요.</small></button>`:''}${isAdmin?`<button type="button" class="more-card" data-tool="admin"><b>공용 행사 노출 관리</b><small>행사 탭에 표시할 항목을 관리해요.</small></button>`:''}</div></div>`}
+function vMore(){if(moreMode==='events')return `<div class="sec"><button type="button" class="ghost mini" data-tool="menu">← 설정·도구</button>${vEvents()}</div>`;return `<div class="sec"><div class="sec-h"><h2>설정·도구</h2></div><div class="more-menu"><button type="button" class="more-card" data-tool="events"><b>월별 행사</b><small>행사 달력을 보고 관심 행사와 추가 행사를 관리해요.</small></button><button type="button" class="more-card" data-tool="studios"><b>스튜디오 목록</b><small>저장한 스튜디오를 찾아보고 관리해요.</small></button><button type="button" class="more-card" data-tool="pack"><b>내 기본 짐싸기 세팅</b><small>자주 챙기는 물건을 골라 촬영마다 적용해요.</small></button>${!demo?`<button type="button" class="more-card" data-tool="friends"><b>친구 · 일정 공유</b><small>친구 요청을 관리하고 플랜 일정을 나눠요.</small></button>`:''}${isGrp()?`<button type="button" class="more-card" data-tool="group"><b>그룹 설정</b><small>멤버와 공동 정산을 관리해요.</small></button>`:''}<button type="button" class="more-card" data-tool="settings"><b>설정·백업 / 복원</b><small>내 설정과 데이터 백업을 관리해요.</small></button>${!isApp()&&(isPhone||insEv)?`<button type="button" class="more-card" data-tool="install"><b>앱으로 설치</b><small>홈 화면에서 바로 열 수 있게 설치해요.</small></button>`:''}${isAdmin?`<button type="button" class="more-card" data-tool="admin"><b>공용 행사 노출 관리</b><small>행사 탭에 표시할 항목을 관리해요.</small></button>`:''}</div></div>`}
 const sampleHref=()=>location.pathname.replace(/index\.html$/,'')+'?demo=1';
 function render(force){if(drag?.on&&!force)return;const a=document.activeElement;if(!force&&a&&a.closest&&a.closest('#view')&&a.matches('input:not([type=checkbox])')){pending=true;return}pending=false;
  renderFigs();const body=(!demo&&(!db||!(seen.p&&seen.i)))?`<div class="loading">${loadError?'데이터를 불러오지 못했어요. 다시 시도해 주세요.':'플랜을 불러오는 중이에요.'}</div>`:{cal:vCal,arrive:vPrep,sales:vSales,cost:vCost,more:vMore}[tab]();const sample=(!demo&&!SHAREID&&(tab==='cal'||tab==='arrive'))?`<aside class="sample-intro"><div><b>처음 쓰시나요?</b><span>예시 데이터로 플랜·배송 준비·짐싸기 흐름을 둘러봐요.</span></div><a class="sample-cta" href="${esc(sampleHref())}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.8"/></svg>견본 보기</a></aside>`:'';$('#view').innerHTML=sample+body;if(popFor&&!document.contains(popFor))hidePop();
@@ -1649,7 +1662,7 @@ function dropEv(){const d=$('#s_date').value,L=[...(sEv&&findEv(sEv)?[findEv(sEv
  if(v===e.name||v===e.short)$('#s_place').value='';if(e.place&&$('#s_addr').value.trim()===e.place)$('#s_addr').value='';if(e.link&&$('#s_link').value.trim()===e.link)$('#s_link').value=''}
 $('#s_kindB').onclick=e=>{const k=e.target.closest('[data-kd]')?.dataset.kd;if(!k)return;const o=getKind();if(o==='행사')dropEv();const st=o&&o!=='행사'&&findStu($('#s_place').value);if(st){$('#s_place').value='';for(const[q,f]of[['#s_addr','addr'],['#s_link','link']])if($(q).value.trim()===st[f])$(q).value=''}/* 목록에서 고른 곳은 종류를 바꾸면 비움 */setKind(k===o?'':k);if(getKind()==='행사'&&!$('#s_place').value.trim()){const L=dayEv();if(L.length===1)linkEv(L[0].id)}syncShoot();soon(150);if(getKind()==='스튜디오'&&!$('#s_place').value.trim())openStu()};
 function orderPlanSections(dayMode){const body=$('#planDlg .db'),foot=$('#p_cardBtn').parentElement,ref=$('#p_refBox'),get=k=>body.querySelector(`[data-sec="${k}"]`),seq=dayMode?[get('shoot'),get('memo'),ref,get('book'),get('items'),get('pack')]:[get('shoot'),get('book'),get('items'),get('pack'),get('memo'),ref];for(const n of seq)if(n)body.insertBefore(n,foot);forcedOpenSecs=dayMode?new Set(['shoot','memo']):new Set();applyFold()}
-function openPlan(id){const p=plans.get(id);if(!p)return;hidePop();curPlan=id;sEv=p.eventId||'';const b=p.booking||{},dayMode=p.date===today();
+function openPlan(id){const p=plans.get(id);if(!p)return;hidePop();curPlan=id;$('#friendShareBar').hidden=demo||!!SHAREID||isGrp();sEv=p.eventId||'';const b=p.booking||{},dayMode=p.date===today();
  $('#s_date').value=p.date||'';$('#s_month').innerHTML=monthOpts(p.date?p.date.slice(0,7):(p.month||''),-3,12);
  setT('#s_sh','#s_sm',b.start);setT('#s_eh','#s_em',b.end);
  setKind(p.kind);$('#s_place').value=b.place||'';
@@ -1799,9 +1812,9 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
  return{date:d,month:d?d.slice(0,7):$('#s_month').value,kind:k,eventId:k==='행사'?sEv:'',booking:empty?null:bk,
   title:$('#p_title').value.trim()||'이름 없는 플랜',work:$('#p_work').value.trim(),short:$('#p_short').value.trim(),memo:$('#p_memo').value.trim(),refLink:$('#p_reflink').value.trim(),refNote:$('#p_refnote').value.trim()}}
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
- try{await db.doc('plans/'+id).update(data);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
+ try{await db.doc('plans/'+id).update(data);await syncFriendPlan(id);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.1.2';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.2.0';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -1811,8 +1824,8 @@ $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.t
  soon(150)});
 $('#planDlg').addEventListener('close',()=>{if(saveT)savePlan();flushItems()});
 /* 폐기 = 휴지통으로 보내기(확인 없음), 완전 삭제는 폐기함에서만 확인 후 */
-$('#p_del').onclick=async()=>{const id=curPlan;if(!db||!id)return;if(saveT)savePlan();
- try{await db.doc('plans/'+id).update({trashed:true,trashedAt:Date.now(),updated:Date.now()});$('#planDlg').close();toast('폐기함으로 보냈어요 · 달력 맨 아래에서 되살릴 수 있어요');gwAutoSoon()}catch(er){fail(er)}};
+$('#p_del').onclick=async()=>{const id=curPlan;if(!db||!id)return;if(saveT)await savePlan();
+ try{if(!await removeFriendShares(id))return;await db.doc('plans/'+id).update({trashed:true,trashedAt:Date.now(),updated:Date.now()});$('#planDlg').close();toast('폐기함으로 보냈어요 · 달력 맨 아래에서 되살릴 수 있어요');gwAutoSoon()}catch(er){fail(er)}};
 /* 플랜 + 딸린 준비물 + 레퍼런스 사진. 되살릴 수 없음 */
 let wipeId='';
 function askWipe(id){const p=trash.get(id);if(!p)return;wipeId=id;const s=pstat(p),n=s.L.length,k=refsOf(p).length;
@@ -1820,7 +1833,7 @@ function askWipe(id){const p=trash.get(id);if(!p)return;wipeId=id;const s=pstat(
  $('#wpB').innerHTML=`<p style="margin:0"><b>되살릴 수 없어요.</b>${n||k?` ${[n?`준비물 ${n}개`:'',k?`레퍼런스 사진 ${k}장`:''].filter(Boolean).join(', ')}도 함께 지워져요.`:''}</p>${s.cost||s.back?`<p style="margin:8px 0 0;color:var(--warn)">비용 ${won(s.cost)}${s.back?`, 판매 수입 ${won(s.back)}`:''}이 비용 정리에서도 빠져요.</p>`:''}`;$('#wpDlg').showModal()}
 $('#wpNo').onclick=()=>$('#wpDlg').close();
 $('#wpYes').onclick=async()=>{const id=wipeId,at=db,p=trash.get(id);$('#wpDlg').close();if(!at||!p)return toast('이미 되살렸거나 지운 플랜이에요');
- const R=refsOf(p);try{const b=at.batch();for(const x of itemsOf(id))b.delete(at.doc('items/'+x.id));b.delete(at.doc('plans/'+id));await b.commit();
+ const R=refsOf(p);try{if(!await removeFriendShares(id))return;const b=at.batch();for(const x of itemsOf(id))b.delete(at.doc('items/'+x.id));b.delete(at.doc('plans/'+id));await b.commit();
   if(p.share?.id)dropShare(p.share.id).catch(er=>console.error('share',er));
   if(!demo)for(const r of R)if(relay())relayCall({action:'delete',id:r.id}).catch(()=>{});else if(driveReady())dfetch(`${DRIVE}/${encodeURIComponent(r.id)}`,{method:'DELETE'}).catch(()=>{});
   toast('완전히 삭제했어요');gwAutoSoon()}catch(er){fail(er)}};
@@ -1920,7 +1933,7 @@ function blSave(w){clearTimeout(blT.get(w));blT.delete(w);const id=w.dataset.pid
  if(bk.place&&bk.place!==o.place){const src=[...plans.values()].filter(x=>x.id!==id&&x.booking?.place===bk.place&&(x.kind||'')===k&&(x.booking.link||x.booking.addr)).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];if(src){bk.link=bk.link||src.booking.link||'';bk.addr=bk.addr||src.booking.addr||''}}
  const empty=!bk.place&&!bk.start&&!bk.end&&!bk.pays.length&&!bk.link&&!bk.addr&&!bk.text.trim()&&!bk.travel.length,ev=p.eventId&&findEv(p.eventId);
  const d={date,month:date?date.slice(0,7):q('month'),kind:k,eventId:k==='행사'&&!(ev&&(date<ev.start||date>ev.end))?p.eventId||'':'',booking:empty?null:bk,updated:Date.now()};
- const ok=blSame(w);plans.set(id,{...p,...d});if(ok)w._s=blSig(plans.get(id));return db.doc('plans/'+id).update(d).then(()=>{flash();gwAutoSoon()}).catch(fail)}
+ const ok=blSame(w);plans.set(id,{...p,...d});if(ok)w._s=blSig(plans.get(id));return db.doc('plans/'+id).update(d).then(async()=>{await syncFriendPlan(id);flash();gwAutoSoon()}).catch(fail)}
 const blSoon=(w,ms)=>{clearTimeout(blT.get(w));blT.set(w,setTimeout(()=>blSave(w),ms))};
 const blFlush=()=>{for(const w of[...blT.keys()])blSave(w);flushItems()};
 const blEdit=ms=>e=>{if(e.target.matches('select.ir'))e.target.classList.toggle('no',!e.target.value);const r=e.target.closest('.bi[data-cat]');if(r)return soonRow(r,ms);const w=e.target.closest('.bl');if(!w)return;if(e.target.dataset.b==='date')w.querySelector('.c-when').dataset.d=e.target.value?1:0;blKind(w,w.querySelector('[data-b=date]').value,w.querySelector('[data-b=month]').value);blSoon(w,ms)};
@@ -2228,7 +2241,7 @@ async function upd(id,data){if(!db)return;const d={};for(const[k,v]of Object.ent
 document.addEventListener('click',async e=>{if(noClick){e.preventDefault();e.stopPropagation();return}const t=e.target;
  if(t.closest('[data-sample-pdf]')){$('#obPdfDlg').showModal();return}
  const tb=t.closest('[data-tab]');if(tb){const T=$$('[data-tab]'),mv=T.indexOf(tb)-T.findIndex(b=>b.dataset.tab===tab);if(mv){stay.clear();pickStay.clear()}tab=tb.dataset.tab;if(tab==='more')moreMode='menu';$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===tb));render();if(mv)slide(mv>0?22:-22,0);return}
- const tool=t.closest('[data-tool]');if(tool){const k=tool.dataset.tool;if(k==='events'){const mv=tab!=='more';moreMode='events';if(mv){stay.clear();pickStay.clear();tab='more';$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==='more'));render();slide(22,0)}else render();return}if(k==='menu'){moreMode='menu';render();return}if(k==='studios'){$('#stBtn').click();return}if(k==='pack'){openPackSet();return}if(k==='group'){$('#grpBtn').click();return}if(k==='settings'){$('#setBtn').click();return}if(k==='install'){$('#appBtn').click();return}if(k==='admin'){openAdmEv();return}}
+ const tool=t.closest('[data-tool]');if(tool){const k=tool.dataset.tool;if(k==='events'){const mv=tab!=='more';moreMode='events';if(mv){stay.clear();pickStay.clear();tab='more';$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==='more'));render();slide(22,0)}else render();return}if(k==='menu'){moreMode='menu';render();return}if(k==='studios'){$('#stBtn').click();return}if(k==='pack'){openPackSet();return}if(k==='friends'){openFriends();return}if(k==='group'){$('#grpBtn').click();return}if(k==='settings'){$('#setBtn').click();return}if(k==='install'){$('#appBtn').click();return}if(k==='admin'){openAdmEv();return}}
  const cl=t.closest('[data-close]');if(cl){$('#'+cl.dataset.close).close();return}
  const zm=t.closest('[data-zoom]');if(zm){if(zm.dataset.zoom.startsWith('g:')){lbId='';$('#lbImg').src=zm.src;$('#lb').showModal()}else openZoom(zm.dataset.zoom);return}
  const dr=t.closest('[data-delref]');if(dr){if(!dr.classList.contains('arm')){dr.classList.add('arm');dr.textContent='삭제?';setTimeout(()=>{dr.classList.remove('arm');dr.textContent='✕'},3000);return}
@@ -2277,6 +2290,7 @@ render();loadCal();
 /* ---------- 저장소: 개인 공간(users/{uid}) 기본 + 공용 공간(groups/{gid}) 전환 ---------- */
 const CFG=window.COSPLAN||{},ON=CFG.features||{},COLS={plans,items,personal,myEvents};
 let fs=null,auth=null,unsubG=null,unsubs=[],userRef=null;
+let friendUnsubs=[],friendRequests=[],friendShares=[],friendPlanId='',friendSyncTimer,friendBusy=false;
 const spaceKey=()=>isGrp()?'g:'+gid:'u:'+(me?.uid||'demo');
 const scopedUser=uid=>{const base='users/'+uid+'/';return{collection:c=>fs.collection(base+c),doc:p=>fs.doc(base+p),batch:()=>fs.batch()}};
 const scopedGrp=id=>{const base='groups/'+id+'/';return{collection:c=>fs.collection(base+c),doc:p=>fs.doc(base+p),batch:()=>fs.batch()}};
@@ -2488,9 +2502,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copybank]'
 /* ---------- 통합 공간(개인·공용) · 색 · 로그인 · 설정 · 백업 · 탈퇴 ---------- */
 const gate=(msg,mode)=>{$('#gate').hidden=false;$('#gateMsg').textContent=msg;$('#loginBtn').hidden=mode!=='login';$('#gateRetry').hidden=mode!=='retry';$('#gateOut').hidden=!['beta','retry'].includes(mode)};
 for(const k of ['share','calendar'])if(demo||!ON[k])document.body.classList.add('no-'+k);
-const DLGS=['psDlg','meDlg','planDlg','itemDlg','addDlg','dayDlg','evDlg','gcDlg','wpDlg','stuDlg','seDlg','blDlg','txtDlg','refDlg','colDlg','shDlg','setDlg','grpDlg','cardDlg','helpDlg','onbDlg','obPdfDlg','packDlg','packCheckDlg','d1Dlg','lb'];
+const DLGS=['psDlg','meDlg','planDlg','itemDlg','addDlg','dayDlg','evDlg','gcDlg','wpDlg','stuDlg','seDlg','blDlg','txtDlg','refDlg','colDlg','shDlg','setDlg','grpDlg','friendDlg','cardDlg','helpDlg','onbDlg','obPdfDlg','packDlg','packCheckDlg','d1Dlg','lb'];
 function stopSpace(keepPersonal){
  clearTimeout(bzT);BZ.clear();unsubs.forEach(u=>u());unsubs=[];
+ if(!keepPersonal)stopFriends();
  clearTimeout(saveT);saveT=null;clearTimeout(shT);for(const t of iTimers.values())clearTimeout(t);iTimers.clear();
  gUn?.();gUn=null;gSid='';shPub.clear();for(const u of ORIG.values())URL.revokeObjectURL(u);ORIG.clear();
  db=null;got={p:false,i:false};plans.clear();items.clear();trash.clear();myEvents.clear();
@@ -2605,7 +2620,7 @@ function startSpaceData(){
   map.clear();if(col==='plans')trash.clear();
   s.docs.forEach(d=>{const v={...d.data(),id:d.id};(col==='plans'&&v.trashed?trash:map).set(d.id,v)});
   if(key==='p'||key==='i')seen[key]=true;
-  if(!s.metadata.fromCache){got[key]=true;if(key==='q')psGot=true}
+  if(!s.metadata.fromCache){got[key]=true;if(key==='p'&&!s.metadata.hasPendingWrites)scheduleFriendSync();if(key==='q')psGot=true}
   if(got.p&&got.i){clearTimeout(timer);note(idle)}
   render();if($('#packCheckDlg').open)renderPackCheck();if($('#d1Dlg').open)renderD1();if(got.p&&got.i)checkD1();if(col==='plans'){refSync();shareSync()}if(col==='personal'&&$('#gcDlg').open)gwUI()},
   er=>{clearTimeout(timer);console.error(er);loadError=true;note(er?.code==='permission-denied'?'데이터에 접근할 수 없어요. 다시 로그인해 주세요.':'데이터를 불러오지 못했어요.');render()});
@@ -2636,6 +2651,241 @@ function openGroup(id){
  if(!appAsk){appAsk=true;setTimeout(()=>{if($('#gate').hidden)appBar()},1500)}}
 
 $('#spaceSel').onchange=e=>{const v=e.target.value;v?openGroup(v):openPersonal()};
+
+function stopFriends(){
+ clearTimeout(friendSyncTimer);friendUnsubs.forEach(off=>off());friendUnsubs=[];friendRequests=[];friendShares=[];friendPlanId='';
+}
+const ownedFriendQuery=u=>fs.collection('friendShares').where('fromEmail','==',u.email).where('fromUid','==',u.uid);
+function friendQueries(u){
+ const q=fs.collection('friendRequests');
+ return [q.where('fromEmail','==',u.email).where('fromUid','==',u.uid),
+  q.where('toEmail','==',u.email).where('status','==','pending'),
+  q.where('toEmail','==',u.email).where('toUid','==',u.uid)];
+}
+function watchFriends(){
+ stopFriends();
+ if(!fs||!me?.email||demo)return;
+ const u=me,sets=new Map(),owned=new Map(),received=new Map(),grants=new Map(),listeners=new Map();
+ const opts={includeMetadataChanges:true};
+ let stopped=false;
+ function draw(){
+  if(stopped||me?.uid!==u.uid)return;
+  friendShares=[...owned.values(),...received.values()].filter(x=>accepted.has(x.requestId));
+  if(sets.size===3&&[...owned.values()].some(x=>!accepted.has(x.requestId))){
+   clearTimeout(cleanTimer);
+   cleanTimer=setTimeout(async()=>{
+    const stale=[...owned.values()].filter(x=>!accepted.has(x.requestId));
+    if(stopped||!stale.length)return;
+    try{
+     const confirmed=new Set((await activeFriendRequestDocs(u)).map(d=>d.id));
+     if(!stopped&&me?.uid===u.uid)await deleteFriendShareDocs(stale.filter(x=>!confirmed.has(x.requestId)).map(x=>({id:x.id,ref:fs.doc('friendShares/'+x.id)})));
+    }catch(e){console.warn('friend cleanup',e.code)}
+   },2000);
+  }
+  if($('#friendDlg').open)renderFriendDlg();
+ }
+ let cleanTimer;
+ const accepted=new Set(),grantRetries=new Map();
+ function detach(id){
+  const entry=listeners.get(id);if(!entry)return;
+  entry.off?.();clearTimeout(entry.timer);listeners.delete(id);received.delete(id);
+ }
+ function clearRelation(rid){
+  for(const [id,x] of listeners)if(x.rid===rid)detach(id);
+ }
+ function listenShare(g,rid){
+  const id=g.id,stamp=g.data().updated,old=listeners.get(id);
+  if(old&&old.rid===rid&&stamp?.isEqual(old.stamp))return;
+  detach(id);
+  const entry={rid,stamp};listeners.set(id,entry);
+  const fresh=()=>!stopped&&listeners.get(id)===entry&&accepted.has(rid);
+  function subscribe(attempt){
+   if(!fresh())return;
+   entry.off=fs.doc('friendShares/'+id).onSnapshot(opts,d=>{
+    if(!fresh())return;
+    const v=d.data();
+    if(!d.metadata.fromCache&&v?.requestId===rid&&v.toUid===u.uid&&v.toEmail===u.email)
+     received.set(id,{...v,id});
+    else received.delete(id);
+    draw();
+   },e=>{
+    if(!fresh())return;
+    received.delete(id);draw();
+    if(attempt<2)entry.timer=setTimeout(()=>subscribe(attempt+1),attempt?3000:500);
+    else{detach(id);console.warn('friend share',e.code)}
+   });
+  }
+  subscribe(0);
+ }
+ function refresh(){
+  if(stopped)return;
+  const merged=new Map();
+  for(const set of sets.values())for(const [id,r] of set)merged.set(id,r);
+  friendRequests=[...merged.values()];
+  accepted.clear();for(const r of friendRequests)if(r.status==='accepted')accepted.add(r.id);
+  for(const [rid,off] of grants)if(!accepted.has(rid)){off();grants.delete(rid);clearRelation(rid)}
+  for(const rid of accepted)if(!grants.has(rid)){
+   const q=fs.collection('friendGrants').where('requestId','==',rid).where('toUid','==',u.uid);
+   grants.set(rid,q.onSnapshot(opts,s=>{
+    if(stopped||!accepted.has(rid))return;
+    if(!s.metadata.fromCache)grantRetries.delete(rid);
+    const docs=s.metadata.fromCache?[]:s.docs,ids=new Set(docs.map(d=>d.id));
+    for(const [id,x] of listeners)if(x.rid===rid&&!ids.has(id))detach(id);
+    for(const g of docs)listenShare(g,rid);
+    draw();
+   },e=>{
+    console.warn('friend grants',e.code);clearRelation(rid);grants.delete(rid);draw();
+    if(stopped||!accepted.has(rid))return;
+    const attempts=grantRetries.get(rid)||0;
+    if(attempts>=2){toast('친구 일정을 다시 불러오려면 새로고침해 주세요.');return}
+    grantRetries.set(rid,attempts+1);
+    const retry=setTimeout(()=>{grants.delete(rid);refresh()},attempts?3000:500);
+    grants.set(rid,()=>clearTimeout(retry));
+   }));
+  }
+  draw();
+ }
+ friendUnsubs.push(()=>{stopped=true;clearTimeout(cleanTimer);for(const off of grants.values())off();for(const id of listeners.keys())detach(id)});
+ friendUnsubs.push(ownedFriendQuery(u).onSnapshot(opts,s=>{
+  owned.clear();for(const d of s.docs)owned.set(d.id,{...d.data(),id:d.id});
+  draw();
+  if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites)scheduleFriendSync();
+ },e=>{console.warn('owned friend shares',e.code);owned.clear();draw()}));
+ friendQueries(u).forEach((q,i)=>friendUnsubs.push(q.onSnapshot(opts,s=>{
+  sets.set(i,new Map((s.metadata.fromCache?[]:s.docs).map(d=>[d.id,{...d.data(),id:d.id}])));refresh();
+  if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites)scheduleFriendSync();
+ },e=>{console.warn('friend requests',e.code);sets.delete(i);refresh()})));
+}
+async function activeFriendRequestDocs(u=me){
+ const [sent,,received]=friendQueries(u);
+ const results=await Promise.all([sent,received].map(q=>q.where('status','==','accepted').get({source:'server'})));
+ return results.flatMap(s=>s.docs);
+}
+const endedFriendRequest=()=>({status:'ended',endedAt:firebase.firestore.FieldValue.serverTimestamp(),fromEmail:firebase.firestore.FieldValue.delete(),fromUid:firebase.firestore.FieldValue.delete(),toEmail:firebase.firestore.FieldValue.delete(),toUid:firebase.firestore.FieldValue.delete(),accepted:firebase.firestore.FieldValue.delete(),responded:firebase.firestore.FieldValue.delete()});
+async function deleteFriendShareDocs(docs){
+ // Each pair requires two cross-document checks, plus one if a grant is missing.
+ for(let k=0;k<docs.length;k+=5){
+  const b=fs.batch();
+  for(const d of docs.slice(k,k+5)){b.delete(d.ref);b.delete(fs.doc('friendGrants/'+d.id))}
+  await b.commit();
+ }
+}
+async function cleanupFriendAccount(u){
+ const result=await Promise.all(friendQueries(u).map(q=>q.get({source:'server'})));
+ const requests=new Map(result.flatMap(s=>s.docs.map(d=>[d.id,d])));
+ for(const d of requests.values())await d.ref.update(endedFriendRequest());
+ await deleteFriendShareDocs((await ownedFriendQuery(u).get({source:'server'})).docs);
+}
+function friendPeers(){const M=new Map();for(const r of friendRequests)if(r.status==='accepted'){const email=r.fromEmail===me?.email?r.toEmail:r.fromEmail;if(!email||email===me?.email)continue;const x=M.get(email)||{email,requestId:r.id,requestIds:[]};x.requestIds.push(r.id);M.set(email,x)}return [...M.values()]}
+function friendPlanData(p){const b=p?.booking||{};return{title:String(p?.title||'이름 없음'),date:String(p?.date||''),time:[b.start,b.end].filter(Boolean).join('~'),place:String(b.place||'')}}
+function friendShareMatches(s,pid,peer){return s.fromEmail===me?.email&&s.planId===pid&&s.toEmail===peer}
+function friendDataFits(v){
+ return v.title.length<=160&&v.place.length<=160&&v.date.length<=10&&v.time.length<=40;
+}
+function sameFriendData(x,v){return x.title===v.title&&x.date===v.date&&x.time===v.time&&x.place===v.place}
+function scheduleFriendSync(){
+ if(demo||!me||!db||isGrp()||!got.p)return;
+ clearTimeout(friendSyncTimer);
+ const at=db;
+ friendSyncTimer=setTimeout(()=>{
+  if(at!==db)return;
+  const dirty=new Set(friendShares.filter(s=>{
+   const p=plans.get(s.planId);
+   return s.fromUid===me.uid&&p&&!p.friendShareBlocked&&!sameFriendData(s,friendPlanData(p));
+  }).map(s=>s.planId));
+  for(const id of dirty)syncFriendPlan(id);
+ },1200);
+}
+async function syncFriendPlan(id){
+ if(demo||!fs||!me?.email||isGrp()||!friendShares.some(x=>x.fromUid===me.uid&&x.planId===id))return;
+ const u=me,at=db;
+ try{
+  const [s,p,rels]=await Promise.all([ownedFriendQuery(u).where('planId','==',id).get({source:'server'}),at.doc('plans/'+id).get({source:'server'}),activeFriendRequestDocs(u)]);
+  if(at!==db||me?.uid!==u.uid)return;
+  const plan=p.data(),active=new Set(rels.map(d=>d.id)),v=friendPlanData(plan);
+  if(!plan||plan.trashed||plan.friendShareBlocked)return;
+  if(!friendDataFits(v))return toast('친구 일정 공유가 일시 중지됐어요. 이름과 장소를 각각 160자 이내로 줄여 주세요.');
+  for(const d of s.docs){
+   if(!active.has(d.data().requestId)||sameFriendData(d.data(),v))continue;
+   const b=fs.batch(),updated=FV().serverTimestamp();
+   b.update(d.ref,{...v,updated});b.update(fs.doc('friendGrants/'+d.id),{updated});
+   await b.commit();
+  }
+ }catch(e){console.warn('friend sync',e.code);toast('친구 일정 갱신을 마치지 못했어요. 연결 후 다시 저장해 주세요.')}
+}
+async function removeFriendShares(id,block=true){
+ if(demo||!fs||!me?.email||isGrp())return true;
+ const u=me,at=db;
+ try{
+  if(block)await at.doc('plans/'+id).update({friendShareBlocked:true,updated:Date.now()});
+  const s=await ownedFriendQuery(u).where('planId','==',id).get({source:'server'});
+  await deleteFriendShareDocs(s.docs);return at===db;
+ }catch(e){console.warn('friend share delete',e.code);toast('친구 공유를 정리하지 못했어요. 다시 시도해 주세요.');return false}
+}
+async function toggleFriendShare(peer,turnOff){
+ const id=friendPlanId,u=me,at=db;
+ if(!id||!plans.has(id)||isGrp()||demo||!u)return toast('내 플랜을 열고 다시 시도해 주세요');
+ const [all,rels,doc]=await Promise.all([ownedFriendQuery(u).where('planId','==',id).get({source:'server'}),activeFriendRequestDocs(u),at.doc('plans/'+id).get({source:'server'})]);
+ if(at!==db||u.uid!==me?.uid||id!==friendPlanId)return;
+ const rel=rels.find(d=>{const r=d.data();return r.fromEmail===peer||r.toEmail===peer});
+ if(!rel)return toast('친구 승인이 필요해요');
+ const r=rel.data(),toUid=r.fromUid===u.uid?r.toUid:r.fromUid;
+ const old=all.docs.filter(d=>d.data().toUid===toUid);
+ if(turnOff){await deleteFriendShareDocs(old);return toast('공유를 껐어요')}
+ const p=doc.data();
+ if(!p||p.trashed)return toast('공유할 플랜을 확인해 주세요');
+ const v=friendPlanData(p);
+ if(!friendDataFits(v))return toast('이름과 장소는 각각 160자까지 공유할 수 있어요. 날짜와 시간도 확인해 주세요.');
+ if(p.friendShareBlocked)await deleteFriendShareDocs(all.docs);
+ else if(old.some(d=>d.data().requestId===rel.id))return toast('이미 공유 중이에요');
+ const share=fs.collection('friendShares').doc(),b=fs.batch();
+ const pair={fromUid:u.uid,toUid,requestId:rel.id,updated:FV().serverTimestamp()};
+ if(p.friendShareBlocked)b.update(doc.ref,{friendShareBlocked:false,updated:Date.now()});
+ b.set(share,{...pair,fromEmail:u.email,toEmail:peer,planId:id,...v});
+ b.set(fs.doc('friendGrants/'+share.id),{...pair,shareId:share.id});
+ await b.commit();toast('일정을 공유했어요');
+}
+async function endFriendship(peer){
+ const u=me,rels=(await activeFriendRequestDocs(u)).filter(d=>[d.data().fromEmail,d.data().toEmail].includes(peer));
+ const ids=new Set(rels.map(d=>d.id));
+ for(let i=0;i<rels.length;i+=10){
+  const b=fs.batch();
+  for(const d of rels.slice(i,i+10))b.update(d.ref,endedFriendRequest());
+  await b.commit();
+ }
+ const all=await ownedFriendQuery(u).get({source:'server'});
+ await deleteFriendShareDocs(all.docs.filter(d=>ids.has(d.data().requestId)));
+ toast('친구 관계를 끊었어요');
+}
+function renderFriendDlg(){
+ const incoming=friendRequests.filter(r=>r.toEmail===me?.email&&r.status==='pending');
+ const outgoing=friendRequests.filter(r=>r.fromEmail===me?.email&&r.status==='pending');
+ const peers=friendPeers();
+ $('#fdIncoming').innerHTML=incoming.length?incoming.map(r=>`<div class="tl"><span><b>${esc(r.fromEmail)}</b></span><span class="row"><button class="go mini" data-fr="accept:${esc(r.id)}">수락</button><button class="ghost mini" data-fr="reject:${esc(r.id)}">거절</button></span></div>`).join(''):'<p class="hint">새 요청이 없어요.</p>';
+ $('#fdOutgoing').innerHTML=outgoing.length?outgoing.map(r=>`<div class="tl"><span>${esc(r.toEmail)} <small>· 수락 대기</small></span><button class="ghost mini" data-fr="cancel:${esc(r.id)}">취소</button></div>`).join(''):'<p class="hint">대기 중인 요청이 없어요.</p>';
+ $('#fdFriends').innerHTML=peers.length?peers.map(p=>`<div class="tl"><span>${esc(p.email)}</span><span class="row">${friendPlanId?`<button class="ghost mini" data-fshare="${esc(p.email)}" data-stop="${friendShares.some(s=>friendShareMatches(s,friendPlanId,p.email))}">${friendShares.some(s=>friendShareMatches(s,friendPlanId,p.email))?'공유 중 · 끄기':'이 플랜 공유'}</button>`:''}<button class="ghost mini" data-funlink="${esc(p.email)}">친구 끊기</button></span></div>`).join(''):'<p class="hint">수락된 친구가 아직 없어요.</p>';
+ $('#fdPickTitle').textContent=friendPlanId?`‘${plans.get(friendPlanId)?.title||'플랜'}’ 공유할 친구`:'친구';
+ const received=friendShares.filter(s=>s.toUid===me?.uid).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));$('#fdReceived').innerHTML=received.length?received.map(s=>`<div class="tl"><span><b>${esc(s.title||'플랜')}</b><small> · ${esc(s.date||'날짜 미정')}${s.time?' · '+esc(s.time):''}${s.place?' · '+esc(s.place):''} · ${esc(s.fromEmail)}</small></span></div>`).join(''):'<p class="hint">친구가 공유한 일정이 여기에 보여요.</p>';
+ const mine=friendShares.filter(s=>s.fromEmail===me?.email);$('#fdMineW').hidden=!mine.length;$('#fdMine').innerHTML=mine.map(s=>`<div class="tl"><span><b>${esc(s.title||'플랜')}</b><small> · ${esc(s.toEmail)} · ${esc(s.date||'날짜 미정')}</small></span><button class="ghost mini" data-fdel="${esc(s.id)}">공유 끄기</button></div>`).join('');
+}
+function openFriends(planId=''){if(demo||SHAREID)return;friendPlanId=planId||'';renderFriendDlg();$('#friendDlg').showModal()}
+$('#fdRequest').onsubmit=async e=>{e.preventDefault();const to=$('#fdEmail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to))return toast('이메일을 확인해 주세요');if(to===me?.email)return toast('내 이메일은 친구로 추가할 수 없어요');if(friendPeers().some(p=>p.email===to)||friendRequests.some(r=>r.fromEmail===me.email&&r.toEmail===to&&r.status==='pending'))return toast('이미 요청했거나 친구예요');if(friendRequests.some(r=>r.fromEmail===to&&r.toEmail===me.email&&r.status==='pending'))return toast('받은 요청에서 먼저 수락해 주세요');try{await fs.collection('friendRequests').add({fromEmail:me.email,fromUid:me.uid,toEmail:to,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});$('#fdEmail').value='';toast('친구 요청을 보냈어요. 상대가 수락하면 친구가 돼요.')}catch(er){fail(er)}};
+$('#friendShareOpen').onclick=async()=>{if(!curPlan)return;if(isGrp())return toast('친구 공유는 내 플랜에서만 가능해요');if(saveT)await savePlan();openFriends(curPlan)};
+$('#friendDlg').addEventListener('click',async e=>{const r=e.target.closest('[data-fr]')?.dataset.fr;if(r){const [act,id]=r.split(':');try{const ref=fs.doc('friendRequests/'+id);if(act==='accept')await ref.update({status:'accepted',toUid:me.uid,accepted:firebase.firestore.FieldValue.serverTimestamp(),responded:firebase.firestore.FieldValue.serverTimestamp()});else if(act==='reject')await ref.update({status:'rejected',toUid:me.uid,responded:firebase.firestore.FieldValue.serverTimestamp()});else await ref.update({status:'cancelled',responded:firebase.firestore.FieldValue.serverTimestamp()});toast(act==='accept'?'친구가 됐어요':act==='reject'?'요청을 거절했어요':'요청을 취소했어요')}catch(er){fail(er)}return}
+ const btn=e.target.closest('[data-fshare],[data-funlink],[data-fdel]');
+ if(!btn||friendBusy)return;
+ const {fshare,funlink,fdel}=btn.dataset;
+ if(funlink&&!confirm(`${funlink} 님과 친구 관계를 끊을까요? 서로 공유한 일정도 볼 수 없게 돼요.`))return;
+ friendBusy=true;btn.disabled=true;
+ try{
+  if(fshare)await toggleFriendShare(fshare,btn.dataset.stop==='true');
+  else if(funlink)await endFriendship(funlink);
+  else if(fdel){
+   const all=await ownedFriendQuery(me).get({source:'server'});
+   await deleteFriendShareDocs(all.docs.filter(d=>d.id===fdel));toast('공유를 껐어요');
+  }
+ }catch(er){fail(er)}finally{friendBusy=false;btn.disabled=false}
+});
 
 function watchGroups(){
  unsubG?.();
@@ -2722,7 +2972,7 @@ async function enter(u){try{const ref=fs.doc('users/'+u.uid);let s=await ref.get
    }
    isNew=true;s=await ref.get()}
   if(auth.currentUser?.uid!==u.uid)return;
-  userRef=ref;applyMe(s.data());psSub();
+  userRef=ref;applyMe(s.data());psSub();watchFriends();
   isAdmin=false;unsubAdmEv?.();unsubAdmEv=fs.doc('appConfig/events').onSnapshot(d=>{const v=d.exists?d.data():{};ADM_EV={promote:Array.isArray(v.promote)?v.promote:[],hide:Array.isArray(v.hide)?v.hide:[],extra:Array.isArray(v.extra)?v.extra:[]};render();if($('#admEvDlg')?.open)drawAdmEv()},()=>{});
   if(u.email)fs.doc('admins/'+u.email).get().then(d=>{if(auth.currentUser?.uid===u.uid){isAdmin=d.exists;render()}}).catch(()=>{});
   let saved='';try{saved=localStorage.getItem('cosapp_space')||''}catch{}
@@ -3033,6 +3283,7 @@ $('#byeBtn').onclick=async()=>{const u=auth?.currentUser;if(!u||!db)return;const
  const D=scopedUser(u.uid),ref=userRef,S=isGrp()?[]:[...plans.values(),...trash.values()].map(p=>p.share?.id).filter(Boolean);
  gcForget();stopSpace(false);gate('지우는 중… 창을 닫지 말아 주세요.','none');
  try{
+  await cleanupFriendAccount(u);
   if(!S.length){const ps=await D.collection('plans').get({source:'server'}).catch(()=>({docs:[]}));ps.docs.forEach(d=>{const sid=d.data()?.share?.id;if(sid)S.push(sid)})}
   for(const id of S)await dropShare(id);
   for(const c of Object.keys(COLS)){const s=await D.collection(c).get({source:'server'});for(let k=0;k<s.docs.length;k+=400){const w=fs.batch();s.docs.slice(k,k+400).forEach(d=>w.delete(d.ref));await w.commit()}}
@@ -3058,7 +3309,7 @@ $('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
  const n=c=>list(J[c]).length,nS=Object.keys(J.studiosDocs||{}).length,nM=Object.keys(J.stuMetaDocs||{}).length;
  const mkNew=!isGrp()&&J.app==='cosplan'&&!!J.group&&!demo;
  const where=mkNew?`새 그룹 '${J.group.name||'함께 쓰는 플랜'}'을 만들어`:isGrp()?`그룹 '${grp.name}'에`:'내 플랜(혼자)에';
- $('#impMsg').textContent=`${where} 플랜 ${n('plans')}개 · 준비물 ${n('items')}개 · 내 행사 ${n('myEvents')}개${n('personal')?` · 개인 일정 ${n('personal')}개`:''}${nS?` · 스튜디오 ${nS}개`:''}${nM?` · 즐겨찾기/분류 ${nM}건`:''}을 불러올게요. 같은 항목은 백업 내용으로 바뀌어요.`;$('#impAsk').hidden=false};
+ $('#impMsg').textContent=`${where} 플랜 ${n('plans')}개 · 준비물 ${n('items')}개 · 내 행사 ${n('myEvents')}개${n('personal')?` · 개인 일정 ${n('personal')}개`:''}${nS?` · 스튜디오 ${nS}개`:''}${nM?` · 즐겨찾기/분류 ${nM}건`:''}을 불러올게요. 같은 항목은 백업 내용으로 바뀌어요.${!mkNew&&!isGrp()&&!demo&&n("plans")?" 복원하는 플랜은 친구 공유가 꺼져요.":""}`;$('#impAsk').hidden=false};
 $('#impNo').onclick=()=>{impJ=null;$('#impAsk').hidden=true};
 async function stuBack(o,targetDb,isG){if(!o||typeof o!=='object')return;
  const A=v=>Array.isArray(v)?v:[],T=A(o.stuTags?.list).filter(t=>t&&/^[\w-]{1,40}$/.test(t.id)&&t.n).map(t=>({id:t.id,n:String(t.n).slice(0,12),k:A(t.k).map(String)}));
@@ -3093,7 +3344,13 @@ $('#impYes').onclick=async()=>{const J=impJ;impJ=null;$('#impAsk').hidden=true;i
   }
   const cols=targetGrp?['plans','items','myEvents']:Object.keys(COLS);
   const ops=cols.flatMap(c=>list(J[c]).filter(v=>v&&/^[\w-]{1,128}$/.test(v.id)).map(v=>[c,v]));
+  const restored=new Set();
+  if(!targetGrp&&!demo)for(const [c,v] of ops)if(c==='plans'){v.friendShareBlocked=true;restored.add(v.id)}
   for(let k=0;k<ops.length;k+=350){const b=targetDb.batch();for(const[c,{id,share,...d}]of ops.slice(k,k+350)){const h=!mkNew&&c==='plans'&&getP(id)?.share;b.set(targetDb.doc(c+'/'+id),h?{...d,share:h}:d)}await b.commit()}
+  if(restored.size){
+   const all=await ownedFriendQuery(me).get({source:'server'});
+   await deleteFriendShareDocs(all.docs.filter(d=>restored.has(d.data().planId)));
+  }
   if(targetGrp&&!demo){
    const stOps=Object.entries(J.studiosDocs||{}).filter(([k,v])=>k&&v&&typeof v==='object');
    for(let k=0;k<stOps.length;k+=350){const b=targetDb.batch();for(const[id,v]of stOps.slice(k,k+350))b.set(targetDb.doc('studios/'+id),v);await b.commit()}

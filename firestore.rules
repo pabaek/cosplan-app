@@ -1,5 +1,6 @@
 rules_version = '2';
 // 통합 앱 v2.0.3: 개인 공간(users/{uid}) 기본 + 공용 공간(groups/{gid}) 선택, 공유 사본(shares/{sid})은 둘 다 지원.
+// 친구 확장 모델: friendRequests/{id}는 요청·승인 상태와 양쪽 UID/email, friendShares/{id}는 승인된 관계의 별도 일정 요약(제목·날짜·시간·장소)만 저장.
 // 누구나 구글 로그인으로 바로 가입 가능하되, appConfig/signup 문서의 maxUsers(기본 100명) 상한과 closed 비상 스위치를 서버 규칙으로 강제함.
 service cloud.firestore {
   match /databases/{db}/documents {
@@ -127,6 +128,192 @@ service cloud.firestore {
         allow read, write: if isMember(gid)
           && col in ['plans', 'items', 'myEvents', 'busy', 'studios', 'stuMeta', 'meta'];
       }
+    }
+
+    // 친구 요청: 가입한 계정끼리 이메일로 요청하되, 이메일 주소 전체 목록 조회는 허용하지 않음.
+    function validFriendEmail(v) {
+      return v is string && v.size() <= 254
+        && v.matches('^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$');
+    }
+    function validFriendRequest(data) {
+      return (data.status == 'ended'
+        ? data.keys().hasOnly(['status', 'created', 'endedAt'])
+          && data.keys().hasAll(['status', 'created', 'endedAt'])
+          && data.created is timestamp && data.endedAt is timestamp
+        : data.keys().hasOnly(['fromEmail', 'fromUid', 'toEmail', 'status', 'created', 'toUid', 'accepted', 'responded'])
+          && data.keys().hasAll(['fromEmail', 'fromUid', 'toEmail', 'status', 'created'])
+          && validFriendEmail(data.fromEmail) && validFriendEmail(data.toEmail)
+          && data.fromUid is string && data.fromUid.size() <= 128
+          && data.fromEmail != data.toEmail
+          && data.status in ['pending', 'accepted', 'rejected', 'cancelled']
+          && data.created is timestamp
+          && (!('toUid' in data) || (data.toUid is string && data.toUid.size() <= 128))
+          && (!('accepted' in data) || data.accepted is timestamp)
+          && (!('responded' in data) || data.responded is timestamp));
+    }
+    match /friendRequests/{rid} {
+      allow get, list: if signedIn() && (
+        (resource.data.fromEmail == meEmail() && resource.data.fromUid == request.auth.uid)
+        || (resource.data.toEmail == meEmail() && (resource.data.status == 'pending' || resource.data.toUid == request.auth.uid)));
+      allow create: if isJoined()
+        && request.resource.data.keys().hasOnly(['fromEmail', 'fromUid', 'toEmail', 'status', 'created'])
+        && request.resource.data.keys().hasAll(['fromEmail', 'fromUid', 'toEmail', 'status', 'created'])
+        && validFriendRequest(request.resource.data)
+        && request.resource.data.fromEmail == meEmail()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.created == request.time;
+      allow update: if signedIn() && isJoined() && validFriendRequest(request.resource.data)
+        && (
+          (resource.data.status == 'pending'
+            && resource.data.toEmail == meEmail()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'toUid', 'accepted', 'responded'])
+            && request.resource.data.status in ['accepted', 'rejected']
+            && request.resource.data.responded is timestamp && request.resource.data.responded == request.time
+            && request.resource.data.toUid == request.auth.uid
+            && (request.resource.data.status == 'accepted'
+              ? request.resource.data.accepted is timestamp && request.resource.data.accepted == request.time
+              : !('accepted' in request.resource.data)))
+          || (resource.data.status == 'pending'
+            && resource.data.fromEmail == meEmail() && resource.data.fromUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'responded'])
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.responded is timestamp && request.resource.data.responded == request.time)
+          || (resource.data.status in ['pending', 'accepted', 'rejected', 'cancelled']
+            && ((resource.data.fromEmail == meEmail() && resource.data.fromUid == request.auth.uid)
+              || (resource.data.toEmail == meEmail() && (resource.data.status == 'pending' || resource.data.toUid == request.auth.uid)))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt', 'fromEmail', 'fromUid', 'toEmail', 'toUid', 'accepted', 'responded'])
+            && request.resource.data.keys().hasOnly(['status', 'created', 'endedAt'])
+            && request.resource.data.status == 'ended'
+            && request.resource.data.endedAt is timestamp && request.resource.data.endedAt == request.time)
+        );
+    }
+
+    function activePeerRequest(rid) {
+      let path = /databases/$(db)/documents/friendRequests/$(rid);
+      let rel = get(path).data;
+      return rid is string && exists(path)
+        && rel.status == 'accepted'
+        && ((rel.fromEmail == meEmail() && rel.fromUid == request.auth.uid)
+          || (rel.toEmail == meEmail() && rel.toUid == request.auth.uid));
+    }
+    function activeFriendRequest(data) {
+      let path = /databases/$(db)/documents/friendRequests/$(data.requestId);
+      let rel = get(path).data;
+      return data.requestId is string && exists(path)
+        && rel.status == 'accepted'
+        && ((rel.fromEmail == data.fromEmail && rel.fromUid == data.fromUid && rel.toEmail == data.toEmail && rel.toUid == data.toUid)
+          || (rel.toEmail == data.fromEmail && rel.toUid == data.fromUid && rel.fromEmail == data.toEmail && rel.fromUid == data.toUid))
+        && ((rel.fromEmail == meEmail() && rel.fromUid == request.auth.uid)
+          || (rel.toEmail == meEmail() && rel.toUid == request.auth.uid));
+    }
+    function validFriendShare(data) {
+      return data.keys().hasOnly(['fromEmail', 'fromUid', 'toEmail', 'toUid', 'requestId', 'planId', 'title', 'date', 'time', 'place', 'updated'])
+        && data.keys().hasAll(['fromEmail', 'fromUid', 'toEmail', 'toUid', 'requestId', 'planId', 'title', 'date', 'time', 'place', 'updated'])
+        && validFriendEmail(data.fromEmail) && validFriendEmail(data.toEmail)
+        && data.fromEmail != data.toEmail
+        && data.fromUid is string && data.fromUid.size() <= 128
+        && data.toUid is string && data.toUid.size() <= 128
+        && data.planId is string && data.planId.size() > 0 && data.planId.size() <= 200
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && data.date is string && data.date.size() <= 10
+        && data.time is string && data.time.size() <= 40
+        && data.place is string && data.place.size() <= 160
+        && data.updated == request.time;
+    }
+    function friendPlanPath(data) {
+      return /databases/$(db)/documents/users/$(data.fromUid)/plans/$(data.planId);
+    }
+    function currentPersonalPlanSummary(data, plan) {
+      let booking = plan.get('booking', {});
+      let start = booking is map && booking.get('start', '') is string ? booking.get('start', '') : '';
+      let end = booking is map && booking.get('end', '') is string ? booking.get('end', '') : '';
+      let place = booking is map && booking.get('place', '') is string ? booking.get('place', '') : '';
+      let title = plan.get('title', '');
+      let date = plan.get('date', '');
+      let time = start != '' && end != '' ? start + '~' + end : start + end;
+      return plan != null
+        && plan.get('trashed', false) != true
+        && plan.get('friendShareBlocked', false) != true
+        && data.title == (title is string && title.size() > 0 ? title : '이름 없음')
+        && data.date == (date is string ? date : '')
+        && data.time == time
+        && data.place == place;
+    }
+    // 친구 일정은 별도 문서에 네 가지 표시 필드만 저장함. users/{uid}/plans 원본은 친구에게 열지 않음.
+    match /friendShares/{sid} {
+      function matchingGrant(data) {
+        let path = /databases/$(db)/documents/friendGrants/$(sid);
+        let grant = getAfter(path).data;
+        return existsAfter(path)
+          && grant.updated == data.updated && grant.shareId == sid && grant.requestId == data.requestId
+          && grant.fromUid == data.fromUid && grant.toUid == data.toUid;
+      }
+      function grantRemoved() {
+        return !existsAfter(/databases/$(db)/documents/friendGrants/$(sid));
+      }
+      allow get: if signedIn() && (
+        (resource.data.fromEmail == meEmail() && resource.data.fromUid == request.auth.uid)
+        || (resource.data.toUid == request.auth.uid && resource.data.toEmail == meEmail()
+          && activeFriendRequest(resource.data)
+          && currentPersonalPlanSummary(resource.data, get(friendPlanPath(resource.data)).data)));
+      allow list: if signedIn() && resource.data.fromEmail == meEmail() && resource.data.fromUid == request.auth.uid;
+      allow create: if isJoined()
+        && validFriendShare(request.resource.data)
+        && request.resource.data.fromEmail == meEmail()
+        && request.resource.data.fromUid == request.auth.uid
+        && activeFriendRequest(request.resource.data)
+        && currentPersonalPlanSummary(request.resource.data, getAfter(friendPlanPath(request.resource.data)).data)
+        && matchingGrant(request.resource.data);
+      allow update: if signedIn() && isJoined()
+        && validFriendShare(request.resource.data)
+        && resource.data.fromEmail == meEmail()
+        && resource.data.fromUid == request.auth.uid
+        && request.resource.data.fromEmail == resource.data.fromEmail
+        && request.resource.data.fromUid == resource.data.fromUid
+        && request.resource.data.toEmail == resource.data.toEmail
+        && request.resource.data.requestId == resource.data.requestId
+        && request.resource.data.planId == resource.data.planId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'date', 'time', 'place', 'updated'])
+        && activeFriendRequest(request.resource.data)
+        && currentPersonalPlanSummary(request.resource.data, getAfter(friendPlanPath(request.resource.data)).data)
+        && matchingGrant(request.resource.data);
+      allow delete: if signedIn()
+        && resource.data.fromEmail == meEmail()
+        && resource.data.fromUid == request.auth.uid
+        && grantRemoved();
+    }
+    match /friendGrants/{sid} {
+      function shareRemoved() {
+        return !existsAfter(/databases/$(db)/documents/friendShares/$(sid));
+      }
+      function matchingShare(data) {
+        let path = /databases/$(db)/documents/friendShares/$(sid);
+        let share = getAfter(path).data;
+        return existsAfter(path) && data.shareId == sid
+          && data.keys().hasOnly(['requestId', 'shareId', 'fromUid', 'toUid', 'updated'])
+          && data.keys().hasAll(['requestId', 'shareId', 'fromUid', 'toUid', 'updated'])
+          && data.updated == request.time && share.updated == data.updated
+          && share.requestId == data.requestId
+          && share.fromUid == data.fromUid && share.toUid == data.toUid;
+      }
+      allow get: if signedIn() && (resource.data.fromUid == request.auth.uid
+        || (resource.data.toUid == request.auth.uid && activePeerRequest(resource.data.requestId)));
+      allow list: if signedIn() && resource.data.toUid == request.auth.uid
+        && activePeerRequest(resource.data.requestId);
+      allow create: if signedIn() && isJoined()
+        && request.resource.data.fromUid == request.auth.uid
+        && matchingShare(request.resource.data)
+        && activePeerRequest(request.resource.data.requestId);
+      allow update: if signedIn() && resource.data.fromUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updated'])
+        && matchingShare(request.resource.data);
+      function ownsExistingShare() {
+        let share = get(/databases/$(db)/documents/friendShares/$(sid)).data;
+        return share.fromUid == request.auth.uid && share.fromEmail == meEmail();
+      }
+      allow delete: if signedIn() && shareRemoved()
+        && (resource == null ? ownsExistingShare() : resource.data.fromUid == request.auth.uid);
     }
 
     // 레퍼런스·촬영 안내 공유: 플랜과 분리된 사본. 링크(문서 id)를 아는 사람만, 켜 둔 동안만 읽음. 목록 조회는 막음
