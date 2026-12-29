@@ -1,5 +1,5 @@
 {
-  "version": "v3.2.2",
+  "version": "v3.2.3",
   "required": false,
-  "note": "cosis 스튜디오 주소 수정, 확인이 필요한 주소에 안내 표시"
+  "note": "그룹에서 고친 스튜디오도 주소 확인 메모 표시"
 }

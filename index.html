@@ -1715,7 +1715,7 @@ $('#s_addrA').onclick=async()=>{const v=$('#s_addr').value.trim();try{await navi
 let STU=[];const stN=v=>String(v||'').replace(/[\s_'’]/g,'').toLowerCase(),stShort=v=>{v=String(v||'').trim();return v.replace(/\s*(스튜디오|studio)\s*/gi,' ').replace(/\s+/g,' ').trim()||v},stM=v=>stN(stShort(v)),findStu=v=>v&&STU.find(s=>[s.name,...(s.alias||[])].some(n=>stM(n)===stM(v)));/* 이름에 붙은 '스튜디오'는 떼고 보여 줌, 찾을 때도 무시 */
 let STB_RAW={studios:[],removed:[]},STB=[],STA=[],seK='';const STX=new Map(),stKey=v=>stN(v).replace(/[\/.]/g,'')||'x',stF=['name','area','addr','link','kind'],stId=b=>b.id||stKey(b.name);
 const syncStb=()=>{STB=isGrp()?[...(STB_RAW.studios||[]),...(STB_RAW.removed||[]).map(s=>({...s,off:true}))]:(STB_RAW.studios||[])};
-function mkStu(){syncStb();const B=STB.map(b=>{const k=stId(b),x=STX.get(k);if(!x)return{...b,key:k};if(x.del)return{key:k,del:true};const o={...b,key:k,chk:''};for(const f of[...stF,'off'])if(x[f]!==undefined)o[f]=x[f];if(o.name!==b.name)o.alias=[...(b.alias||[]),b.name];return o}),H=new Set(B.map(b=>b.key));
+function mkStu(){syncStb();const B=STB.map(b=>{const k=stId(b),x=STX.get(k);if(!x)return{...b,key:k};if(x.del)return{key:k,del:true};const o={...b,key:k,chk:b.chk&&x.addr===b.addr?b.chk:''};for(const f of[...stF,'off'])if(x[f]!==undefined)o[f]=x[f];if(o.name!==b.name)o.alias=[...(b.alias||[]),b.name];return o}),H=new Set(B.map(b=>b.key));
  for(const[k,x]of STX)if(!H.has(k)&&x.name&&!x.del)B.push({...x,key:k,chk:''});for(const o of B)if(!o.del&&o.kind!=='야외')o.name=stShort(o.name);STA=B.filter(s=>!s.del).sort((a,b)=>a.name.localeCompare(b.name,'ko'));STU=STA.filter(s=>!s.off);if($('#stuDlg').open)drawStu();if($('#planDlg').open)syncShoot()}
 (async()=>{for(const u of['studios.json','../cosplan/studios.json'])try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){STB_RAW=await r.json();mkStu();return}}catch{}})();
 let FAV=new Set(),TAGS=[],stTab='',stPick=false,stForm='',ETC=0;
@@ -1814,7 +1814,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);await syncFriendPlan(id);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.2.2';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.2.3';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
