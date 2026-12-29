@@ -256,7 +256,7 @@ body.dnd .calbar [data-act=mprev],body.dnd .calbar [data-act=mnext]{border-color
 .hidden-note{font-size:13px;color:var(--mute);margin:0 0 10px}
 @media(max-width:700px){.grid{gap:2px;--evx:4px}.day{min-height:64px;padding:2px}.chip{font-size:12px;padding:3px 4px;word-break:break-all}.day .chip i{display:none}.dn{font-size:12px}.month{padding:10px}
 main{padding:6px 10px 60px;display:flex;flex-direction:column}.hidden-note{order:1;margin:0}
-.calbar{padding:6px 0;margin-bottom:4px;gap:6px;justify-content:flex-start}.calbar .row{width:100%}.calbar .row button{flex:1;min-height:40px;padding:0 6px;font-size:14px}
+.calbar{padding:6px 0;margin-bottom:4px;gap:6px;justify-content:flex-start}.calbar .row{width:100%;gap:4px}.calbar .row button{flex:1 1 auto!important;min-height:40px;padding:0 3px;font-size:13px;white-space:nowrap}.calbar .wkl{display:none}@media(max-width:350px){.calbar .row{gap:3px}.calbar .row button{padding:0 1px;font-size:12px;letter-spacing:-.04em}}
 .legend{flex-wrap:nowrap;overflow-x:auto;width:100%;white-space:nowrap;font-size:12px;gap:10px;scrollbar-width:none}.legend::-webkit-scrollbar{display:none}.legend span{flex:none}
 .undated{padding:8px 10px;margin-bottom:10px;border-radius:16px}.undated h2{font-size:17px}
 .undated .tbd{flex-wrap:nowrap;overflow-x:auto;padding:5px 6px;min-height:46px}.undated .tbd .chip{flex:none;white-space:nowrap}.undated .tbd{scrollbar-width:none}.undated .tbd::-webkit-scrollbar{display:none}
@@ -1319,7 +1319,7 @@ function vCal(){const base=addM(thisYM(),off);const ms=[0,1,2].map(k=>addM(base,
  const w=p=>p.date?p.date.slice(0,7):p.month;
  const before=all.filter(p=>w(p)&&w(p)<ms[0]&&!isDone(p)).length,after=all.filter(p=>w(p)&&w(p)>ms[2]).length;
  const nodate=all.filter(p=>!p.date&&!p.month).sort(byWhen);
- return `<div class="calbar"><div class="row"><button type="button" class="ghost" data-act="mprev">◀ 이전 달</button><button type="button" class="ghost" data-act="mnow">이번 달</button><button type="button" class="ghost" data-act="mnext">다음 달 ▶</button><button type="button" class="ghost mini" data-act="wk" style="flex:none" title="주 시작 요일 바꾸기 (현재 ${wkMon()?'월요일':'일요일'} 시작, ${wkMon()?'일요일':'월요일'}로 변경)" aria-label="주 시작 요일: ${wkMon()?'월요일':'일요일'}. 눌러서 ${wkMon()?'일요일':'월요일'} 시작으로 바꾸기">주 시작 · ${wkMon()?'월요일':'일요일'}</button><button type="button" class="ghost mini" data-tool="events">월별 행사</button></div>
+ return `<div class="calbar"><div class="row"><button type="button" class="ghost" data-act="mprev">◀ 이전 달</button><button type="button" class="ghost" data-act="mnow">이번 달</button><button type="button" class="ghost" data-act="mnext">다음 달 ▶</button><button type="button" class="ghost mini" data-act="wk" style="flex:none" title="주 시작 요일 바꾸기 (현재 ${wkMon()?'월요일':'일요일'} 시작, ${wkMon()?'일요일':'월요일'}로 변경)" aria-label="주 시작 요일: ${wkMon()?'월요일':'일요일'}. 눌러서 ${wkMon()?'일요일':'월요일'} 시작으로 바꾸기">주 시작 · ${wkMon()?'월':'일'}<span class="wkl">요일</span></button><button type="button" class="ghost mini" data-tool="events">월별 행사</button></div>
  <div class="cal-leg"><div class="legend"><span><i style="background:var(--cwish)"></i>위시</span><span><i style="background:var(--cbuy)"></i>준비 중</span><span><i style="background:var(--cready)"></i>준비 완료</span><span><i style="background:var(--line)"></i>촬영 끝</span><span><i style="background:var(--warnbg);box-shadow:inset 0 0 0 1.5px var(--warn)"></i>? <span class="lw">종류·스튜디오 </span>미정</span></div><button type="button" class="qbtn" data-hlp="cal" aria-label="달력 도움말" title="달력 도움말">?</button></div></div>
  ${d1HTML()}${dDayHTML()}
  <p class="hidden-note">날짜 빈 곳을 누르면 그날 플랜을 추가해요. 날짜 아래 얇은 띠는 주요 행사예요 (보라 테두리는 플랜을 넣은 행사 · ★는 관심 행사). 카드를 끌어서 다른 날짜나 '날짜 미정' 칸에 놓으면 옮겨져요${matchMedia('(hover:none)').matches?' (휴대폰은 카드를 길게 누른 뒤 끌기, 한 번 누르면 요약, 한 번 더 누르면 열기)':''}. 끄는 중에 ◀ ▶ 버튼 위에 잠깐 올리면 달이 넘어가요.${before?` · 앞쪽 달에 안 끝난 플랜 ${before}개`:''}${after?` · 뒤쪽 달에 플랜 ${after}개`:''}</p>
@@ -1814,7 +1814,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);await syncFriendPlan(id);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.2.0';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.2.1';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
