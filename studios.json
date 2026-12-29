@@ -1,5 +1,5 @@
-{"updated":"2026-12-24","studios":[
-{"id": "cosis스튜디오", "name": "cosis", "area": "부천", "addr": "경기 부천시 원미구 길주로 1, 영상문화단지 404호", "link": "https://cafe.naver.com/cosisstudio", "kind": "스튜디오", "alias": ["cosis 스튜디오", "코스이즈 스튜디오", "코스이즈"]},
+{"updated":"2026-12-29","studios":[
+{"id": "cosis스튜디오", "name": "cosis", "area": "부평", "addr": "인천 부평구 장제로 170", "link": "https://cafe.naver.com/cosisstudio", "kind": "스튜디오", "chk": "예약 때 주소 확인 (공식 확인 안 된 주소)", "alias": ["cosis 스튜디오", "코스이즈 스튜디오", "코스이즈"]},
 {"id": "rz스튜디오", "name": "RZ", "area": "장안동", "addr": "서울 동대문구 장한로 114, 5층", "link": "https://rzstudio.net/", "kind": "스튜디오", "alias": ["RZ 스튜디오", "알지 스튜디오"]},
 {"id": "zen스튜디오", "name": "ZEN", "area": "성수", "addr": "서울 성동구 성덕정길 65, 2층", "link": "https://www.zen-st.com/", "kind": "스튜디오", "alias": ["ZEN 스튜디오", "젠 스튜디오", "ZEN STUDIO"]},
 {"id": "나른스튜디오", "name": "나른", "area": "청량리", "addr": "서울 동대문구 홍릉로 48-1, 지하 1층", "link": "https://www.narnnstudio.kr/", "kind": "스튜디오", "alias": ["나른 스튜디오", "NARNN 스튜디오"]},

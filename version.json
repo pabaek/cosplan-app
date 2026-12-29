@@ -1,5 +1,5 @@
 {
-  "version": "v3.2.1",
+  "version": "v3.2.2",
   "required": false,
-  "note": "폰 달력 위쪽 버튼 글자가 두 줄로 꺾이던 것 수정"
+  "note": "cosis 스튜디오 주소 수정, 확인이 필요한 주소에 안내 표시"
 }
