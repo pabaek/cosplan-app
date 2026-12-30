@@ -1814,7 +1814,7 @@ function shootData(){const d=$('#s_date').value;const k=getKind();const old=plan
 async function savePlan(){clearTimeout(saveT);saveT=null;if(!db||!curPlan)return;const id=curPlan,data={...shootData(),updated:Date.now()};const p=plans.get(id);if(p)plans.set(id,{...p,...data});
  try{await db.doc('plans/'+id).update(data);await syncFriendPlan(id);flash();render();shareSync();gwAutoSoon()}catch(e){fail(e)}}
 const soon=(ms=700)=>{clearTimeout(saveT);saveT=setTimeout(savePlan,ms)};
-/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.2.3';$('#ver').textContent=VER;
+/* 버전: 자잘한 수정은 끝자리, 핵심 기능은 가운데, 대변화는 첫자리 */const VER='v3.2.4';$('#ver').textContent=VER;
 const PLANF='#s_place,#s_link,#s_addr,#s_text,#p_title,#p_work,#p_short,#p_memo,#p_reflink,#p_refnote';
 $('#planDlg').addEventListener('input',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;if(e.target.closest('#s_pay')||e.target.matches(PLANF)){if(e.target.id==='s_place')syncShoot();soon(900)}});
 $('#planDlg').addEventListener('change',e=>{if(e.target.closest('#p_items')||e.target.id==='p_up')return;
@@ -2984,31 +2984,54 @@ async function enter(u){try{const ref=fs.doc('users/'+u.uid);let s=await ref.get
   if(isNew)setTimeout(openOnb,200)}
  catch(er){console.error(er);if(auth.currentUser?.uid===u.uid)gate(er?.code==='permission-denied'?'접근 권한이 없어요. Firestore 규칙이 게시됐는지 확인해 주세요.':'연결하지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.','retry')}}
 
-async function wipeLocal(){dTok=null;dExp=0;try{sessionStorage.removeItem('cosapp_dt');localStorage.removeItem('cosapp_space')}catch{}try{await fs.terminate();await fs.clearPersistence()}catch(e){console.warn(e)}nvOff=true;location.reload()}
+let signingOut=false;
+const LAST_MAIL_KEY='cosplan-app:last_email',AUTO_TRY_KEY='cosplan-app:auto_tried',SILENT_LI_KEY='cosplan-app:li_silent',LOGOUT_AT_KEY='cosplan-app:logout_at';
+const getLastMail=()=>{try{return localStorage.getItem(LAST_MAIL_KEY)||''}catch{return''}};
+const setLastMail=m=>{try{m?localStorage.setItem(LAST_MAIL_KEY,m):localStorage.removeItem(LAST_MAIL_KEY)}catch{}};
+const getLogoutAt=()=>{try{return +localStorage.getItem(LOGOUT_AT_KEY)||0}catch{return 0}};
+const markLogout=()=>{setLastMail('');try{localStorage.setItem(LOGOUT_AT_KEY,String(Date.now()));sessionStorage.removeItem(AUTO_TRY_KEY);sessionStorage.removeItem(SILENT_LI_KEY)}catch{}};
+const autoTried=()=>{try{return sessionStorage.getItem(AUTO_TRY_KEY)==='1'}catch{return true}};
+const markAutoTried=v=>{try{if(v){sessionStorage.setItem(AUTO_TRY_KEY,'1');return sessionStorage.getItem(AUTO_TRY_KEY)==='1'}sessionStorage.removeItem(AUTO_TRY_KEY);return true}catch{return false}};
+
+async function wipeLocal(){dTok=null;dExp=0;markLogout();try{sessionStorage.removeItem('cosapp_dt');localStorage.removeItem('cosapp_space')}catch{}try{await fs.terminate();await fs.clearPersistence()}catch(e){console.warn(e)}nvOff=true;location.reload()}
 async function logout(){if($('#planDlg').open){$('#planDlg').close();await new Promise(r=>setTimeout(r,150))}
  if(isGrp()&&bzMine())try{await Promise.race([bzStop(),new Promise(z=>setTimeout(z,2000))])}catch{}
  const ok=await Promise.race([fs.waitForPendingWrites().then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),4000))]);
- if(!ok&&!armed($('#outBtn'),'저장 안 된 내용이 있어요 — 그래도 로그아웃'))return;gcForget();stopSpace(false);await auth.signOut();await wipeLocal()}
+ if(!ok&&!armed($('#outBtn'),'저장 안 된 내용이 있어요 — 그래도 로그아웃'))return;signingOut=true;markLogout();gcForget();stopSpace(false);await auth.signOut();await wipeLocal()}
 
 if(demo){const L=localDb();db=L;userRef=L.meRef;applyMe(L.me());isAdmin=/[?&]admin\b/.test(location.search);try{const v=JSON.parse(localStorage.getItem('cosapp_admev')||'{}');ADM_EV={promote:v.promote||[],hide:v.hide||[],extra:v.extra||[]}}catch{}$('#outBtn').hidden=true;$('#st_byeW').hidden=true;$('#st_grpW').hidden=true;$('#gate').hidden=true;off=0;startSpaceData()}
 else if(!window.firebase)gate('구글 연결 스크립트를 못 불러왔어요. 광고 차단을 끄고 새로고침해 주세요.','none');
 else{
  firebase.initializeApp(CFG.firebase);fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch{}
- auth=firebase.auth();const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+ auth=firebase.auth();const persistP=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('persist',e));
+ const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
  /* 폰·설치한 앱: 팝업(firebaseapp.com 경유)은 임시 저장을 잃어 실패하기 쉬워, 구글에서 이 페이지로 바로 돌아오게 함 */
  const liUri=location.origin+location.pathname.replace(/index\.html$/,'');
  addEventListener('pageshow',e=>{if(e.persisted&&nvOff)location.reload()});
- const goLogin=()=>{const st={s:rnd(24),n:rnd(24),h:/^#((ref|share)=|studio$)/.test(location.hash)?location.hash:'',t:Date.now()};
+ const goLogin=(opt={})=>{const silent=!!opt.silent,st={s:rnd(24),n:rnd(24),h:/^#((ref|share)=|studio$)/.test(location.hash)?location.hash:'',t:Date.now(),silent:silent?1:0};
   /* 구글로 갈 칸을 하나 만들어 두고, 로그인이 끝나면 떠나기 전 칸으로 되돌아감 → 뒤로가기로 구글 화면이 다시 나오지 않음 */
-  const hop=!isIOS&&history.length<40;if(hop){history.pushState(history.state,'');st.l=history.length}nvOff=true;try{localStorage.setItem('cosapp_li',JSON.stringify(st))}catch{nvOff=false;return toast('브라우저 저장소가 막혀 있어요 · 시크릿 모드를 끄고 다시 해 주세요')}
-  location[hop?'replace':'assign']('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CFG.googleClientId,redirect_uri:liUri,response_type:'id_token',scope:'openid email profile',state:st.s,nonce:st.n,prompt:'select_account'}))};
- let liBusy=false;const backLogin=async()=>{const q=new URLSearchParams(location.hash.slice(1));if(!q.get('state')||!(q.get('id_token')||q.get('error')))return;let o={};try{o=JSON.parse(localStorage.getItem('cosapp_li')||'{}');localStorage.removeItem('cosapp_li')}catch{}
-  history.replaceState({d:nvD},'',location.pathname+location.search+(o.h||''));if(q.get('error'))return q.get('error')==='access_denied'?0:toast('로그인 실패: '+q.get('error'));
-  if(!o.s||o.s!==q.get('state')||Date.now()-o.t>9e5)return toast('로그인 시간이 지났어요 · 다시 눌러 주세요');liBusy=true;
-  try{const t=q.get('id_token'),c=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(c.nonce!==o.n)throw{code:'nonce'};await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t));const k=o.l?history.length-o.l+1:0;if(k>0&&history.length<50){nvOff=true;setTimeout(()=>{nvOff=false;nvSoon()},1500);history.go(-k)}}catch(er){console.error(er);liBusy=false;gate('구글 계정으로 로그인해 주세요.','login');toast('로그인 실패: '+(er?.code||''))}finally{liBusy=false}};
- const login=()=>ON.redirectLogin&&(isPhone||isApp())?goLogin():auth.signInWithPopup(prov).catch(er=>{console.error(er);if(er?.code!=='auth/popup-closed-by-user'&&er?.code!=='auth/cancelled-popup-request')toast('로그인 실패: '+(er?.code||''))});
+  const hop=!silent&&!isIOS&&history.length<40;if(hop){history.pushState(history.state,'');st.l=history.length}nvOff=true;
+  try{if(silent){sessionStorage.setItem(SILENT_LI_KEY,JSON.stringify(st));if(!sessionStorage.getItem(SILENT_LI_KEY))throw 0}else localStorage.setItem('cosapp_li',JSON.stringify(st))}catch{nvOff=false;return silent?false:toast('브라우저 저장소가 막혀 있어요 · 시크릿 모드를 끄고 다시 해 주세요')}
+  const p={client_id:CFG.googleClientId,redirect_uri:liUri,response_type:'id_token',scope:'openid email profile',state:st.s,nonce:st.n,prompt:silent?'none':'select_account'};
+  if(opt.hint)p.login_hint=opt.hint;
+  location[hop||silent?'replace':'assign']('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams(p));return true};
+ let liBusy=false;const backLogin=async()=>{const q=new URLSearchParams(location.hash.slice(1)),qs=q.get('state');if(!qs||!(q.get('id_token')||q.get('error')))return;
+  let o={};try{const ss=JSON.parse(sessionStorage.getItem(SILENT_LI_KEY)||'{}');if(ss.s&&ss.s===qs){o=ss;sessionStorage.removeItem(SILENT_LI_KEY)}else{const ls=JSON.parse(localStorage.getItem('cosapp_li')||'{}');if(ls.s&&ls.s===qs){o=ls;localStorage.removeItem('cosapp_li')}else if(ls.t&&Date.now()-ls.t>9e5)localStorage.removeItem('cosapp_li')}}catch{}
+  history.replaceState({d:nvD},'',location.pathname+location.search+(o.h||''));if(q.get('error'))return o.silent||q.get('error')==='access_denied'?0:toast('로그인 실패: '+q.get('error'));
+  if(!o.s||o.s!==qs||Date.now()-o.t>9e5)return o.silent?0:toast('로그인 시간이 지났어요 · 다시 눌러 주세요');
+  if(o.silent&&(!getLastMail()||getLogoutAt()>=o.t))return;
+  liBusy=true;
+  try{await persistP;const t=q.get('id_token'),c=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(c.nonce!==o.n)throw{code:'nonce'};if(o.silent&&(!getLastMail()||getLogoutAt()>=o.t))return;await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t));const k=o.l?history.length-o.l+1:0;if(k>0&&history.length<50){nvOff=true;setTimeout(()=>{nvOff=false;nvSoon()},1500);history.go(-k)}}catch(er){console.error(er);liBusy=false;gate('구글 계정으로 로그인해 주세요.','login');if(!o.silent)toast('로그인 실패: '+(er?.code||''))}finally{liBusy=false}};
+ const login=()=>ON.redirectLogin&&(isPhone||isApp())?goLogin():persistP.then(()=>auth.signInWithPopup(prov)).catch(er=>{console.error(er);if(er?.code!=='auth/popup-closed-by-user'&&er?.code!=='auth/cancelled-popup-request')toast('로그인 실패: '+(er?.code||''))});
  $('#loginBtn').onclick=login;$('#gateOut').onclick=login;$('#gateRetry').onclick=()=>auth.currentUser&&enter(auth.currentUser);$('#outBtn').onclick=()=>logout().catch(fail);
- if(SHAREID)startShare();else{backLogin();auth.onAuthStateChanged(u=>{stopSpace(false);isAdmin=false;unsubAdmEv?.();unsubAdmEv=null;ADM_EV={promote:[],hide:[],extra:[]};me=u;if(!u){GC=null;gTok=null;wTok=null;applyMe();render();return gate(liBusy?'로그인하는 중…':'구글 계정으로 로그인해 주세요.',liBusy?'none':'login')}
+ const keepAlive=()=>{if(!auth?.currentUser)return;auth.currentUser.getIdToken(false).catch(()=>{});if(!$('#gate').hidden&&!$('#gateRetry').hidden)enter(auth.currentUser)};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAlive()});
+ addEventListener('online',keepAlive);
+ if(SHAREID)startShare();else{backLogin();auth.onAuthStateChanged(u=>{stopSpace(false);isAdmin=false;unsubAdmEv?.();unsubAdmEv=null;ADM_EV={promote:[],hide:[],extra:[]};me=u;if(!u){GC=null;gTok=null;wTok=null;applyMe();render();
+  const hint=!liBusy&&!signingOut&&!inApp&&ON.redirectLogin&&location.protocol==='https:'&&!autoTried()?getLastMail():'';
+  if(hint&&markAutoTried(true)&&goLogin({silent:true,hint}))return gate('로그인 확인하는 중…','none');
+  return gate(liBusy?'로그인하는 중…':'구글 계정으로 로그인해 주세요.',liBusy?'none':'login')}
+  signingOut=false;if(u.email)setLastMail(u.email);markAutoTried(false);navigator.storage?.persist?.().catch(()=>{});
   if(ON.calendar)gcLoad();$('#meMail').textContent=u.email;$('#gate').hidden=true;note('불러오는 중…');render();enter(u)})}}
 
 /* ---------- 공용 공간 설정 (#grpDlg) ---------- */
@@ -3293,7 +3316,7 @@ $('#byeBtn').onclick=async()=>{const u=auth?.currentUser;if(!u||!db)return;const
   if(cfg?.exists&&typeof cfg.data()?.count==='number'&&cfg.data().count>0){
    try{const w=fs.batch();w.delete(ref);w.update(cfgRef,{count:FV().increment(-1)});await w.commit()}catch{await ref.delete()}
   }else await ref.delete();
-  await u.delete();setMyBank('');await wipeLocal()}
+  signingOut=true;markLogout();await u.delete();setMyBank('');await wipeLocal()}
  catch(er){console.error(er);gate('다 지우지 못했어요. 다시 시도를 누르고 설정에서 한 번 더 탈퇴해 주세요.','retry')}};
 
 /* ---------- 백업 (개인 공간: cosplan-solo · 공용 공간: cosplan v2 완전 복원·이관 지원) ---------- */
